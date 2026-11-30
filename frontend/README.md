@@ -1,19 +1,32 @@
-# Frontend — SPA React (scaffold à l'étape 2)
+# React + TypeScript + Vite
 
-Rôle : interface par profil (Responsable VE, ADE, Président, Membre, Parrain).
-Aucune règle métier critique ici : l'API Laravel autorise et valide tout.
+This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
-Structure cible (détaillée dans `docs/10_ARCHITECTURE.md`) :
+Currently, two official plugins are available:
 
-```text
-frontend/src/
-  api/         client HTTP + ressources (clubs, activites, reservations…)
-  auth/        session Sanctum + garde de routes par rôle
-  components/  UI réutilisable
-  pages/       Clubs, Trombinoscope, Calendrier, Reservations,
-               Validations, Documents, Dashboard
-  hooks/       logique partagée
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the Oxlint configuration
+
+If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+
+```json
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  }
+}
 ```
 
-Pré-requis constaté le 28/11/2026 : Node 22.
-Scaffold prévu étape 2 : Vite + React + client API typé.
+See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
