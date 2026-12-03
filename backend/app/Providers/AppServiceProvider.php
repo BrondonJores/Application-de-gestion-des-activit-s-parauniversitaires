@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Enums\RoleCode;
+use App\Models\User;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +23,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Ressources renvoyées à plat (même forme partout : login, me…).
+        JsonResource::withoutWrapping();
+
+        // ADMIN est super-admin : il passe toutes les Gates/Policies.
+        Gate::before(fn (User $user, string $ability) => $user->hasRole(RoleCode::ADMIN) ? true : null);
     }
 }
