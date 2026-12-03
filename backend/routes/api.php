@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Clubs\ClubController;
+use App\Http\Controllers\Api\Clubs\ClubMembreController;
+use App\Http\Controllers\Api\Clubs\TrombinoscopeController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -11,4 +13,6 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::apiResource('clubs', ClubController::class);
+    Route::apiResource('clubs.membres', ClubMembreController::class)->except(['show']);
+    Route::get('clubs/{club}/trombinoscope', TrombinoscopeController::class);
 });
