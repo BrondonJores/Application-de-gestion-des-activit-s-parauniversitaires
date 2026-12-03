@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Clubs\BureauController;
 use App\Http\Controllers\Api\Clubs\ClubController;
 use App\Http\Controllers\Api\Clubs\ClubMembreController;
+use App\Http\Controllers\Api\Clubs\ParrainageController;
+use App\Http\Controllers\Api\Clubs\ParrainController;
 use App\Http\Controllers\Api\Clubs\TrombinoscopeController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,4 +22,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('clubs/{club}/bureaux', [BureauController::class, 'store']);
     // Paramètre explicite : le singularizer anglais ne connaît pas "bureaux".
     Route::apiResource('bureaux', BureauController::class)->except(['index', 'store'])->parameters(['bureaux' => 'bureau']);
+
+    Route::apiResource('parrains', ParrainController::class)->parameters(['parrains' => 'parrain']);
+    Route::get('clubs/{club}/parrainages', [ParrainageController::class, 'index']);
+    Route::post('clubs/{club}/parrainages', [ParrainageController::class, 'store']);
+    Route::delete('parrainages/{parrainage}', [ParrainageController::class, 'destroy']);
 });

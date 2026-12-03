@@ -7,9 +7,13 @@ use App\Models\User;
 use App\Repositories\Contracts\BureauRepository;
 use App\Repositories\Contracts\ClubMembreRepository;
 use App\Repositories\Contracts\ClubRepository;
+use App\Repositories\Contracts\ParrainageRepository;
+use App\Repositories\Contracts\ParrainRepository;
 use App\Repositories\Eloquent\EloquentBureauRepository;
 use App\Repositories\Eloquent\EloquentClubMembreRepository;
 use App\Repositories\Eloquent\EloquentClubRepository;
+use App\Repositories\Eloquent\EloquentParrainageRepository;
+use App\Repositories\Eloquent\EloquentParrainRepository;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ClubRepository::class, EloquentClubRepository::class);
         $this->app->bind(ClubMembreRepository::class, EloquentClubMembreRepository::class);
         $this->app->bind(BureauRepository::class, EloquentBureauRepository::class);
+        $this->app->bind(ParrainRepository::class, EloquentParrainRepository::class);
+        $this->app->bind(ParrainageRepository::class, EloquentParrainageRepository::class);
     }
 
     /**
