@@ -1,6 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\Clubs\BureauController;
+use App\Http\Controllers\Api\Clubs\ClubController;
+use App\Http\Controllers\Api\Clubs\ClubMembreController;
+use App\Http\Controllers\Api\Clubs\ParrainageController;
+use App\Http\Controllers\Api\Clubs\ParrainController;
+use App\Http\Controllers\Api\Clubs\TrombinoscopeController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -8,4 +14,17 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::apiResource('clubs', ClubController::class);
+    Route::apiResource('clubs.membres', ClubMembreController::class)->except(['show']);
+    Route::get('clubs/{club}/trombinoscope', TrombinoscopeController::class);
+    Route::get('clubs/{club}/bureaux', [BureauController::class, 'index']);
+    Route::post('clubs/{club}/bureaux', [BureauController::class, 'store']);
+    // Paramètre explicite : le singularizer anglais ne connaît pas "bureaux".
+    Route::apiResource('bureaux', BureauController::class)->except(['index', 'store'])->parameters(['bureaux' => 'bureau']);
+
+    Route::apiResource('parrains', ParrainController::class)->parameters(['parrains' => 'parrain']);
+    Route::get('clubs/{club}/parrainages', [ParrainageController::class, 'index']);
+    Route::post('clubs/{club}/parrainages', [ParrainageController::class, 'store']);
+    Route::delete('parrainages/{parrainage}', [ParrainageController::class, 'destroy']);
 });
