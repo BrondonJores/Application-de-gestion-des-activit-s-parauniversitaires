@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\Clubs\BureauController;
 use App\Http\Controllers\Api\Clubs\ClubController;
 use App\Http\Controllers\Api\Clubs\ClubMembreController;
 use App\Http\Controllers\Api\Clubs\TrombinoscopeController;
@@ -15,4 +16,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('clubs', ClubController::class);
     Route::apiResource('clubs.membres', ClubMembreController::class)->except(['show']);
     Route::get('clubs/{club}/trombinoscope', TrombinoscopeController::class);
+    Route::get('clubs/{club}/bureaux', [BureauController::class, 'index']);
+    Route::post('clubs/{club}/bureaux', [BureauController::class, 'store']);
+    // Paramètre explicite : le singularizer anglais ne connaît pas "bureaux".
+    Route::apiResource('bureaux', BureauController::class)->except(['index', 'store'])->parameters(['bureaux' => 'bureau']);
 });

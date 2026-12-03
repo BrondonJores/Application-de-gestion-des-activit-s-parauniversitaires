@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Enums\RoleCode;
 use App\Models\User;
+use App\Repositories\Contracts\BureauRepository;
 use App\Repositories\Contracts\ClubMembreRepository;
 use App\Repositories\Contracts\ClubRepository;
+use App\Repositories\Eloquent\EloquentBureauRepository;
 use App\Repositories\Eloquent\EloquentClubMembreRepository;
 use App\Repositories\Eloquent\EloquentClubRepository;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -21,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(ClubRepository::class, EloquentClubRepository::class);
         $this->app->bind(ClubMembreRepository::class, EloquentClubMembreRepository::class);
+        $this->app->bind(BureauRepository::class, EloquentBureauRepository::class);
     }
 
     /**
