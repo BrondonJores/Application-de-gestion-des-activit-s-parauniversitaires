@@ -21,7 +21,8 @@ class EloquentClubMembreRepository implements ClubMembreRepository
 
     public function create(Club $club, array $data): ClubMembre
     {
-        return $club->membres()->create($data)->load('user');
+        // refresh() : relit les défauts posés par la base (fonction, statut…).
+        return $club->membres()->create($data)->refresh()->load('user');
     }
 
     public function update(ClubMembre $membre, array $data): ClubMembre

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Activites\ActiviteController;
 use App\Http\Controllers\Api\Activites\ActiviteWorkflowController;
 use App\Http\Controllers\Api\Clubs\ClubMembreController;
 use App\Http\Controllers\Api\Clubs\ParrainageController;
+use App\Http\Controllers\Api\Salles\SalleController;
 use App\Http\Controllers\Api\Clubs\ParrainController;
 use App\Http\Controllers\Api\Clubs\TrombinoscopeController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::delete('parrainages/{parrainage}', [ParrainageController::class, 'destroy']);
 
     Route::apiResource('activites', ActiviteController::class)->parameters(['activites' => 'activite']);
+    Route::apiResource('salles', SalleController::class)->parameters(['salles' => 'salle']);
+    Route::get('salles/{salle}/disponibilites', [SalleController::class, 'disponibilites']);
     Route::post('activites/{activite}/valider', [ActiviteWorkflowController::class, 'valider']);
     Route::post('activites/{activite}/demarrer', [ActiviteWorkflowController::class, 'demarrer']);
     Route::post('activites/{activite}/terminer', [ActiviteWorkflowController::class, 'terminer']);
