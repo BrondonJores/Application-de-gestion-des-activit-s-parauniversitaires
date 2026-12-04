@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Clubs\BureauController;
 use App\Http\Controllers\Api\Clubs\ClubController;
+use App\Http\Controllers\Api\Activites\ActiviteController;
+use App\Http\Controllers\Api\Activites\ActiviteWorkflowController;
 use App\Http\Controllers\Api\Clubs\ClubMembreController;
 use App\Http\Controllers\Api\Clubs\ParrainageController;
 use App\Http\Controllers\Api\Clubs\ParrainController;
@@ -27,4 +29,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('clubs/{club}/parrainages', [ParrainageController::class, 'index']);
     Route::post('clubs/{club}/parrainages', [ParrainageController::class, 'store']);
     Route::delete('parrainages/{parrainage}', [ParrainageController::class, 'destroy']);
+
+    Route::apiResource('activites', ActiviteController::class)->parameters(['activites' => 'activite']);
+    Route::post('activites/{activite}/valider', [ActiviteWorkflowController::class, 'valider']);
+    Route::post('activites/{activite}/demarrer', [ActiviteWorkflowController::class, 'demarrer']);
+    Route::post('activites/{activite}/terminer', [ActiviteWorkflowController::class, 'terminer']);
+    Route::post('activites/{activite}/archiver', [ActiviteWorkflowController::class, 'archiver']);
 });

@@ -40,6 +40,16 @@ class User extends Authenticatable
         return false;
     }
 
+    public function estMembreActifDe(Club $club): bool
+    {
+        return $club->membres()->where('user_id', $this->id)->where('statut', 'ACTIF')->exists();
+    }
+
+    public function estPresidentDe(Club $club): bool
+    {
+        return $this->hasRole(RoleCode::PRESIDENT_CLUB) && $this->estMembreActifDe($club);
+    }
+
     /**
      * Le mot de passe est stocké dans `password_hash` (schéma du sujet).
      */
