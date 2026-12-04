@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class ActiviteResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'titre' => $this->titre,
+            'description' => $this->description,
+            'type' => $this->type,
+            'date_debut' => $this->date_debut?->format('Y-m-d H:i'),
+            'date_fin' => $this->date_fin?->format('Y-m-d H:i'),
+            'lieu' => $this->lieu,
+            'statut' => $this->statut,
+            'budget_previsionnel' => $this->budget_previsionnel,
+            'bilan' => $this->bilan,
+            'club' => [
+                'id' => $this->club->id,
+                'nom' => $this->club->nom,
+            ],
+            'salle' => $this->salle ? [
+                'id' => $this->salle->id,
+                'nom' => $this->salle->nom,
+            ] : null,
+            'validations' => ValidationResource::collection($this->whenLoaded('validations')),
+        ];
+    }
+}

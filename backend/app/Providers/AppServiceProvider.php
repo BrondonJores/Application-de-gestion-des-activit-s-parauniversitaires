@@ -6,9 +6,11 @@ use App\Enums\RoleCode;
 use App\Models\User;
 use App\Repositories\Contracts\BureauRepository;
 use App\Repositories\Contracts\ClubMembreRepository;
+use App\Repositories\Contracts\ActiviteRepository;
 use App\Repositories\Contracts\ClubRepository;
 use App\Repositories\Contracts\ParrainageRepository;
 use App\Repositories\Contracts\ParrainRepository;
+use App\Repositories\Eloquent\EloquentActiviteRepository;
 use App\Repositories\Eloquent\EloquentBureauRepository;
 use App\Repositories\Eloquent\EloquentClubMembreRepository;
 use App\Repositories\Eloquent\EloquentClubRepository;
@@ -30,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(BureauRepository::class, EloquentBureauRepository::class);
         $this->app->bind(ParrainRepository::class, EloquentParrainRepository::class);
         $this->app->bind(ParrainageRepository::class, EloquentParrainageRepository::class);
+        $this->app->bind(ActiviteRepository::class, EloquentActiviteRepository::class);
     }
 
     /**

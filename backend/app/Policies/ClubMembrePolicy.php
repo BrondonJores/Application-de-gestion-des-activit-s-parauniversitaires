@@ -37,7 +37,6 @@ class ClubMembrePolicy
             return true;
         }
 
-        return $user->hasRole(RoleCode::PRESIDENT_CLUB)
-            && $club->membres()->where('user_id', $user->id)->where('statut', 'ACTIF')->exists();
+        return $user->estPresidentDe($club);
     }
 }
