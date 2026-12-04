@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Activites\ActiviteController;
 use App\Http\Controllers\Api\Activites\ActiviteWorkflowController;
 use App\Http\Controllers\Api\Clubs\ClubMembreController;
 use App\Http\Controllers\Api\Clubs\ParrainageController;
+use App\Http\Controllers\Api\Documents\DocumentController;
 use App\Http\Controllers\Api\Reservations\ReservationController;
 use App\Http\Controllers\Api\Salles\SalleController;
 use App\Http\Controllers\Api\Clubs\ParrainController;
@@ -41,6 +42,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('reservations/{reservation}/confirmer', [ReservationController::class, 'confirmer']);
     Route::post('reservations/{reservation}/refuser', [ReservationController::class, 'refuser']);
     Route::post('reservations/{reservation}/annuler', [ReservationController::class, 'annuler']);
+
+    // 'generer' avant '{document}' : sinon "generer" est capté comme id.
+    Route::get('documents', [DocumentController::class, 'index']);
+    Route::post('documents/generer', [DocumentController::class, 'generer']);
+    Route::get('documents/{document}', [DocumentController::class, 'show']);
+    Route::get('documents/{document}/telecharger', [DocumentController::class, 'telecharger']);
+    Route::delete('documents/{document}', [DocumentController::class, 'destroy']);
     Route::post('activites/{activite}/valider', [ActiviteWorkflowController::class, 'valider']);
     Route::post('activites/{activite}/demarrer', [ActiviteWorkflowController::class, 'demarrer']);
     Route::post('activites/{activite}/terminer', [ActiviteWorkflowController::class, 'terminer']);
