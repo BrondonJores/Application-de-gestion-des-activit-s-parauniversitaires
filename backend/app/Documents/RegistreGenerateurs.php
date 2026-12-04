@@ -13,7 +13,10 @@ class RegistreGenerateurs
         return match ($type) {
             DocumentType::TROMBINOSCOPE => new TrombinoscopeGenerator,
             DocumentType::LISTE_MEMBRES => new ListeMembresGenerator,
-            default => throw ValidationException::withMessages([
+            DocumentType::AFFICHE => new AfficheGenerator,
+            DocumentType::PV => new PvGenerator,
+            DocumentType::ATTESTATION => new AttestationGenerator,
+            DocumentType::AUTRE => throw ValidationException::withMessages([
                 'type' => 'Ce type de document n\u2019est pas générable.',
             ]),
         };
