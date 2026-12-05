@@ -1,0 +1,36 @@
+import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth/useAuth';
+
+export function Layout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const quitter = async () => {
+    await logout();
+    navigate('/login');
+  };
+
+  return (
+    <>
+      <header className="barre">
+        <Link to="/" className="logo">
+          Parauniversitaire
+        </Link>
+        <nav>
+          <Link to="/">Accueil</Link>
+        </nav>
+        <div className="session">
+          <span>
+            {user?.prenom} {user?.nom} · <span className="badge">{user?.role.libelle}</span>
+          </span>
+          <button type="button" onClick={quitter}>
+            Déconnexion
+          </button>
+        </div>
+      </header>
+      <main className="contenu">
+        <Outlet />
+      </main>
+    </>
+  );
+}
