@@ -13,6 +13,13 @@ class Historique extends Model
 
     public const UPDATED_AT = null;
 
+    // Append-only : toute réécriture ou suppression est vetoée.
+    protected static function booted(): void
+    {
+        static::updating(fn () => false);
+        static::deleting(fn () => false);
+    }
+
     /**
      * @return array<string, string>
      */

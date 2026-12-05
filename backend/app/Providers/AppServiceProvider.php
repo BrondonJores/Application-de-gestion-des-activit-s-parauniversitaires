@@ -9,6 +9,7 @@ use App\Repositories\Contracts\ClubMembreRepository;
 use App\Repositories\Contracts\ActiviteRepository;
 use App\Repositories\Contracts\ClubRepository;
 use App\Repositories\Contracts\DocumentRepository;
+use App\Repositories\Contracts\HistoriqueRepository;
 use App\Repositories\Contracts\ParrainageRepository;
 use App\Repositories\Contracts\ParrainRepository;
 use App\Repositories\Contracts\PrixRepository;
@@ -20,6 +21,7 @@ use App\Repositories\Eloquent\EloquentBureauRepository;
 use App\Repositories\Eloquent\EloquentClubMembreRepository;
 use App\Repositories\Eloquent\EloquentClubRepository;
 use App\Repositories\Eloquent\EloquentDocumentRepository;
+use App\Repositories\Eloquent\EloquentHistoriqueRepository;
 use App\Repositories\Eloquent\EloquentParrainageRepository;
 use App\Repositories\Eloquent\EloquentParrainRepository;
 use App\Repositories\Eloquent\EloquentPrixRepository;
@@ -48,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ReservationRepository::class, EloquentReservationRepository::class);
         $this->app->bind(PrixRepository::class, EloquentPrixRepository::class);
         $this->app->bind(DocumentRepository::class, EloquentDocumentRepository::class);
+        $this->app->bind(HistoriqueRepository::class, EloquentHistoriqueRepository::class);
     }
 
     /**

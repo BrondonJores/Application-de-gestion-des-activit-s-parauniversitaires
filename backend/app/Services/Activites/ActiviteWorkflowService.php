@@ -7,6 +7,7 @@ use App\Models\Activite;
 use App\Models\User;
 use App\Repositories\Contracts\ActiviteRepository;
 use App\Repositories\Contracts\ValidationRepository;
+use App\Services\Pilotage\HistoriqueService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -28,6 +29,7 @@ class ActiviteWorkflowService
     public function __construct(
         private ActiviteRepository $activites,
         private ValidationRepository $validations,
+        private HistoriqueService $journal,
     ) {}
 
     /** @throws ValidationException */
@@ -38,6 +40,10 @@ class ActiviteWorkflowService
 
         return DB::transaction(function () use ($activite, $valideur, $decision, $commentaire, $cible) {
             $this->validations->log($activite, $valideur, $decision, $commentaire);
+            $this->journal->log('activite', $activite->id, 'décision '.$decision->value, [
+                'de' => $activite->statut, 'vers' => $cible,
+                'valideur_id' => $valideur->id, 'commentaire' => $commentaire,
+            ]);
 
             return $this->activites->update($activite, ['statut' => $cible]);
         });
@@ -47,6 +53,7 @@ class ActiviteWorkflowService
     public function demarrer(Activite $activite): Activite
     {
         $this->assertTransition($activite, 'EN_COURS');
+        $this->journal->log('activite', $activite->id, 'démarrée', ['de' => 'VALIDEE', 'vers' => 'EN_COURS']);
 
         return $this->activites->update($activite, ['statut' => 'EN_COURS']);
     }
@@ -55,6 +62,7 @@ class ActiviteWorkflowService
     public function terminer(Activite $activite, string $bilan): Activite
     {
         $this->assertTransition($activite, 'TERMINEE');
+        $this->journal->log('activite', $activite->id, 'terminée', ['de' => 'EN_COURS', 'vers' => 'TERMINEE']);
 
         return $this->activites->update($activite, ['statut' => 'TERMINEE', 'bilan' => $bilan]);
     }
@@ -63,6 +71,7 @@ class ActiviteWorkflowService
     public function archiver(Activite $activite): Activite
     {
         $this->assertTransition($activite, 'ARCHIVEE');
+        $this->journal->log('activite', $activite->id, 'archivée', ['de' => 'TERMINEE', 'vers' => 'ARCHIVEE']);
 
         return $this->activites->update($activite, ['statut' => 'ARCHIVEE']);
     }

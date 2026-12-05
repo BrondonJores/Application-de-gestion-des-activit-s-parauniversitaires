@@ -6,13 +6,17 @@ use App\Models\Activite;
 use App\Models\Club;
 use App\Models\Prix;
 use App\Repositories\Contracts\PrixRepository;
+use App\Services\Pilotage\HistoriqueService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
 
 // Cas d'usage sur les distinctions (alimentent le tableau de bord).
 class PrixService
 {
-    public function __construct(private PrixRepository $prix) {}
+    public function __construct(
+        private PrixRepository $prix,
+        private HistoriqueService $journal,
+    ) {}
 
     /** @return Collection<int, Prix> */
     public function list(Club $club): Collection
@@ -26,7 +30,10 @@ class PrixService
     {
         $this->assertActiviteDuClub($club, $data['activite_id'] ?? null);
 
-        return $this->prix->create($club, $data);
+        $prix = $this->prix->create($club, $data);
+        $this->journal->log('prix', $prix->id, 'ajouté', ['titre' => $prix->titre, 'club_id' => $club->id]);
+
+        return $prix;
     }
 
     /** @param array<string, mixed> $data
@@ -37,12 +44,18 @@ class PrixService
             $this->assertActiviteDuClub($prix->club, $data['activite_id']);
         }
 
-        return $this->prix->update($prix, $data);
+        $prix = $this->prix->update($prix, $data);
+        $this->journal->log('prix', $prix->id, 'modifié', ['champs' => array_keys($data)]);
+
+        return $prix;
     }
 
     public function delete(Prix $prix): void
     {
+        $id = $prix->id;
+        $titre = $prix->titre;
         $this->prix->delete($prix);
+        $this->journal->log('prix', $id, 'supprimé', ['titre' => $titre]);
     }
 
     /** @throws ValidationException */

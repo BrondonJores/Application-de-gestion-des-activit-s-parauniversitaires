@@ -4,6 +4,7 @@ namespace App\Services\Activites;
 
 use App\Models\Activite;
 use App\Repositories\Contracts\ActiviteRepository;
+use App\Services\Pilotage\HistoriqueService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
@@ -12,7 +13,10 @@ use Illuminate\Validation\ValidationException;
 // toute proposition naît PROPOSEE, et le contenu se fige après décision.
 class ActiviteService
 {
-    public function __construct(private ActiviteRepository $activites) {}
+    public function __construct(
+        private ActiviteRepository $activites,
+        private HistoriqueService $journal,
+    ) {}
 
     /** @param array<string, mixed> $filters
      *  @return LengthAwarePaginator<int, Activite> */
@@ -26,7 +30,10 @@ class ActiviteService
     {
         $data['statut'] = 'PROPOSEE';
 
-        return $this->activites->create($data);
+        $activite = $this->activites->create($data);
+        $this->journal->log('activite', $activite->id, 'proposée', ['titre' => $activite->titre]);
+
+        return $activite;
     }
 
     /**
@@ -42,7 +49,10 @@ class ActiviteService
             ]);
         }
 
-        return $this->activites->update($activite, Arr::except($data, ['statut']));
+        $activite = $this->activites->update($activite, Arr::except($data, ['statut']));
+        $this->journal->log('activite', $activite->id, 'modifiée', ['champs' => array_keys($data)]);
+
+        return $activite;
     }
 
     /** @throws ValidationException */
@@ -54,6 +64,9 @@ class ActiviteService
             ]);
         }
 
+        $id = $activite->id;
+        $titre = $activite->titre;
         $this->activites->delete($activite);
+        $this->journal->log('activite', $id, 'supprimée', ['titre' => $titre]);
     }
 }
