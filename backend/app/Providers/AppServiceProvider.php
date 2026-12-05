@@ -15,6 +15,7 @@ use App\Repositories\Contracts\ParrainRepository;
 use App\Repositories\Contracts\PrixRepository;
 use App\Repositories\Contracts\ReservationRepository;
 use App\Repositories\Contracts\SalleRepository;
+use App\Repositories\Contracts\UserRepository;
 use App\Repositories\Contracts\ValidationRepository;
 use App\Repositories\Eloquent\EloquentActiviteRepository;
 use App\Repositories\Eloquent\EloquentBureauRepository;
@@ -27,6 +28,7 @@ use App\Repositories\Eloquent\EloquentParrainRepository;
 use App\Repositories\Eloquent\EloquentPrixRepository;
 use App\Repositories\Eloquent\EloquentReservationRepository;
 use App\Repositories\Eloquent\EloquentSalleRepository;
+use App\Repositories\Eloquent\EloquentUserRepository;
 use App\Repositories\Eloquent\EloquentValidationRepository;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
@@ -50,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ReservationRepository::class, EloquentReservationRepository::class);
         $this->app->bind(PrixRepository::class, EloquentPrixRepository::class);
         $this->app->bind(DocumentRepository::class, EloquentDocumentRepository::class);
+        $this->app->bind(UserRepository::class, EloquentUserRepository::class);
         $this->app->bind(HistoriqueRepository::class, EloquentHistoriqueRepository::class);
     }
 

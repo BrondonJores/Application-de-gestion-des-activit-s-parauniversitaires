@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\Pilotage\DashboardController;
 use App\Http\Controllers\Api\Pilotage\HistoriqueController;
 use App\Http\Controllers\Api\Reservations\ReservationController;
 use App\Http\Controllers\Api\Salles\SalleController;
+use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -22,6 +23,7 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/users', [UserController::class, 'index']);
 
     Route::apiResource('clubs', ClubController::class);
     Route::apiResource('clubs.membres', ClubMembreController::class)->except(['show']);
