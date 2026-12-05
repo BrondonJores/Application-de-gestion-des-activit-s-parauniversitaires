@@ -1,11 +1,67 @@
 import { apiFetch, query } from './client';
-import type { ActiviteCourte, Paginated } from './types';
+import type { Activite, Paginated } from './types';
 
-// Version minimale pour les listes déroulantes (prix…) ; le module
-// complet arrive à l'étape 12.
-export function listeActivites(
-  token: string | null,
-  filtres: { club_id?: string },
-): Promise<Paginated<ActiviteCourte>> {
+export type FiltresActivites = {
+  search?: string;
+  club_id?: string;
+  statut?: string;
+  du?: string;
+  au?: string;
+  page?: number;
+};
+
+export type NouvelleActivite = {
+  club_id: number;
+  titre: string;
+  description?: string;
+  type?: string;
+  date_debut: string;
+  date_fin: string;
+  lieu?: string;
+  salle_id?: number | null;
+  budget_previsionnel?: number | null;
+};
+
+export function listeActivites(token: string | null, filtres: FiltresActivites): Promise<Paginated<Activite>> {
   return apiFetch(`/activites${query(filtres)}`, { token });
+}
+
+export function detailActivite(token: string | null, id: string): Promise<Activite> {
+  return apiFetch(`/activites/${id}`, { token });
+}
+
+export function creerActivite(token: string | null, data: NouvelleActivite): Promise<Activite> {
+  return apiFetch('/activites', { method: 'POST', body: data, token });
+}
+
+export function modifierActivite(
+  token: string | null,
+  id: number,
+  data: Partial<NouvelleActivite>,
+): Promise<Activite> {
+  return apiFetch(`/activites/${id}`, { method: 'PUT', body: data, token });
+}
+
+export function supprimerActivite(token: string | null, id: number): Promise<void> {
+  return apiFetch(`/activites/${id}`, { method: 'DELETE', token });
+}
+
+export function validerActivite(
+  token: string | null,
+  id: number,
+  data: { decision: string; commentaire?: string },
+): Promise<Activite> {
+  return apiFetch(`/activites/${id}/valider`, { method: 'POST', body: data, token });
+}
+
+export function demarrerActivite(token: string | null, id: number): Promise<Activite> {
+  return apiFetch(`/activites/${id}/demarrer`, { method: 'POST', token });
+}
+
+export function terminerActivite(token: string | null, id: number, bilan: string): Promise<Activite> {
+  return apiFetch(`/activites/${id}/terminer`, { method: 'POST', body: { bilan }, token });
+}
+
+export function archiverActivite(token: string | null, id: number): Promise<Activite> {
+  return apiFetch(`/activites/${id}/archiver`, { method: 'POST', token });
 }
