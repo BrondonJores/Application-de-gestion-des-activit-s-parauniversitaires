@@ -1,20 +1,20 @@
 <?php
 
+use App\Http\Controllers\Api\Activites\ActiviteController;
+use App\Http\Controllers\Api\Activites\ActiviteWorkflowController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Clubs\BureauController;
 use App\Http\Controllers\Api\Clubs\ClubController;
-use App\Http\Controllers\Api\Activites\ActiviteController;
-use App\Http\Controllers\Api\Activites\ActiviteWorkflowController;
 use App\Http\Controllers\Api\Clubs\ClubMembreController;
 use App\Http\Controllers\Api\Clubs\ParrainageController;
+use App\Http\Controllers\Api\Clubs\ParrainController;
+use App\Http\Controllers\Api\Clubs\PrixController;
+use App\Http\Controllers\Api\Clubs\TrombinoscopeController;
 use App\Http\Controllers\Api\Documents\DocumentController;
 use App\Http\Controllers\Api\Pilotage\DashboardController;
 use App\Http\Controllers\Api\Pilotage\HistoriqueController;
 use App\Http\Controllers\Api\Reservations\ReservationController;
 use App\Http\Controllers\Api\Salles\SalleController;
-use App\Http\Controllers\Api\Clubs\ParrainController;
-use App\Http\Controllers\Api\Clubs\PrixController;
-use App\Http\Controllers\Api\Clubs\TrombinoscopeController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');

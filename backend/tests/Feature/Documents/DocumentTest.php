@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Documents;
 
+use App\Models\Activite;
 use App\Models\Bureau;
 use App\Models\BureauMembre;
 use App\Models\Club;
@@ -114,7 +115,7 @@ class DocumentTest extends TestCase
             ->assertUnprocessable();
 
         // Type club avec cible activité.
-        $activite = \App\Models\Activite::create([
+        $activite = Activite::create([
             'club_id' => $club->id, 'titre' => 'X',
             'date_debut' => '2026-03-01 10:00', 'date_fin' => '2026-03-01 12:00',
         ]);

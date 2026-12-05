@@ -34,7 +34,7 @@ class DocumentService
     }
 
     /**
-     * @param array<string, mixed> $options
+     * @param  array<string, mixed>  $options
      *
      * @throws ValidationException
      */

@@ -25,8 +25,8 @@ class BureauService
     }
 
     /**
-     * @param array<string, mixed> $data
-     * @param list<array{user_id: int, poste: string}> $membres
+     * @param  array<string, mixed>  $data
+     * @param  list<array{user_id: int, poste: string}>  $membres
      */
     public function create(Club $club, array $data, array $membres = []): Bureau
     {
@@ -46,8 +46,8 @@ class BureauService
     }
 
     /**
-     * @param array<string, mixed> $data
-     * @param list<array{user_id: int, poste: string}>|null $membres
+     * @param  array<string, mixed>  $data
+     * @param  list<array{user_id: int, poste: string}>|null  $membres
      */
     public function update(Bureau $bureau, array $data, ?array $membres = null): Bureau
     {

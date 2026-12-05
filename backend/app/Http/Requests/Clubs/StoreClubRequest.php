@@ -5,6 +5,7 @@ namespace App\Http\Requests\Clubs;
 use App\Enums\ClubStatut;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\In;
 
 class StoreClubRequest extends FormRequest
 {
@@ -14,7 +15,7 @@ class StoreClubRequest extends FormRequest
     }
 
     /**
-     * @return array<string, list<string|\Illuminate\Validation\Rules\In>>
+     * @return array<string, list<string|In>>
      */
     public function rules(): array
     {
