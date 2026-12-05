@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Documents\DocumentController;
 use App\Http\Controllers\Api\Reservations\ReservationController;
 use App\Http\Controllers\Api\Salles\SalleController;
 use App\Http\Controllers\Api\Clubs\ParrainController;
+use App\Http\Controllers\Api\Clubs\PrixController;
 use App\Http\Controllers\Api\Clubs\TrombinoscopeController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('clubs/{club}/parrainages', [ParrainageController::class, 'index']);
     Route::post('clubs/{club}/parrainages', [ParrainageController::class, 'store']);
     Route::delete('parrainages/{parrainage}', [ParrainageController::class, 'destroy']);
+
+    Route::get('clubs/{club}/prix', [PrixController::class, 'index']);
+    Route::post('clubs/{club}/prix', [PrixController::class, 'store']);
+    // Paramètre explicite : le singularizer anglais ne connaît pas "prix".
+    Route::apiResource('prix', PrixController::class)->except(['index', 'store'])->parameters(['prix' => 'prix']);
 
     Route::apiResource('activites', ActiviteController::class)->parameters(['activites' => 'activite']);
     Route::apiResource('salles', SalleController::class)->parameters(['salles' => 'salle']);
