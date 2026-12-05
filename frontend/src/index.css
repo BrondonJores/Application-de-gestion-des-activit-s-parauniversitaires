@@ -283,3 +283,72 @@ section + section {
   padding-top: 0.4rem;
   border-top: 1px solid var(--bordure);
 }
+
+/* Calendrier */
+
+.calendrier {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  background: var(--bordure);
+  border: 1px solid var(--bordure);
+}
+
+.jour-nom {
+  background: var(--surface);
+  padding: 0.4rem;
+  text-align: center;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.jour {
+  background: var(--surface);
+  min-height: 5.5rem;
+  padding: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.jour .numero {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.puce {
+  display: block;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--texte);
+  background: #e8ebe8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.puce.st-VALIDEE {
+  background: #dcefe2;
+}
+
+.puce.st-EN_COURS {
+  background: #dde8f2;
+}
+
+.puce.st-PROPOSEE,
+.puce.st-EN_VERIFICATION {
+  background: #f4ecd4;
+}
+
+.puce.st-REJETEE {
+  background: #f3dcd9;
+}
+
+.puce.st-TERMINEE,
+.puce.st-ARCHIVEE {
+  background: #e8ebe8;
+  color: var(--muted);
+}

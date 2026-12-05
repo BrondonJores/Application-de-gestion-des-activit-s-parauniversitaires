@@ -113,3 +113,36 @@ export type ActiviteCourte = {
   date_debut: string | null;
   club: { id: number; nom: string };
 };
+
+export type Validation = {
+  id: number;
+  decision: string;
+  commentaire: string | null;
+  date_decision: string | null;
+  valideur: MembreUser;
+};
+
+export type Activite = {
+  id: number;
+  titre: string;
+  description: string | null;
+  type: string | null;
+  date_debut: string | null;
+  date_fin: string | null;
+  lieu: string | null;
+  statut: string;
+  budget_previsionnel: string | null;
+  bilan: string | null;
+  club: { id: number; nom: string };
+  salle: { id: number; nom: string } | null;
+  validations?: Validation[];
+};
+
+export type Salle = {
+  id: number;
+  nom: string;
+  type: string;
+  capacite: number | null;
+  localisation: string | null;
+  statut: string;
+};

@@ -1,4 +1,5 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 
 export function Layout() {
@@ -20,6 +21,9 @@ export function Layout() {
           <Link to="/">Accueil</Link>
           <Link to="/clubs">Clubs</Link>
           <Link to="/parrains">Parrains</Link>
+          <Link to="/activites">Activités</Link>
+          <Link to="/calendrier">Calendrier</Link>
+          {peutValider(user) && <Link to="/validations">Validations</Link>}
         </nav>
         <div className="session">
           <span>
