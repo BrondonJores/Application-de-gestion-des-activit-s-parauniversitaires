@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Activites\ActiviteWorkflowController;
 use App\Http\Controllers\Api\Clubs\ClubMembreController;
 use App\Http\Controllers\Api\Clubs\ParrainageController;
 use App\Http\Controllers\Api\Documents\DocumentController;
+use App\Http\Controllers\Api\Pilotage\DashboardController;
 use App\Http\Controllers\Api\Pilotage\HistoriqueController;
 use App\Http\Controllers\Api\Reservations\ReservationController;
 use App\Http\Controllers\Api\Salles\SalleController;
@@ -58,6 +59,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::delete('documents/{document}', [DocumentController::class, 'destroy']);
 
     Route::get('historique', [HistoriqueController::class, 'index']);
+    Route::get('dashboard', DashboardController::class)->middleware('role:ADMIN,ADE,RESP_VE');
     Route::post('activites/{activite}/valider', [ActiviteWorkflowController::class, 'valider']);
     Route::post('activites/{activite}/demarrer', [ActiviteWorkflowController::class, 'demarrer']);
     Route::post('activites/{activite}/terminer', [ActiviteWorkflowController::class, 'terminer']);
