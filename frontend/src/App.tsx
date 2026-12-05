@@ -10,6 +10,8 @@ import { ClubDetail } from './pages/club/ClubDetail';
 import { Clubs } from './pages/Clubs';
 import { Login } from './pages/Login';
 import { Parrains } from './pages/Parrains';
+import { Reservations } from './pages/Reservations';
+import { Salles } from './pages/Salles';
 import { Validations } from './pages/Validations';
 
 function App() {
@@ -27,6 +29,8 @@ function App() {
               <Route path="activites" element={<Activites />} />
               <Route path="activites/:id" element={<ActiviteDetail />} />
               <Route path="calendrier" element={<Calendrier />} />
+              <Route path="salles" element={<Salles />} />
+              <Route path="reservations" element={<Reservations />} />
               <Route
                 path="validations"
                 element={

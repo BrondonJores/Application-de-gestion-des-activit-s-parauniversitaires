@@ -146,3 +146,14 @@ export type Salle = {
   localisation: string | null;
   statut: string;
 };
+
+export type Reservation = {
+  id: number;
+  date_debut: string | null;
+  date_fin: string | null;
+  statut: string;
+  motif_refus: string | null;
+  salle: { id: number; nom: string };
+  activite: { id: number; titre: string } | null;
+  demandeur: MembreUser;
+};

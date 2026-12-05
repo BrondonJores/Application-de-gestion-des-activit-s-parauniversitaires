@@ -24,6 +24,8 @@ export function Layout() {
           <Link to="/activites">Activités</Link>
           <Link to="/calendrier">Calendrier</Link>
           {peutValider(user) && <Link to="/validations">Validations</Link>}
+          <Link to="/salles">Salles</Link>
+          <Link to="/reservations">Réservations</Link>
         </nav>
         <div className="session">
           <span>
