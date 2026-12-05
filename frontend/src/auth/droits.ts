@@ -24,3 +24,7 @@ export function peutPiloterActivite(user: User | null): boolean {
 export function estPilotage(user: User | null): boolean {
   return aRole(user, ['ADE', 'RESP_VE']);
 }
+
+export function peutGererSalles(user: User | null): boolean {
+  return aRole(user, ['ADE']);
+}
