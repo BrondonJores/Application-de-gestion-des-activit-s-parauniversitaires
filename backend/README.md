@@ -1,58 +1,125 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Backend — API Laravel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST, seule détentrice des règles métier. Base URL : `/api`.
+Authentification Sanctum : `POST /api/login` → `token`, puis
+`Authorization: Bearer <token>`. Réponses JSON à plat, pagination Laravel
+(`data`, `meta`, `links`).
 
-## About Laravel
+## Rôles
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+`ADMIN` (super-admin, passe tout), `RESP_VE` (valide les activités),
+`ADE` (pilote clubs/salles), `PRESIDENT_CLUB`, `MEMBRE`, `PARRAIN`.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Référence des routes (60)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Auth
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```text
+POST /api/login                      throttlé 10/min ; 422 identifiants, 403 suspendu
+GET  /api/me                         auth
+POST /api/logout                     auth, révoque le token courant (204)
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Clubs, membres, bureaux, parrains, prix
 
-## Contributing
+```text
+GET    /api/clubs                    ?search (nom/sigle) ?statut, paginé
+POST   /api/clubs                    ADMIN, ADE
+GET    /api/clubs/{club}             + PUT + DELETE (ADMIN, ADE ; 409 si activités liées)
+GET    /api/clubs/{club}/trombinoscope   membres actifs + bureau EN_COURS
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+GET    /api/clubs/{club}/membres     + POST (ADMIN, ADE, président du club)
+PUT    /api/clubs/{club}/membres/{membre}   + DELETE (correction ; fin normale = INACTIF)
+GET    /api/clubs/{club}/bureaux     + POST (ADMIN, ADE ; clôture auto du mandat EN_COURS)
+GET    /api/bureaux/{bureau}         + PUT + DELETE (ADMIN, ADE)
 
-## Code of Conduct
+GET    /api/parrains                 ?search, paginé
+POST   /api/parrains                 + GET/PUT/DELETE /api/parrains/{parrain} (ADMIN, ADE)
+GET    /api/clubs/{club}/parrainages + POST (ADMIN, ADE)
+DELETE /api/parrainages/{parrainage} (ADMIN, ADE)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+GET    /api/clubs/{club}/prix        + POST (ADMIN, ADE, président du club)
+GET    /api/prix/{prix}              + PUT + DELETE (mêmes droits)
+```
 
-## Security Vulnerabilities
+Lecture : tout compte authentifié. Doublons d'adhésion/parrainage → `422`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Activités + workflow
 
-## License
+```text
+GET    /api/activites                ?search ?club_id ?statut ?du ?au (calendrier), paginé
+POST   /api/activites                membre actif du club (+ADMIN/ADE) ; naît PROPOSEE
+GET    /api/activites/{activite}     + PUT (figé après décision) + DELETE (PROPOSEE/REJETEE)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+POST   /api/activites/{id}/valider   RESP_VE ; {decision, commentaire?} → journalisé
+POST   /api/activites/{id}/demarrer  président du club (+ADMIN/ADE) ; VALIDEE → EN_COURS
+POST   /api/activites/{id}/terminer  idem + {bilan} exigé ; → TERMINEE
+POST   /api/activites/{id}/archiver  ADMIN, ADE ; → ARCHIVEE
+```
+
+Machine à états : `PROPOSEE → EN_VERIFICATION → VALIDEE/REJETEE → EN_COURS
+→ TERMINEE → ARCHIVEE`. Transition illégale → `422` avant toute écriture.
+
+### Salles + réservations
+
+```text
+GET    /api/salles                   ?search ?type ?statut, paginé
+POST   /api/salles                   + GET/PUT/DELETE /api/salles/{salle} (ADMIN, ADE ; 409 si réservations)
+GET    /api/salles/{salle}/disponibilites   ?du ?au → créneaux DEMANDEE/CONFIRMEE
+
+GET    /api/reservations             ?salle_id ?statut ?du ?au ; périmètre : pilotage = tout, sinon les siennes
+POST   /api/reservations             tout authentifié (demandeur = soi) ; 409 si chevauche une CONFIRMEE
+GET    /api/reservations/{reservation} + PUT (DEMANDEE seulement)
+POST   /api/reservations/{id}/confirmer   ADMIN, ADE ; revérifie sous verrou → 409
+POST   /api/reservations/{id}/refuser     ADMIN, ADE ; {motif_refus} exigé
+POST   /api/reservations/{id}/annuler     demandeur (+ADMIN/ADE)
+```
+
+Pas de `DELETE` : `REFUSEE`/`ANNULEE` conservent l'historique.
+Anti-chevauchement : `lockForUpdate()` sur la salle + vérification dans la
+même transaction (MySQL/InnoDB) ; chevauchement strict (créneaux adjacents OK).
+
+### Documents (PDF)
+
+```text
+GET    /api/documents                ?type ?club_id ?activite_id, paginé
+POST   /api/documents/generer        {type, club_id|activite_id, options?} ; membre du club (+ADMIN/ADE)
+GET    /api/documents/{document}
+GET    /api/documents/{document}/telecharger   → application/pdf
+DELETE /api/documents/{document}     auteur (+ADMIN/ADE), fichier supprimé aussi
+```
+
+Types générables : `TROMBINOSCOPE`, `LISTE_MEMBRES` (cible club),
+`AFFICHE`, `PV`, `ATTESTATION` (cible activité, `options.user_id` exigé pour
+l'attestation). Nouveau type = nouvelle classe (`app/Documents`, registre
+ouvert/fermé).
+
+### Pilotage
+
+```text
+GET /api/dashboard    ADMIN, ADE, RESP_VE → compteurs, 5 prochaines activités, 5 derniers prix, 10 dernières entrées journal
+GET /api/historique   ADMIN, ADE, RESP_VE ; ?entite ?entite_id ?user_id ?du ?au, paginé
+```
+
+Le journal est append-only (update/delete vetoés au modèle). Salles et
+parrains (référentiels hors `CHECK` historique) n'y figurent pas.
+
+## Commandes
+
+```bash
+composer install
+php artisan migrate:fresh --seed   # 10 users, 3 clubs, 6 activités (6 statuts), 3 réservations, 2 prix, journal
+php artisan test                   # 122 tests
+./vendor/bin/pint --test
+```
+
+## Couches (SOLID + ACID)
+
+```text
+routes/api.php → Controller (mince, Gate) → FormRequest → Policy
+  → Service (cas d'usage, DB::transaction) → Repository (interface + Eloquent, bindé)
+  → Resource ; HistoriqueService (journal) ; Dompdf via PdfService
+```
+
+Migrations = miroir de `database/sql/01_schema_base.sql` (noms de
+contraintes conservés) ; `CHECK` SQL dupliqués en FormRequests.
