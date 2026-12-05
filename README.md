@@ -12,7 +12,7 @@ archivage → production des documents associés.
 | Couche | Techno |
 |---|---|
 | API | Laravel 13, Sanctum (tokens), Dompdf |
-| Web | React 19 + Vite + TypeScript (scaffold, écrans à venir) |
+| Web | React 19 + Vite + TypeScript (13 écrans par profil) |
 | Base cible | MySQL 8 / InnoDB (`database/sql/`, source versionnée) |
 | Base dev/test | sqlite (zéro installation) |
 | Tests | PHPUnit : 122 tests, 470 assertions |
@@ -65,7 +65,7 @@ curl -X POST http://localhost:8000/api/login \
 # → {"user": {...}, "token": "..."} ; ensuite : Authorization: Bearer <token>
 ```
 
-## API (60 routes, détail : [backend/README.md](backend/README.md))
+## API (61 routes, détail : [backend/README.md](backend/README.md))
 
 - **Auth** : `POST /api/login`, `GET /api/me`, `POST /api/logout`
 - **Clubs** : CRUD + recherche, membres/fonctions, trombinoscope,
@@ -114,9 +114,10 @@ Notes :
 
 ## Frontend
 
-Scaffold Vite + React + TS prêt (`npm run dev`). Les écrans par profil
-(Clubs, Trombinoscope, Calendrier, Réservations, Validations, Documents,
-Dashboard) consommeront l'API ci-dessus — voir
+SPA Vite + React + TS (`npm run dev` → `http://localhost:5173`) : login,
+accueil, clubs (+ détail complet), parrains, activités (+ détail et
+pilotage), calendrier global, validations (RESP_VE), salles, réservations,
+documents PDF, tableau de bord et journal — voir
 [frontend/README.md](frontend/README.md).
 
 ## Conventions du binôme

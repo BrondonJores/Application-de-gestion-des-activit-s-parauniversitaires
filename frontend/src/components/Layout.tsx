@@ -1,5 +1,5 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom';
-import { peutValider } from '../auth/droits';
+import { estPilotage, peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 
 export function Layout() {
@@ -26,6 +26,9 @@ export function Layout() {
           {peutValider(user) && <Link to="/validations">Validations</Link>}
           <Link to="/salles">Salles</Link>
           <Link to="/reservations">Réservations</Link>
+          <Link to="/documents">Documents</Link>
+          {estPilotage(user) && <Link to="/dashboard">Dashboard</Link>}
+          {estPilotage(user) && <Link to="/historique">Journal</Link>}
         </nav>
         <div className="session">
           <span>

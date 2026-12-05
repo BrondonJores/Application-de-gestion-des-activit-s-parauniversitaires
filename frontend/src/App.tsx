@@ -8,7 +8,10 @@ import { Activites } from './pages/Activites';
 import { Calendrier } from './pages/Calendrier';
 import { ClubDetail } from './pages/club/ClubDetail';
 import { Clubs } from './pages/Clubs';
+import { Documents } from './pages/Documents';
+import { Historique } from './pages/Historique';
 import { Login } from './pages/Login';
+import { TableauDeBord } from './pages/TableauDeBord';
 import { Parrains } from './pages/Parrains';
 import { Reservations } from './pages/Reservations';
 import { Salles } from './pages/Salles';
@@ -31,6 +34,23 @@ function App() {
               <Route path="calendrier" element={<Calendrier />} />
               <Route path="salles" element={<Salles />} />
               <Route path="reservations" element={<Reservations />} />
+              <Route path="documents" element={<Documents />} />
+              <Route
+                path="dashboard"
+                element={
+                  <RequireRole roles={['ADE', 'RESP_VE']}>
+                    <TableauDeBord />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="historique"
+                element={
+                  <RequireRole roles={['ADE', 'RESP_VE']}>
+                    <Historique />
+                  </RequireRole>
+                }
+              />
               <Route
                 path="validations"
                 element={

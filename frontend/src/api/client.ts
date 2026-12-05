@@ -12,6 +12,19 @@ export class ApiError extends Error {
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
 
+export async function telechargerFichier(path: string, token: string | null): Promise<Blob> {
+  const response = await fetch(`${BASE_URL}${path}`, {
+    headers: {
+      Accept: 'application/pdf',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+  if (!response.ok) {
+    throw new ApiError(response.status, `Téléchargement impossible (${response.status}).`);
+  }
+  return response.blob();
+}
+
 export function query(params: Record<string, unknown>): string {
   const qs = new URLSearchParams();
   for (const [cle, valeur] of Object.entries(params)) {

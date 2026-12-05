@@ -10,7 +10,7 @@ Authentification Sanctum : `POST /api/login` → `token`, puis
 `ADMIN` (super-admin, passe tout), `RESP_VE` (valide les activités),
 `ADE` (pilote clubs/salles), `PRESIDENT_CLUB`, `MEMBRE`, `PARRAIN`.
 
-## Référence des routes (60)
+## Référence des routes (61)
 
 ### Auth
 
@@ -18,6 +18,7 @@ Authentification Sanctum : `POST /api/login` → `token`, puis
 POST /api/login                      throttlé 10/min ; 422 identifiants, 403 suspendu
 GET  /api/me                         auth
 POST /api/logout                     auth, révoque le token courant (204)
+GET  /api/users                      annuaire (?search, paginé), tout authentifié
 ```
 
 ### Clubs, membres, bureaux, parrains, prix

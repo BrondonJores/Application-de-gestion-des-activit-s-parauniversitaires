@@ -1,8 +1,12 @@
-# Frontend — SPA React (scaffold)
+# Frontend — SPA React
 
-Interface par profil en React 19 + Vite + TypeScript. **État : scaffold
-prêt, écrans à construire** — l'API backend ([../backend/README.md](../backend/README.md))
-est complète et documentée (60 routes).
+Interface par profil en React 19 + Vite + TypeScript, branchée sur l'API
+backend ([../backend/README.md](../backend/README.md), 61 routes).
+
+Écrans livrés : login, accueil, clubs (+ détail : trombinoscope, membres,
+bureaux, parrainages, prix), parrains, activités (+ détail et pilotage),
+calendrier global, validations (RESP_VE), salles, réservations, documents
+PDF, tableau de bord et journal (pilotage).
 
 ## Commandes
 
