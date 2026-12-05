@@ -157,3 +157,53 @@ export type Reservation = {
   activite: { id: number; titre: string } | null;
   demandeur: MembreUser;
 };
+
+export type Document = {
+  id: number;
+  type: string;
+  titre: string;
+  club: { id: number; nom: string } | null;
+  activite: { id: number; titre: string } | null;
+  genere_par: number | null;
+  url: string;
+  created_at: string | null;
+};
+
+export type HistoriqueEntree = {
+  id: number;
+  entite: string;
+  entite_id: number;
+  action: string;
+  details: Record<string, unknown> | null;
+  // Complet via /historique, allégé {id, email} via /dashboard.
+  user: { id: number; email: string; nom?: string; prenom?: string } | null;
+  created_at: string | null;
+};
+
+export type Dashboard = {
+  compteurs: {
+    clubs: { total: number; par_statut: Record<string, number> };
+    membres_actifs: number;
+    activites_par_statut: Record<string, number>;
+    reservations_par_statut: Record<string, number>;
+    salles: { total: number; disponibles: number };
+    documents: number;
+    prix: number;
+    validations: number;
+  };
+  prochaines_activites: {
+    id: number;
+    titre: string;
+    statut: string;
+    date_debut: string | null;
+    club: { id: number; nom: string };
+  }[];
+  derniers_prix: {
+    id: number;
+    titre: string;
+    rang: string | null;
+    date_obtention: string | null;
+    club: { id: number; nom: string };
+  }[];
+  dernier_historique: HistoriqueEntree[];
+};
