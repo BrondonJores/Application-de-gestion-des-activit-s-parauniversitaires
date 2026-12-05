@@ -18,6 +18,8 @@ export function Layout() {
         </Link>
         <nav>
           <Link to="/">Accueil</Link>
+          <Link to="/clubs">Clubs</Link>
+          <Link to="/parrains">Parrains</Link>
         </nav>
         <div className="session">
           <span>

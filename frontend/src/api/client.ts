@@ -12,6 +12,17 @@ export class ApiError extends Error {
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
 
+export function query(params: Record<string, unknown>): string {
+  const qs = new URLSearchParams();
+  for (const [cle, valeur] of Object.entries(params)) {
+    if (valeur !== undefined && valeur !== null && valeur !== '') {
+      qs.set(cle, String(valeur));
+    }
+  }
+  const texte = qs.toString();
+  return texte ? `?${texte}` : '';
+}
+
 type Options = {
   method?: string;
   body?: unknown;
