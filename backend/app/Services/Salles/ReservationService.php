@@ -36,7 +36,7 @@ class ReservationService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      *
      * @throws ValidationException|ConflictHttpException
      */
@@ -57,7 +57,7 @@ class ReservationService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      *
      * @throws ValidationException|ConflictHttpException
      */

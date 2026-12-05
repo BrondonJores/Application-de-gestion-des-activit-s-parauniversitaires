@@ -16,8 +16,7 @@ interface GenerateurDocument
     public function cible(): string;
 
     /**
-     * @param array<string, mixed> $options
-     *
+     * @param  array<string, mixed>  $options
      * @return array{titre: string, html: string}
      */
     public function rendre(Club|Activite $cible, array $options): array;

@@ -2,8 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ValidationDecision;
+use App\Models\Activite;
 use App\Models\Club;
 use App\Models\Role;
+use App\Models\Salle;
 use App\Models\User;
 use App\Services\Activites\ActiviteService;
 use App\Services\Activites\ActiviteWorkflowService;
@@ -14,7 +17,6 @@ use App\Services\Clubs\ParrainageService;
 use App\Services\Clubs\ParrainService;
 use App\Services\Clubs\PrixService;
 use App\Services\Salles\ReservationService;
-use App\Services\Salles\SalleService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
 
@@ -144,15 +146,14 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * @param array<string, Club> $clubs
-     *
-     * @return array<string, \App\Models\Activite>
+     * @param  array<string, Club>  $clubs
+     * @return array<string, Activite>
      */
     private function activites(array $clubs, User $membre, User $ve): array
     {
         $service = app(ActiviteService::class);
         $workflow = app(ActiviteWorkflowService::class);
-        $salle = fn (string $nom) => \App\Models\Salle::where('nom', $nom)->firstOrFail()->id;
+        $salle = fn (string $nom) => Salle::where('nom', $nom)->firstOrFail()->id;
 
         Auth::setUser($membre);
 
@@ -180,10 +181,10 @@ class DemoSeeder extends Seeder
         Auth::setUser($ve);
 
         // Validation complète : vérification → validée → en cours → terminée.
-        $workflow->valider($tournoi, $ve, \App\Enums\ValidationDecision::MISE_EN_VERIFICATION, 'Dossier reçu.');
-        $workflow->valider($tournoi->refresh(), $ve, \App\Enums\ValidationDecision::VALIDEE, 'Budget approuvé.');
-        $workflow->valider($atelier, $ve, \App\Enums\ValidationDecision::VALIDEE);
-        $workflow->valider($expo, $ve, \App\Enums\ValidationDecision::VALIDEE);
+        $workflow->valider($tournoi, $ve, ValidationDecision::MISE_EN_VERIFICATION, 'Dossier reçu.');
+        $workflow->valider($tournoi->refresh(), $ve, ValidationDecision::VALIDEE, 'Budget approuvé.');
+        $workflow->valider($atelier, $ve, ValidationDecision::VALIDEE);
+        $workflow->valider($expo, $ve, ValidationDecision::VALIDEE);
 
         Auth::setUser($membre);
         $workflow->demarrer($atelier->refresh());
@@ -199,7 +200,7 @@ class DemoSeeder extends Seeder
             'club_id' => $clubs['robotique']->id, 'titre' => 'Sortie usine',
             'date_debut' => '2027-01-20 08:00', 'date_fin' => '2027-01-20 18:00',
         ]);
-        $workflow->valider($rejetee, $ve, \App\Enums\ValidationDecision::REJETEE, 'Transport non financé.');
+        $workflow->valider($rejetee, $ve, ValidationDecision::REJETEE, 'Transport non financé.');
 
         Auth::setUser(User::where('email', 'awa.kone@demo.test')->firstOrFail());
         $piece = $service->proposer([
@@ -208,16 +209,16 @@ class DemoSeeder extends Seeder
             'lieu' => 'Théâtre municipal',
         ]);
         Auth::setUser($ve);
-        $workflow->valider($piece, $ve, \App\Enums\ValidationDecision::MISE_EN_VERIFICATION);
+        $workflow->valider($piece, $ve, ValidationDecision::MISE_EN_VERIFICATION);
 
         return ['tournoi' => $tournoi->refresh(), 'conference' => $conference, 'expo' => $expo->refresh()];
     }
 
-    /** @param array<string, \App\Models\Activite> $activites */
+    /** @param array<string, Activite> $activites */
     private function reservations(array $activites, User $membre): void
     {
         $service = app(ReservationService::class);
-        $salle = fn (string $nom) => \App\Models\Salle::where('nom', $nom)->firstOrFail()->id;
+        $salle = fn (string $nom) => Salle::where('nom', $nom)->firstOrFail()->id;
         $ade = User::where('email', 'ade@demo.test')->firstOrFail();
 
         Auth::setUser($membre);
@@ -243,8 +244,8 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * @param array<string, Club> $clubs
-     * @param array<string, \App\Models\Activite> $activites
+     * @param  array<string, Club>  $clubs
+     * @param  array<string, Activite>  $activites
      */
     private function prix(array $clubs, array $activites): void
     {

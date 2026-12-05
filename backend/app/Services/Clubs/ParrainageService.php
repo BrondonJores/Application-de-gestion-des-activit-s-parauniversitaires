@@ -25,7 +25,7 @@ class ParrainageService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      *
      * @throws ValidationException
      */

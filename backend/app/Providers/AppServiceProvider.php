@@ -4,9 +4,9 @@ namespace App\Providers;
 
 use App\Enums\RoleCode;
 use App\Models\User;
+use App\Repositories\Contracts\ActiviteRepository;
 use App\Repositories\Contracts\BureauRepository;
 use App\Repositories\Contracts\ClubMembreRepository;
-use App\Repositories\Contracts\ActiviteRepository;
 use App\Repositories\Contracts\ClubRepository;
 use App\Repositories\Contracts\DocumentRepository;
 use App\Repositories\Contracts\HistoriqueRepository;

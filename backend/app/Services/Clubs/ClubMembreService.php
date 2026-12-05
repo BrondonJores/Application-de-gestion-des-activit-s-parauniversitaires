@@ -25,7 +25,7 @@ class ClubMembreService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      *
      * @throws ValidationException
      */
@@ -49,7 +49,7 @@ class ClubMembreService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function update(Club $club, ClubMembre $membre, array $data): ClubMembre
     {
