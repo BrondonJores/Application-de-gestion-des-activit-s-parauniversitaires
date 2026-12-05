@@ -33,7 +33,7 @@ class ActiviteWorkflowService
     ) {}
 
     /** @throws ValidationException */
-    public function valider(Activite $activite, User $valideur, ValidationDecision $decision, ?string $commentaire): Activite
+    public function valider(Activite $activite, User $valideur, ValidationDecision $decision, ?string $commentaire = null): Activite
     {
         $cible = $decision->statutCible()->value;
         $this->assertTransition($activite, $cible);
