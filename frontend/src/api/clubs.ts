@@ -1,0 +1,181 @@
+import { apiFetch, query } from './client';
+import type {
+  Bureau,
+  Club,
+  ClubMembre,
+  Paginated,
+  Parrain,
+  Parrainage,
+  Prix,
+  Trombinoscope,
+} from './types';
+
+export type NouveauClub = {
+  nom: string;
+  sigle?: string;
+  description?: string;
+  date_creation?: string;
+  statut?: string;
+};
+
+export function listeClubs(
+  token: string | null,
+  filtres: { search?: string; statut?: string; page?: number },
+): Promise<Paginated<Club>> {
+  return apiFetch(`/clubs${query(filtres)}`, { token });
+}
+
+export function detailClub(token: string | null, id: string): Promise<Club> {
+  return apiFetch(`/clubs/${id}`, { token });
+}
+
+export function creerClub(token: string | null, data: NouveauClub): Promise<Club> {
+  return apiFetch('/clubs', { method: 'POST', body: data, token });
+}
+
+export function modifierClub(token: string | null, id: number, data: Partial<NouveauClub>): Promise<Club> {
+  return apiFetch(`/clubs/${id}`, { method: 'PUT', body: data, token });
+}
+
+export function supprimerClub(token: string | null, id: number): Promise<void> {
+  return apiFetch(`/clubs/${id}`, { method: 'DELETE', token });
+}
+
+// Membres
+
+export type NouveauMembre = {
+  user_id: number;
+  fonction?: string;
+  date_adhesion: string;
+  date_fin?: string;
+  statut?: string;
+};
+
+export function listeMembres(token: string | null, clubId: string): Promise<ClubMembre[]> {
+  return apiFetch(`/clubs/${clubId}/membres`, { token });
+}
+
+export function ajouterMembre(token: string | null, clubId: string, data: NouveauMembre): Promise<ClubMembre> {
+  return apiFetch(`/clubs/${clubId}/membres`, { method: 'POST', body: data, token });
+}
+
+export function modifierMembre(
+  token: string | null,
+  clubId: string,
+  membreId: number,
+  data: Partial<NouveauMembre>,
+): Promise<ClubMembre> {
+  return apiFetch(`/clubs/${clubId}/membres/${membreId}`, { method: 'PUT', body: data, token });
+}
+
+export function retirerMembre(token: string | null, clubId: string, membreId: number): Promise<void> {
+  return apiFetch(`/clubs/${clubId}/membres/${membreId}`, { method: 'DELETE', token });
+}
+
+// Trombinoscope
+
+export function trombinoscope(token: string | null, clubId: string): Promise<Trombinoscope> {
+  return apiFetch(`/clubs/${clubId}/trombinoscope`, { token });
+}
+
+// Bureaux
+
+export type NouveauBureau = {
+  date_debut: string;
+  date_fin?: string;
+  statut?: string;
+  membres?: { user_id: number; poste: string }[];
+};
+
+export function listeBureaux(token: string | null, clubId: string): Promise<Bureau[]> {
+  return apiFetch(`/clubs/${clubId}/bureaux`, { token });
+}
+
+export function creerBureau(token: string | null, clubId: string, data: NouveauBureau): Promise<Bureau> {
+  return apiFetch(`/clubs/${clubId}/bureaux`, { method: 'POST', body: data, token });
+}
+
+export function supprimerBureau(token: string | null, id: number): Promise<void> {
+  return apiFetch(`/bureaux/${id}`, { method: 'DELETE', token });
+}
+
+// Parrains
+
+export type NouveauParrain = {
+  nom: string;
+  prenom: string;
+  email?: string;
+  telephone?: string;
+  type: string;
+};
+
+export function listeParrains(
+  token: string | null,
+  filtres: { search?: string; page?: number },
+): Promise<Paginated<Parrain>> {
+  return apiFetch(`/parrains${query(filtres)}`, { token });
+}
+
+export function detailParrain(token: string | null, id: number): Promise<Parrain> {
+  return apiFetch(`/parrains/${id}`, { token });
+}
+
+export function creerParrain(token: string | null, data: NouveauParrain): Promise<Parrain> {
+  return apiFetch('/parrains', { method: 'POST', body: data, token });
+}
+
+export function modifierParrain(
+  token: string | null,
+  id: number,
+  data: Partial<NouveauParrain>,
+): Promise<Parrain> {
+  return apiFetch(`/parrains/${id}`, { method: 'PUT', body: data, token });
+}
+
+export function supprimerParrain(token: string | null, id: number): Promise<void> {
+  return apiFetch(`/parrains/${id}`, { method: 'DELETE', token });
+}
+
+// Parrainages
+
+export function listeParrainages(token: string | null, clubId: string): Promise<Parrainage[]> {
+  return apiFetch(`/clubs/${clubId}/parrainages`, { token });
+}
+
+export function attacherParrainage(
+  token: string | null,
+  clubId: string,
+  data: { parrain_id: number; date_debut: string; date_fin?: string },
+): Promise<Parrainage> {
+  return apiFetch(`/clubs/${clubId}/parrainages`, { method: 'POST', body: data, token });
+}
+
+export function detacherParrainage(token: string | null, id: number): Promise<void> {
+  return apiFetch(`/parrainages/${id}`, { method: 'DELETE', token });
+}
+
+// Prix
+
+export type NouveauPrix = {
+  activite_id?: number | null;
+  titre: string;
+  organisme?: string;
+  rang?: string;
+  date_obtention?: string;
+};
+
+export function listePrix(token: string | null, clubId: string): Promise<Prix[]> {
+  return apiFetch(`/clubs/${clubId}/prix`, { token });
+}
+
+export function ajouterPrix(token: string | null, clubId: string, data: NouveauPrix): Promise<Prix> {
+  return apiFetch(`/clubs/${clubId}/prix`, { method: 'POST', body: data, token });
+}
+
+export function modifierPrix(token: string | null, id: number, data: Partial<NouveauPrix>): Promise<Prix> {
+  return apiFetch(`/prix/${id}`, { method: 'PUT', body: data, token });
+}
+
+export function supprimerPrix(token: string | null, id: number): Promise<void> {
+  return apiFetch(`/prix/${id}`, { method: 'DELETE', token });
+}

@@ -200,3 +200,86 @@ table.liste th {
 .barre-outils label {
   margin: 0;
 }
+
+/* Blocs repliables, panneaux, formulaires */
+
+.pliable {
+  margin-bottom: 1.2rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.pliable summary {
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.formulaire {
+  max-width: 560px;
+  padding: 0 0.9rem 0.9rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.formulaire label {
+  margin-bottom: 0.5rem;
+}
+
+.panneau {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.panneau h3,
+.panneau h4 {
+  margin-top: 0.2rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.resultats {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+button.lien {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  text-align: left;
+}
+
+fieldset {
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  margin-bottom: 0.6rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+section + section {
+  margin-top: 2.2rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--bordure);
+}
