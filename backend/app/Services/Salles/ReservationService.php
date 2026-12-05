@@ -7,6 +7,7 @@ use App\Models\Reservation;
 use App\Models\Salle;
 use App\Models\User;
 use App\Repositories\Contracts\ReservationRepository;
+use App\Services\Pilotage\HistoriqueService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -17,7 +18,10 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 // verrou pessimiste dans la même transaction (tout ou rien).
 class ReservationService
 {
-    public function __construct(private ReservationRepository $reservations) {}
+    public function __construct(
+        private ReservationRepository $reservations,
+        private HistoriqueService $journal,
+    ) {}
 
     /** @param array<string, mixed> $filters
      *  @return LengthAwarePaginator<int, Reservation> */
@@ -45,7 +49,10 @@ class ReservationService
             $this->assertSalleDisponible($this->reservations->verrouillerSalle($data['salle_id']));
             $this->assertSansChevauchement($data['salle_id'], $data['date_debut'], $data['date_fin']);
 
-            return $this->reservations->create($data);
+            $reservation = $this->reservations->create($data);
+            $this->journal->log('reservation', $reservation->id, 'demandée', ['salle_id' => $data['salle_id']]);
+
+            return $reservation;
         });
     }
 
@@ -90,6 +97,7 @@ class ReservationService
             $this->assertSansChevauchement(
                 $reservation->salle_id, $reservation->date_debut, $reservation->date_fin, $reservation->id
             );
+            $this->journal->log('reservation', $reservation->id, 'confirmée', ['salle_id' => $reservation->salle_id]);
 
             return $this->reservations->update($reservation, ['statut' => 'CONFIRMEE']);
         });
@@ -104,6 +112,8 @@ class ReservationService
             ]);
         }
 
+        $this->journal->log('reservation', $reservation->id, 'refusée', ['motif' => $motif]);
+
         return $this->reservations->update($reservation, ['statut' => 'REFUSEE', 'motif_refus' => $motif]);
     }
 
@@ -115,6 +125,9 @@ class ReservationService
                 'statut' => "Réservation {$reservation->statut} : annulation impossible.",
             ]);
         }
+
+        $de = $reservation->statut;
+        $this->journal->log('reservation', $reservation->id, 'annulée', ['de' => $de]);
 
         return $this->reservations->update($reservation, ['statut' => 'ANNULEE']);
     }

@@ -9,6 +9,7 @@ use App\Models\Club;
 use App\Models\Document;
 use App\Models\User;
 use App\Repositories\Contracts\DocumentRepository;
+use App\Services\Pilotage\HistoriqueService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -22,6 +23,7 @@ class DocumentService
         private DocumentRepository $documents,
         private RegistreGenerateurs $registre,
         private PdfService $pdf,
+        private HistoriqueService $journal,
     ) {}
 
     /** @param array<string, mixed> $filters
@@ -54,7 +56,7 @@ class DocumentService
         Storage::put($chemin, $this->pdf->htmlVersPdf($html));
 
         try {
-            return $this->documents->create([
+            $document = $this->documents->create([
                 'activite_id' => $activite?->id,
                 'club_id' => $club?->id,
                 'type' => $type->value,
@@ -62,6 +64,9 @@ class DocumentService
                 'chemin_fichier' => $chemin,
                 'genere_par' => $auteur->id,
             ]);
+            $this->journal->log('document', $document->id, 'généré', ['type' => $type->value, 'titre' => $titre]);
+
+            return $document;
         } catch (Throwable $e) {
             Storage::delete($chemin);
 
@@ -71,7 +76,10 @@ class DocumentService
 
     public function supprimer(Document $document): void
     {
+        $id = $document->id;
+        $titre = $document->titre;
         $this->documents->delete($document);
+        $this->journal->log('document', $id, 'supprimé', ['titre' => $titre]);
 
         Storage::delete($document->chemin_fichier);
     }
