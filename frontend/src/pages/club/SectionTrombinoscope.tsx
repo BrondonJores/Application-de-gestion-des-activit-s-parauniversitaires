@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { trombinoscope } from '../../api/clubs';
 import type { Trombinoscope } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
+import { Avatar } from '../../components/Avatar';
 import { Erreur } from '../../components/Erreur';
 
 export function SectionTrombinoscope({ clubId }: { clubId: string }) {
@@ -34,7 +35,12 @@ export function SectionTrombinoscope({ clubId }: { clubId: string }) {
               {trombi.membres.map((m) => (
                 <tr key={m.id}>
                   <td>
-                    {m.user.prenom} {m.user.nom}
+                    <span className="cellule-personne">
+                      <Avatar prenom={m.user.prenom} nom={m.user.nom} petit />
+                      <span>
+                        {m.user.prenom} {m.user.nom}
+                      </span>
+                    </span>
                   </td>
                   <td>{m.fonction}</td>
                   <td>{m.date_adhesion}</td>
@@ -56,7 +62,12 @@ export function SectionTrombinoscope({ clubId }: { clubId: string }) {
                   <tr key={`${m.user.id}-${i}`}>
                     <td>{m.poste}</td>
                     <td>
-                      {m.user.prenom} {m.user.nom}
+                      <span className="cellule-personne">
+                        <Avatar prenom={m.user.prenom} nom={m.user.nom} petit />
+                        <span>
+                          {m.user.prenom} {m.user.nom}
+                        </span>
+                      </span>
                     </td>
                   </tr>
                 ))}

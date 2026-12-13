@@ -12,6 +12,7 @@ import { ApiError } from '../api/client';
 import type { Paginated, Parrain } from '../api/types';
 import { peutEcrireClubs } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
+import { Avatar } from '../components/Avatar';
 import { Erreur } from '../components/Erreur';
 import { Pagination } from '../components/Pagination';
 
@@ -149,9 +150,12 @@ export function Parrains() {
           {(liste?.data ?? []).map((p) => (
             <tr key={p.id}>
               <td>
-                <button type="button" className="lien" onClick={() => ouvrir(p.id)}>
-                  {p.prenom} {p.nom}
-                </button>
+                <span className="cellule-personne">
+                  <Avatar prenom={p.prenom} nom={p.nom} petit />
+                  <button type="button" className="lien" onClick={() => ouvrir(p.id)}>
+                    {p.prenom} {p.nom}
+                  </button>
+                </span>
               </td>
               <td>
                 <span className="badge">{p.type}</span>

@@ -6,6 +6,7 @@ import { ApiError } from '../api/client';
 import type { Club, Paginated } from '../api/types';
 import { peutEcrireClubs } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
+import { MonogrammeClub } from '../components/Avatar';
 import { Erreur } from '../components/Erreur';
 import { Pagination } from '../components/Pagination';
 
@@ -122,7 +123,10 @@ export function Clubs() {
           {(liste?.data ?? []).map((club) => (
             <tr key={club.id}>
               <td>
-                <Link to={`/clubs/${club.id}`}>{club.nom}</Link>
+                <span className="cellule-personne">
+                  <MonogrammeClub sigle={club.sigle} nom={club.nom} />
+                  <Link to={`/clubs/${club.id}`}>{club.nom}</Link>
+                </span>
               </td>
               <td>{club.sigle}</td>
               <td>
