@@ -130,7 +130,7 @@ export function Clubs() {
               </td>
               <td>{club.sigle}</td>
               <td>
-                <span className="badge">{club.statut}</span>
+                <span className={`badge st-${club.statut}`}>{club.statut}</span>
               </td>
               <td className="actions">
                 {ecriture && (

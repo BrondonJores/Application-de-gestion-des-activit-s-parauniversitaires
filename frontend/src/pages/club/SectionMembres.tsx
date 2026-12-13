@@ -128,7 +128,7 @@ export function SectionMembres({ clubId, ecriture }: Props) {
               <td>{m.fonction}</td>
               <td>{m.date_adhesion}</td>
               <td>
-                <span className="badge">{m.statut}</span>
+                <span className={`badge st-${m.statut}`}>{m.statut}</span>
               </td>
               {ecriture && (
                 <td className="actions">

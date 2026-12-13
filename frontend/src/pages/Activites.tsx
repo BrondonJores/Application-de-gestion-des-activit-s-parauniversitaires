@@ -164,7 +164,7 @@ export function Activites() {
               <td>{a.club.nom}</td>
               <td>{a.date_debut}</td>
               <td>
-                <span className="badge">{a.statut}</span>
+                <span className={`badge st-${a.statut}`}>{a.statut}</span>
               </td>
             </tr>
           ))}

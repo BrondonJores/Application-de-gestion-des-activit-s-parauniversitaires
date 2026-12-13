@@ -106,7 +106,7 @@ export function ActiviteDetail() {
           <Link to="/activites">← Activités</Link>
         </p>
         <h2>
-          {activite.titre} <span className="badge">{activite.statut}</span>
+          {activite.titre} <span className={`badge st-${activite.statut}`}>{activite.statut}</span>
         </h2>
         <p className="sous-titre">
           {activite.club.nom} · {activite.date_debut} → {activite.date_fin}
@@ -219,7 +219,7 @@ export function ActiviteDetail() {
               <tr key={v.id}>
                 <td>{v.date_decision}</td>
                 <td>
-                  <span className="badge">{v.decision}</span>
+                  <span className={`badge st-${v.decision}`}>{v.decision}</span>
                 </td>
                 <td>
                   {v.valideur.prenom} {v.valideur.nom}

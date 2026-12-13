@@ -204,7 +204,7 @@ export function Salles() {
               <td>{s.type}</td>
               <td>{s.capacite}</td>
               <td>
-                <span className="badge">{s.statut}</span>
+                <span className={`badge st-${s.statut}`}>{s.statut}</span>
               </td>
               <td className="actions">
                 {ecriture && (
@@ -247,7 +247,7 @@ export function Salles() {
                     <td>{c.date_debut}</td>
                     <td>{c.date_fin}</td>
                     <td>
-                      <span className="badge">{c.statut}</span>
+                      <span className={`badge st-${c.statut}`}>{c.statut}</span>
                     </td>
                     <td>{c.activite?.titre}</td>
                   </tr>
