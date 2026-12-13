@@ -21,7 +21,13 @@ export function TableauDeBord() {
       <section>
         <h2>Tableau de bord</h2>
         <Erreur message={erreur} />
-        {!erreur && <p>Chargement…</p>}
+        {!erreur && (
+          <div className="squelette" aria-label="Chargement">
+            <i />
+            <i />
+            <i />
+          </div>
+        )}
       </section>
     );
   }

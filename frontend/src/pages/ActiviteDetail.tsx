@@ -51,7 +51,13 @@ export function ActiviteDetail() {
     return (
       <section>
         <Erreur message={erreur} />
-        {!erreur && <p>Chargement…</p>}
+        {!erreur && (
+          <div className="squelette" aria-label="Chargement">
+            <i />
+            <i />
+            <i />
+          </div>
+        )}
       </section>
     );
   }

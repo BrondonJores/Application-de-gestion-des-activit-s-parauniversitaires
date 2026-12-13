@@ -20,7 +20,13 @@ export function SectionTrombinoscope({ clubId }: { clubId: string }) {
     <section>
       <h3>Trombinoscope</h3>
       <Erreur message={erreur} />
-      {!trombi && !erreur && <p>Chargement…</p>}
+      {!trombi && !erreur && (
+        <div className="squelette" aria-label="Chargement">
+          <i />
+          <i />
+          <i />
+        </div>
+      )}
       {trombi && (
         <>
           <table className="liste">
