@@ -28,41 +28,50 @@ export function Login() {
 
   return (
     <main className="connexion">
-      <form onSubmit={soumettre} className="carte">
-        <h1>Gestion parauniversitaire</h1>
-        <p className="sous-titre">Clubs, activités, salles et validations.</p>
-        {erreur && (
-          <p role="alert" className="erreur">
-            {erreur}
+      <div className="bloc-connexion">
+        <div className="bloc-marque">
+          <span className="monogramme" aria-hidden="true">
+            P
+          </span>
+          <strong>Parauniversitaire</strong>
+          <span>Vie estudiantine</span>
+        </div>
+        <form onSubmit={soumettre} className="carte">
+          <h1>Se connecter</h1>
+          <p className="sous-titre">Bienvenue, identifiez-vous pour continuer.</p>
+          {erreur && (
+            <p role="alert" className="erreur">
+              {erreur}
+            </p>
+          )}
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="username"
+            />
+          </label>
+          <label>
+            Mot de passe
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+            />
+          </label>
+          <button type="submit" disabled={envoi}>
+            {envoi ? 'Connexion…' : 'Se connecter'}
+          </button>
+          <p className="astuce">
+            Démo : <code>admin@demo.test</code> / <code>password</code>
           </p>
-        )}
-        <label>
-          Email
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="username"
-          />
-        </label>
-        <label>
-          Mot de passe
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-          />
-        </label>
-        <button type="submit" disabled={envoi}>
-          {envoi ? 'Connexion…' : 'Se connecter'}
-        </button>
-        <p className="astuce">
-          Démo : <code>admin@demo.test</code> / <code>password</code>
-        </p>
-      </form>
+        </form>
+      </div>
     </main>
   );
 }
