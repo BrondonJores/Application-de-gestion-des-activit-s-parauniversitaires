@@ -125,7 +125,7 @@ export function SectionBureaux({ clubId, ecriture }: Props) {
       {bureaux.map((b) => (
         <article key={b.id} className="panneau">
           <h4>
-            {b.date_debut} → {b.date_fin ?? '…'} <span className="badge">{b.statut}</span>
+            {b.date_debut} → {b.date_fin ?? '…'} <span className={`badge st-${b.statut}`}>{b.statut}</span>
           </h4>
           <ul>
             {b.membres.map((m, i) => (

@@ -21,7 +21,13 @@ export function TableauDeBord() {
       <section>
         <h2>Tableau de bord</h2>
         <Erreur message={erreur} />
-        {!erreur && <p>Chargement…</p>}
+        {!erreur && (
+          <div className="squelette" aria-label="Chargement">
+            <i />
+            <i />
+            <i />
+          </div>
+        )}
       </section>
     );
   }
@@ -117,7 +123,7 @@ export function TableauDeBord() {
                 <td>{a.club.nom}</td>
                 <td>{a.date_debut}</td>
                 <td>
-                  <span className="badge">{a.statut}</span>
+                  <span className={`badge st-${a.statut}`}>{a.statut}</span>
                 </td>
               </tr>
             ))}

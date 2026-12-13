@@ -183,7 +183,7 @@ export function Reservations() {
                 {r.date_debut} → {r.date_fin}
               </td>
               <td>
-                <span className="badge">{r.statut}</span>
+                <span className={`badge st-${r.statut}`}>{r.statut}</span>
                 {r.motif_refus && <div className="sous-titre">{r.motif_refus}</div>}
               </td>
               <td>

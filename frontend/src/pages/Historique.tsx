@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { listeHistorique } from '../api/pilotage';
 import type { HistoriqueEntree, Paginated } from '../api/types';
 import { useAuth } from '../auth/useAuth';
+import { Avatar } from '../components/Avatar';
 import { Erreur } from '../components/Erreur';
 import { Pagination } from '../components/Pagination';
 
@@ -64,7 +65,16 @@ export function Historique() {
               </td>
               <td>{h.action}</td>
               <td className="details">{h.details ? JSON.stringify(h.details) : ''}</td>
-              <td>{h.user ? `${h.user.prenom ?? ''} ${h.user.nom ?? ''} (${h.user.email})`.trim() : '—'}</td>
+              <td>
+                {h.user ? (
+                  <span className="cellule-personne">
+                    <Avatar prenom={h.user.prenom} nom={h.user.nom} email={h.user.email} petit />
+                    <span>{`${h.user.prenom ?? ''} ${h.user.nom ?? ''} (${h.user.email})`.trim()}</span>
+                  </span>
+                ) : (
+                  '—'
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

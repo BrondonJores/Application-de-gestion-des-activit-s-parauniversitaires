@@ -4,6 +4,7 @@ import { ajouterMembre, listeMembres, modifierMembre, retirerMembre } from '../.
 import { ApiError } from '../../api/client';
 import type { ClubMembre, User } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
+import { Avatar } from '../../components/Avatar';
 import { Erreur } from '../../components/Erreur';
 import { SelectUtilisateur } from '../../components/SelectUtilisateur';
 
@@ -114,14 +115,20 @@ export function SectionMembres({ clubId, ecriture }: Props) {
           {membres.map((m) => (
             <tr key={m.id}>
               <td>
-                {m.user.prenom} {m.user.nom}
-                <br />
-                <span className="sous-titre">{m.user.email}</span>
+                <span className="cellule-personne">
+                  <Avatar prenom={m.user.prenom} nom={m.user.nom} email={m.user.email} petit />
+                  <span className="pile">
+                    <span>
+                      {m.user.prenom} {m.user.nom}
+                    </span>
+                    <small>{m.user.email}</small>
+                  </span>
+                </span>
               </td>
               <td>{m.fonction}</td>
               <td>{m.date_adhesion}</td>
               <td>
-                <span className="badge">{m.statut}</span>
+                <span className={`badge st-${m.statut}`}>{m.statut}</span>
               </td>
               {ecriture && (
                 <td className="actions">
