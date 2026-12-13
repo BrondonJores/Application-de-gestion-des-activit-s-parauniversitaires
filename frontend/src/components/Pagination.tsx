@@ -7,7 +7,11 @@ type Props = {
 
 export function Pagination({ page, pages, total, onPage }: Props) {
   if (pages <= 1) {
-    return <p className="sous-titre">{total} résultat(s).</p>;
+    return (
+      <p className="pagination">
+        {total} résultat{total > 1 ? 's' : ''}.
+      </p>
+    );
   }
   return (
     <div className="pagination">
