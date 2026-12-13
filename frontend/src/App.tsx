@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { RequireAuth, RequireRole } from './auth/RequireAuth';
 import { Layout } from './components/Layout';
+import { PreferencesProvider } from './preferences/PreferencesContext';
 import { Accueil } from './pages/Accueil';
 import { ActiviteDetail } from './pages/ActiviteDetail';
 import { Activites } from './pages/Activites';
@@ -12,6 +13,7 @@ import { Documents } from './pages/Documents';
 import { Historique } from './pages/Historique';
 import { Login } from './pages/Login';
 import { TableauDeBord } from './pages/TableauDeBord';
+import { Parametres } from './pages/Parametres';
 import { Parrains } from './pages/Parrains';
 import { Reservations } from './pages/Reservations';
 import { Salles } from './pages/Salles';
@@ -19,52 +21,55 @@ import { Validations } from './pages/Validations';
 
 function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route element={<RequireAuth />}>
-            <Route element={<Layout />}>
-              <Route index element={<Accueil />} />
-              <Route path="clubs" element={<Clubs />} />
-              <Route path="clubs/:id" element={<ClubDetail />} />
-              <Route path="parrains" element={<Parrains />} />
-              <Route path="activites" element={<Activites />} />
-              <Route path="activites/:id" element={<ActiviteDetail />} />
-              <Route path="calendrier" element={<Calendrier />} />
-              <Route path="salles" element={<Salles />} />
-              <Route path="reservations" element={<Reservations />} />
-              <Route path="documents" element={<Documents />} />
-              <Route
-                path="dashboard"
-                element={
-                  <RequireRole roles={['ADE', 'RESP_VE']}>
-                    <TableauDeBord />
-                  </RequireRole>
-                }
-              />
-              <Route
-                path="historique"
-                element={
-                  <RequireRole roles={['ADE', 'RESP_VE']}>
-                    <Historique />
-                  </RequireRole>
-                }
-              />
-              <Route
-                path="validations"
-                element={
-                  <RequireRole roles={['RESP_VE']}>
-                    <Validations />
-                  </RequireRole>
-                }
-              />
+    <PreferencesProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route element={<RequireAuth />}>
+              <Route element={<Layout />}>
+                <Route index element={<Accueil />} />
+                <Route path="clubs" element={<Clubs />} />
+                <Route path="clubs/:id" element={<ClubDetail />} />
+                <Route path="parrains" element={<Parrains />} />
+                <Route path="activites" element={<Activites />} />
+                <Route path="activites/:id" element={<ActiviteDetail />} />
+                <Route path="calendrier" element={<Calendrier />} />
+                <Route path="salles" element={<Salles />} />
+                <Route path="reservations" element={<Reservations />} />
+                <Route path="documents" element={<Documents />} />
+                <Route path="parametres" element={<Parametres />} />
+                <Route
+                  path="dashboard"
+                  element={
+                    <RequireRole roles={['ADE', 'RESP_VE']}>
+                      <TableauDeBord />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="historique"
+                  element={
+                    <RequireRole roles={['ADE', 'RESP_VE']}>
+                      <Historique />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="validations"
+                  element={
+                    <RequireRole roles={['RESP_VE']}>
+                      <Validations />
+                    </RequireRole>
+                  }
+                />
+              </Route>
             </Route>
-          </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </AuthProvider>
-    </BrowserRouter>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </AuthProvider>
+      </BrowserRouter>
+    </PreferencesProvider>
   );
 }
 
