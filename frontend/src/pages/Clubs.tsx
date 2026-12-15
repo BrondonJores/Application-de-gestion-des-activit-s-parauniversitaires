@@ -10,6 +10,7 @@ import { MonogrammeClub } from '../components/Avatar';
 import { libelleStatut } from '../components/statuts';
 import { Confirmer } from '../components/Confirmer';
 import { Modale } from '../components/Modale';
+import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -29,6 +30,13 @@ export function Clubs() {
   const [suppression, setSuppression] = useState<Club | null>(null);
   const [suppressionCours, setSuppressionCours] = useState(false);
   const ecriture = peutEcrireClubs(user);
+  const filtresActifs = search !== '' || statut !== '';
+
+  const reinitialiser = () => {
+    setSearch('');
+    setStatut('');
+    setPage(1);
+  };
 
   useEffect(() => {
     listeClubs(token, { search, statut, page })
@@ -172,6 +180,13 @@ export function Clubs() {
               </td>
             </tr>
           ))}
+          {(liste?.data ?? []).length === 0 && (
+            <LigneVide
+              colonnes={4}
+              message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucun club pour le moment.'}
+              onReinitialiser={filtresActifs ? reinitialiser : undefined}
+            />
+          )}
         </tbody>
       </table>
 

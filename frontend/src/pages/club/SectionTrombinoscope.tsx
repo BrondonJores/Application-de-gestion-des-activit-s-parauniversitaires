@@ -3,6 +3,7 @@ import { trombinoscope } from '../../api/clubs';
 import type { Trombinoscope } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
 import { Avatar } from '../../components/Avatar';
+import { LigneVide } from '../../components/LigneVide';
 import { formaterJour } from '../../components/dates';
 import { useNotifications } from '../../notifications/useNotifications';
 
@@ -57,6 +58,9 @@ export function SectionTrombinoscope({ clubId }: { clubId: string }) {
                   <td>{formaterJour(m.date_adhesion)}</td>
                 </tr>
               ))}
+              {trombi.membres.length === 0 && (
+                <LigneVide colonnes={3} message="Aucun membre pour le moment." />
+              )}
             </tbody>
           </table>
           <h4>Bureau en cours</h4>

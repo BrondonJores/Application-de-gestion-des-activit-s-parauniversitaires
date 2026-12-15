@@ -5,6 +5,7 @@ import { useAuth } from '../auth/useAuth';
 import { Avatar } from '../components/Avatar';
 import { DateRelative } from '../components/DateRelative';
 import { libelleStatut } from '../components/statuts';
+import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -16,6 +17,12 @@ export function Historique() {
   const [entite, setEntite] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<HistoriqueEntree> | null>(null);
+  const filtresActifs = entite !== '';
+
+  const reinitialiser = () => {
+    setEntite('');
+    setPage(1);
+  };
 
   useEffect(() => {
     listeHistorique(token, { entite, page })
@@ -79,6 +86,13 @@ export function Historique() {
               </td>
             </tr>
           ))}
+          {(liste?.data ?? []).length === 0 && (
+            <LigneVide
+              colonnes={5}
+              message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucun événement pour le moment.'}
+              onReinitialiser={filtresActifs ? reinitialiser : undefined}
+            />
+          )}
         </tbody>
       </table>
       {liste && (

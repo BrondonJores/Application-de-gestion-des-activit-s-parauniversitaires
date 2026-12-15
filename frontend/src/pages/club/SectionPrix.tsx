@@ -6,6 +6,7 @@ import { ApiError } from '../../api/client';
 import type { ActiviteCourte, Prix } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
 import { Confirmer } from '../../components/Confirmer';
+import { LigneVide } from '../../components/LigneVide';
 import { Modale } from '../../components/Modale';
 import { useNotifications } from '../../notifications/useNotifications';
 
@@ -190,6 +191,9 @@ export function SectionPrix({ clubId, ecriture }: Props) {
               )}
             </tr>
           ))}
+          {prix.length === 0 && (
+            <LigneVide colonnes={ecriture ? 5 : 4} message="Aucun prix pour le moment." />
+          )}
         </tbody>
       </table>
 

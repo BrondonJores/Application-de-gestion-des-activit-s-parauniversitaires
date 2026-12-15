@@ -8,6 +8,7 @@ import { peutGererSalles } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { Confirmer } from '../components/Confirmer';
 import { Modale } from '../components/Modale';
+import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
 import { libelleStatut } from '../components/statuts';
 import { useNotifications } from '../notifications/useNotifications';
@@ -34,6 +35,14 @@ export function Salles() {
   const [creationCours, setCreationCours] = useState(false);
 
   const ecriture = peutGererSalles(user);
+  const filtresActifs = search !== '' || type !== '' || statut !== '';
+
+  const reinitialiser = () => {
+    setSearch('');
+    setType('');
+    setStatut('');
+    setPage(1);
+  };
 
   const charger = async (p = page) => {
     try {
@@ -238,6 +247,13 @@ export function Salles() {
               </td>
             </tr>
           ))}
+          {(liste?.data ?? []).length === 0 && (
+            <LigneVide
+              colonnes={5}
+              message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucune salle pour le moment.'}
+              onReinitialiser={filtresActifs ? reinitialiser : undefined}
+            />
+          )}
         </tbody>
       </table>
 

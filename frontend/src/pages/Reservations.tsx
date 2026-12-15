@@ -14,6 +14,7 @@ import type { Activite, Paginated, Reservation, Salle } from '../api/types';
 import { peutGererSalles } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { Modale } from '../components/Modale';
+import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
 import { SelectActivite } from '../components/SelectActivite';
 import { SelectSalle } from '../components/SelectSalle';
@@ -44,6 +45,13 @@ export function Reservations() {
   const [editFin, setEditFin] = useState('');
 
   const gestion = peutGererSalles(user);
+  const filtresActifs = salleFiltre !== null || statut !== '';
+
+  const reinitialiser = () => {
+    setSalleFiltre(null);
+    setStatut('');
+    setPage(1);
+  };
 
   const charger = async (p = page) => {
     try {
@@ -276,6 +284,13 @@ export function Reservations() {
               </td>
             </tr>
           ))}
+          {(liste?.data ?? []).length === 0 && (
+            <LigneVide
+              colonnes={6}
+              message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucune réservation pour le moment.'}
+              onReinitialiser={filtresActifs ? reinitialiser : undefined}
+            />
+          )}
         </tbody>
       </table>
 

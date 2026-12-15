@@ -20,6 +20,7 @@ import { Avatar, MonogrammeClub } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
 import { Confirmer } from '../components/Confirmer';
 import { Icone } from '../components/Icone';
+import { LigneVide } from '../components/LigneVide';
 import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { Modale } from '../components/Modale';
@@ -487,6 +488,9 @@ export function ActiviteDetail() {
                 <td>{v.commentaire}</td>
               </tr>
             ))}
+            {(activite.validations ?? []).length === 0 && (
+              <LigneVide colonnes={4} message="Aucune décision pour le moment." />
+            )}
           </tbody>
         </table>
       </section>

@@ -2691,3 +2691,13 @@ table.liste tbody tr.non-lue td:first-child {
 #contenu:focus {
   outline: none;
 }
+
+.ligne-vide td {
+  text-align: center;
+  color: var(--muted);
+  padding: 1.6rem 1rem;
+}
+
+.ligne-vide button.lien {
+  margin-left: 0.6rem;
+}

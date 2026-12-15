@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { listeActivites } from '../api/activites';
 import type { Activite, Club, Paginated } from '../api/types';
 import { useAuth } from '../auth/useAuth';
+import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
 import { SelectClub } from '../components/SelectClub';
 import { libelleStatut } from '../components/statuts';
@@ -20,6 +21,14 @@ export function Activites() {
   const [statut, setStatut] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Activite> | null>(null);
+  const filtresActifs = search !== '' || club !== null || statut !== '';
+
+  const reinitialiser = () => {
+    setSearch('');
+    setClub(null);
+    setStatut('');
+    setPage(1);
+  };
 
   useEffect(() => {
     listeActivites(token, { search, club_id: club ? String(club.id) : undefined, statut, page })
@@ -98,6 +107,13 @@ export function Activites() {
               </td>
             </tr>
           ))}
+          {(liste?.data ?? []).length === 0 && (
+            <LigneVide
+              colonnes={4}
+              message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucune activité pour le moment.'}
+              onReinitialiser={filtresActifs ? reinitialiser : undefined}
+            />
+          )}
         </tbody>
       </table>
 

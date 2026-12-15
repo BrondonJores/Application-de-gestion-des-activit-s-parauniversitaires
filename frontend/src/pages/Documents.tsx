@@ -7,6 +7,7 @@ import type { Activite, Club, Document, Paginated, User } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { Confirmer } from '../components/Confirmer';
 import { Modale } from '../components/Modale';
+import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
 import { SelectActivite } from '../components/SelectActivite';
 import { libelleStatut } from '../components/statuts';
@@ -31,6 +32,12 @@ export function Documents() {
   const [suppressionCours, setSuppressionCours] = useState(false);
 
   const cibleClub = TYPES_CLUB.includes(typeNouveau);
+  const filtresActifs = type !== '';
+
+  const reinitialiser = () => {
+    setType('');
+    setPage(1);
+  };
 
   const charger = async (p = page) => {
     try {
@@ -219,6 +226,13 @@ export function Documents() {
               </td>
             </tr>
           ))}
+          {(liste?.data ?? []).length === 0 && (
+            <LigneVide
+              colonnes={4}
+              message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucun document pour le moment.'}
+              onReinitialiser={filtresActifs ? reinitialiser : undefined}
+            />
+          )}
         </tbody>
       </table>
 

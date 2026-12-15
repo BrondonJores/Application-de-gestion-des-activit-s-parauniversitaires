@@ -5,6 +5,7 @@ import { ApiError } from '../../api/client';
 import type { Parrain, Parrainage } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
 import { Confirmer } from '../../components/Confirmer';
+import { LigneVide } from '../../components/LigneVide';
 import { Modale } from '../../components/Modale';
 import { libelleStatut } from '../../components/statuts';
 import { SelectParrain } from '../../components/SelectParrain';
@@ -146,6 +147,9 @@ export function SectionParrainages({ clubId, ecriture }: Props) {
               )}
             </tr>
           ))}
+          {liens.length === 0 && (
+            <LigneVide colonnes={ecriture ? 4 : 3} message="Aucun parrainage pour le moment." />
+          )}
         </tbody>
       </table>
 

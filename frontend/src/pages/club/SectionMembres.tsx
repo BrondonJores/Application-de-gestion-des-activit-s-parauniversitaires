@@ -6,6 +6,7 @@ import type { ClubMembre, User } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
 import { Avatar } from '../../components/Avatar';
 import { Confirmer } from '../../components/Confirmer';
+import { LigneVide } from '../../components/LigneVide';
 import { Modale } from '../../components/Modale';
 import { libelleStatut } from '../../components/statuts';
 import { formaterJour } from '../../components/dates';
@@ -181,6 +182,9 @@ export function SectionMembres({ clubId, ecriture }: Props) {
               )}
             </tr>
           ))}
+          {membres.length === 0 && (
+            <LigneVide colonnes={ecriture ? 5 : 4} message="Aucun membre pour le moment." />
+          )}
         </tbody>
       </table>
 

@@ -9,6 +9,7 @@ import { useAuth } from '../auth/useAuth';
 import { Avatar } from '../components/Avatar';
 import { Confirmer } from '../components/Confirmer';
 import { Modale } from '../components/Modale';
+import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
 import { libelleStatut } from '../components/statuts';
 import { useNotifications } from '../notifications/useNotifications';
@@ -29,6 +30,12 @@ export function Parrains() {
   const [suppression, setSuppression] = useState<Parrain | null>(null);
   const [suppressionCours, setSuppressionCours] = useState(false);
   const ecriture = peutEcrireClubs(user);
+  const filtresActifs = search !== '';
+
+  const reinitialiser = () => {
+    setSearch('');
+    setPage(1);
+  };
 
   const charger = async (p = page) => {
     try {
@@ -182,6 +189,13 @@ export function Parrains() {
               </td>
             </tr>
           ))}
+          {(liste?.data ?? []).length === 0 && (
+            <LigneVide
+              colonnes={3}
+              message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucun parrain pour le moment.'}
+              onReinitialiser={filtresActifs ? reinitialiser : undefined}
+            />
+          )}
         </tbody>
       </table>
 

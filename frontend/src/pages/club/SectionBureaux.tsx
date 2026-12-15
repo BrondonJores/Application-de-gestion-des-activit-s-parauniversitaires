@@ -156,6 +156,7 @@ export function SectionBureaux({ clubId, ecriture }: Props) {
           </form>
         </Modale>
       )}
+      {bureaux.length === 0 && <p className="vide">Aucun mandat pour le moment.</p>}
       {bureaux.map((b) => (
         <article key={b.id} className="panneau">
           <h4>
