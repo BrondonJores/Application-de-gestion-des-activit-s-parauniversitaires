@@ -1377,3 +1377,13 @@ td.details {
     grid-template-columns: 7rem 1fr 2.5rem;
   }
 }
+
+/* Passe micro-détails : fondations */
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+:root.sombre ::selection {
+  background: color-mix(in srgb, var(--accent) 42%, transparent);
+}
