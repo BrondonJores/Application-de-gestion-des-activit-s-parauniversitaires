@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Notifications;
 
+use App\Models\Club;
 use App\Models\Notification;
+use App\Models\Reservation;
 use App\Models\Role;
+use App\Models\Salle;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -121,5 +124,66 @@ class NotificationTest extends TestCase
             ->assertNoContent();
 
         $this->assertNull(Notification::find($n->id));
+    }
+
+    public function test_confirmer_et_refuser_notifient_le_demandeur(): void
+    {
+        $salle = Salle::create(['nom' => 'A']);
+        $demandeur = $this->user();
+        $ade = $this->user('ADE');
+        $resa = Reservation::create([
+            'salle_id' => $salle->id,
+            'demandeur_id' => $demandeur->id,
+            'date_debut' => '2026-03-01 10:00',
+            'date_fin' => '2026-03-01 12:00',
+        ]);
+
+        $this->actingAs($ade, 'sanctum')
+            ->postJson("/api/reservations/{$resa->id}/confirmer")
+            ->assertOk();
+
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $demandeur->id,
+            'type' => 'RESERVATION_CONFIRMEE',
+            'lien' => "/reservations/{$resa->id}",
+        ]);
+
+        $resa2 = Reservation::create([
+            'salle_id' => $salle->id,
+            'demandeur_id' => $demandeur->id,
+            'date_debut' => '2026-03-02 10:00',
+            'date_fin' => '2026-03-02 12:00',
+        ]);
+
+        $this->actingAs($ade, 'sanctum')
+            ->postJson("/api/reservations/{$resa2->id}/refuser", ['motif_refus' => 'Complet.'])
+            ->assertOk();
+
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $demandeur->id,
+            'type' => 'RESERVATION_REFUSEE',
+            'message' => 'Complet.',
+        ]);
+    }
+
+    public function test_proposer_notifie_les_validateurs(): void
+    {
+        $club = Club::create(['nom' => 'A']);
+        $validateur = $this->user('RESP_VE');
+
+        $this->actingAs($this->user('ADE'), 'sanctum')
+            ->postJson('/api/activites', [
+                'club_id' => $club->id,
+                'titre' => 'Expo',
+                'date_debut' => '2026-03-01 10:00',
+                'date_fin' => '2026-03-01 12:00',
+            ])
+            ->assertCreated();
+
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $validateur->id,
+            'type' => 'ACTIVITE_PROPOSEE',
+            'lien' => '/validations',
+        ]);
     }
 }

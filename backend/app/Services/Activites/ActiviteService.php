@@ -2,8 +2,10 @@
 
 namespace App\Services\Activites;
 
+use App\Enums\RoleCode;
 use App\Models\Activite;
 use App\Repositories\Contracts\ActiviteRepository;
+use App\Services\Notifications\NotificationService;
 use App\Services\Pilotage\HistoriqueService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
@@ -16,6 +18,7 @@ class ActiviteService
     public function __construct(
         private ActiviteRepository $activites,
         private HistoriqueService $journal,
+        private NotificationService $notifications,
     ) {}
 
     /** @param array<string, mixed> $filters
@@ -32,6 +35,13 @@ class ActiviteService
 
         $activite = $this->activites->create($data);
         $this->journal->log('activite', $activite->id, 'proposée', ['titre' => $activite->titre]);
+        $this->notifications->envoyerAuxRoles(
+            [RoleCode::RESP_VE->value],
+            'ACTIVITE_PROPOSEE',
+            "« {$activite->titre} » proposée.",
+            null,
+            '/validations',
+        );
 
         return $activite;
     }

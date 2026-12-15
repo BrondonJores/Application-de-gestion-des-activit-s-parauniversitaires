@@ -7,6 +7,7 @@ use App\Models\Reservation;
 use App\Models\Salle;
 use App\Models\User;
 use App\Repositories\Contracts\ReservationRepository;
+use App\Services\Notifications\NotificationService;
 use App\Services\Pilotage\HistoriqueService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,7 @@ class ReservationService
     public function __construct(
         private ReservationRepository $reservations,
         private HistoriqueService $journal,
+        private NotificationService $notifications,
     ) {}
 
     /** @param array<string, mixed> $filters
@@ -99,7 +101,16 @@ class ReservationService
             );
             $this->journal->log('reservation', $reservation->id, 'confirmée', ['salle_id' => $reservation->salle_id]);
 
-            return $this->reservations->update($reservation, ['statut' => 'CONFIRMEE']);
+            $confirmee = $this->reservations->update($reservation, ['statut' => 'CONFIRMEE']);
+            $this->notifications->envoyer(
+                $reservation->demandeur_id,
+                'RESERVATION_CONFIRMEE',
+                "Réservation #{$reservation->id} confirmée.",
+                null,
+                "/reservations/{$reservation->id}",
+            );
+
+            return $confirmee;
         });
     }
 
@@ -114,7 +125,16 @@ class ReservationService
 
         $this->journal->log('reservation', $reservation->id, 'refusée', ['motif' => $motif]);
 
-        return $this->reservations->update($reservation, ['statut' => 'REFUSEE', 'motif_refus' => $motif]);
+        $refusee = $this->reservations->update($reservation, ['statut' => 'REFUSEE', 'motif_refus' => $motif]);
+        $this->notifications->envoyer(
+            $reservation->demandeur_id,
+            'RESERVATION_REFUSEE',
+            "Réservation #{$reservation->id} refusée.",
+            $motif,
+            "/reservations/{$reservation->id}",
+        );
+
+        return $refusee;
     }
 
     /** @throws ValidationException */
