@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { listeActivites } from '../api/activites';
 import type { Activite } from '../api/types';
 import { useAuth } from '../auth/useAuth';
+import { ApercuActivite } from '../components/ApercuActivite';
 import { PanneauJour } from '../components/PanneauJour';
 import { teinteDepuis } from '../components/teinte';
 import { useNotifications } from '../notifications/useNotifications';
@@ -28,6 +29,7 @@ export function Calendrier() {
   const [activites, setActivites] = useState<Activite[]>([]);
   const [selectionne, setSelectionne] = useState<string | null>(null);
   const [panneau, setPanneau] = useState<string | null>(null);
+  const [apercu, setApercu] = useState<number | null>(null);
   const [aujourdhui] = useState(() => cleJour(new Date()));
 
   useEffect(() => {
@@ -190,6 +192,10 @@ export function Calendrier() {
                       to={`/activites/${a.id}`}
                       className={`puce st-${a.statut}${bords ? ` ${bords}` : ''}`}
                       title={`${a.titre} (${a.statut})`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setApercu(a.id);
+                      }}
                     >
                       <span className="heure-puce">{heure(a.date_debut)}</span>
                       {a.titre}
@@ -206,7 +212,15 @@ export function Calendrier() {
           })}
         </div>
       </div>
-      {panneau && <PanneauJour dateLabel={libellePanneau} activites={evenementsPanneau} onFermer={() => setPanneau(null)} />}
+      {panneau && (
+        <PanneauJour
+          dateLabel={libellePanneau}
+          activites={evenementsPanneau}
+          onFermer={() => setPanneau(null)}
+          onApercu={setApercu}
+        />
+      )}
+      {apercu !== null && <ApercuActivite id={apercu} onFermer={() => setApercu(null)} />}
     </section>
   );
 }

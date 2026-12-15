@@ -6,13 +6,14 @@ type Props = {
   dateLabel: string;
   activites: Activite[];
   onFermer: () => void;
+  onApercu?: (id: number) => void;
 };
 
 function heure(dateDebut: string | null): string {
   return dateDebut ? dateDebut.slice(11, 16) : '';
 }
 
-export function PanneauJour({ dateLabel, activites, onFermer }: Props) {
+export function PanneauJour({ dateLabel, activites, onFermer, onApercu }: Props) {
   const { dialogueRef, titreRef } = useDialogue<HTMLHeadingElement>(onFermer);
 
   return (
@@ -44,7 +45,13 @@ export function PanneauJour({ dateLabel, activites, onFermer }: Props) {
                 <span className="point" aria-hidden="true" />
                 <span className="contenu-fil">
                   <span className="titre-fil">
-                    <Link to={`/activites/${a.id}`}>{a.titre}</Link>
+                    {onApercu ? (
+                      <button type="button" className="lien" onClick={() => onApercu(a.id)}>
+                        {a.titre}
+                      </button>
+                    ) : (
+                      <Link to={`/activites/${a.id}`}>{a.titre}</Link>
+                    )}
                   </span>
                   <br />
                   <span className="meta-fil">
