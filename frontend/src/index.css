@@ -2526,3 +2526,45 @@ table.liste tbody tr.non-lue td:first-child {
   box-shadow: inset 2px 0 0 var(--accent);
   font-weight: 600;
 }
+
+/* Cloche de notifications */
+
+.bouton-cloche {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: var(--rayon-petit);
+  color: var(--muted);
+  text-decoration: none;
+  transition: background var(--duree-rapide) var(--ease-out), color var(--duree-rapide) var(--ease-out);
+}
+
+.bouton-cloche:hover {
+  background: var(--surface-douce);
+  color: var(--texte);
+}
+
+.bouton-cloche svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.compteur-cloche {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.1rem;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.05rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

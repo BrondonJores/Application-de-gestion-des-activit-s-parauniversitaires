@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { estPilotage, peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { usePreferences } from '../preferences/usePreferences';
+import { Cloche } from './Cloche';
 import { Icone } from './Icone';
 
 function Lien({ to, icone, label }: { to: string; icone: string; label: string }) {
@@ -116,6 +117,7 @@ export function Layout() {
             <Icone nom="menu" />
           </button>
           <div className="session">
+            <Cloche />
             <button
               type="button"
               className="bouton-theme"
