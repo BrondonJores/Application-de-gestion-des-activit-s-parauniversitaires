@@ -5,7 +5,8 @@ import { listeActivites, validerActivite } from '../api/activites';
 import { ApiError } from '../api/client';
 import type { Activite } from '../api/types';
 import { useAuth } from '../auth/useAuth';
-import { Erreur } from '../components/Erreur';
+import { Modale } from '../components/Modale';
+import { useNotifications } from '../notifications/useNotifications';
 
 const DECISIONS = ['VALIDEE', 'REJETEE', 'MISE_EN_VERIFICATION'];
 
@@ -24,41 +25,57 @@ async function toutes(token: string | null, statut: string): Promise<Activite[]>
 
 export function Validations() {
   const { token } = useAuth();
+  const { notifier } = useNotifications();
   const [proposees, setProposees] = useState<Activite[]>([]);
   const [verification, setVerification] = useState<Activite[]>([]);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [decision, setDecision] = useState<Record<number, string>>({});
-  const [commentaire, setCommentaire] = useState<Record<number, string>>({});
+  const [cible, setCible] = useState<Activite | null>(null);
+  const [decision, setDecision] = useState('VALIDEE');
+  const [commentaire, setCommentaire] = useState('');
+  const [decisionCours, setDecisionCours] = useState(false);
 
   const charger = async () => {
     try {
       setProposees(await toutes(token, 'PROPOSEE'));
       setVerification(await toutes(token, 'EN_VERIFICATION'));
-      setErreur(null);
     } catch {
-      setErreur('Chargement impossible.');
+      notifier({ ton: 'erreur', titre: 'Chargement impossible.' });
     }
   };
 
   useEffect(() => {
     toutes(token, 'PROPOSEE')
       .then(setProposees)
-      .catch(() => setErreur('Chargement impossible.'));
+      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
     toutes(token, 'EN_VERIFICATION')
       .then(setVerification)
-      .catch(() => setErreur('Chargement impossible.'));
-  }, [token]);
+      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
+  }, [token, notifier]);
 
-  const decider = (activite: Activite) => async (event: FormEvent) => {
+  const ouvrir = (activite: Activite) => {
+    setCible(activite);
+    setDecision('VALIDEE');
+    setCommentaire('');
+  };
+
+  const decider = async (event: FormEvent) => {
     event.preventDefault();
+    if (!cible) {
+      return;
+    }
+    setDecisionCours(true);
     try {
-      await validerActivite(token, activite.id, {
-        decision: decision[activite.id] ?? 'VALIDEE',
-        commentaire: commentaire[activite.id] || undefined,
+      const decisionChoisie = decision;
+      await validerActivite(token, cible.id, {
+        decision: decisionChoisie,
+        commentaire: commentaire || undefined,
       });
+      setCible(null);
       await charger();
+      notifier({ ton: 'succes', titre: `« ${cible.titre} » : ${decisionChoisie}.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Décision impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Décision impossible.' });
+    } finally {
+      setDecisionCours(false);
     }
   };
 
@@ -67,19 +84,67 @@ export function Validations() {
       <h3>
         {titre} ({liste.length})
       </h3>
-      {liste.length === 0 && <p className="sous-titre">Rien en attente.</p>}
-      {liste.map((a) => (
-        <details key={a.id} className="pliable">
-          <summary>
-            <Link to={`/activites/${a.id}`}>{a.titre}</Link> · {a.club.nom} · {a.date_debut}
-          </summary>
-          <form onSubmit={decider(a)} className="formulaire">
+      {liste.length === 0 ? (
+        <p className="sous-titre">Rien en attente.</p>
+      ) : (
+        <table className="liste">
+          <thead>
+            <tr>
+              <th>Activité</th>
+              <th>Club</th>
+              <th>Début</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {liste.map((a) => (
+              <tr key={a.id}>
+                <td>
+                  <Link to={`/activites/${a.id}`}>{a.titre}</Link>
+                </td>
+                <td>{a.club.nom}</td>
+                <td>{a.date_debut}</td>
+                <td className="actions">
+                  <button type="button" onClick={() => ouvrir(a)}>
+                    Décider
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  );
+
+  return (
+    <section>
+      <h2>Validations</h2>
+      {bloc('Proposées', proposees)}
+      {bloc('En vérification', verification)}
+
+      {cible && (
+        <Modale
+          titre={`Décider : ${cible.titre}`}
+          onFermer={() => setCible(null)}
+          actions={
+            <>
+              <button type="button" className="secondaire" onClick={() => setCible(null)} disabled={decisionCours}>
+                Annuler
+              </button>
+              <button type="submit" form="decider-validation" disabled={decisionCours} aria-busy={decisionCours}>
+                Décider
+              </button>
+            </>
+          }
+        >
+          <form id="decider-validation" onSubmit={decider} className="formulaire">
+            <p className="sous-titre">
+              {cible.club.nom} · {cible.date_debut}
+            </p>
             <label>
               Décision
-              <select
-                value={decision[a.id] ?? 'VALIDEE'}
-                onChange={(e) => setDecision((d) => ({ ...d, [a.id]: e.target.value }))}
-              >
+              <select value={decision} onChange={(e) => setDecision(e.target.value)}>
                 {DECISIONS.map((d) => (
                   <option key={d} value={d}>
                     {d}
@@ -89,25 +154,11 @@ export function Validations() {
             </label>
             <label>
               Commentaire
-              <textarea
-                value={commentaire[a.id] ?? ''}
-                onChange={(e) => setCommentaire((c) => ({ ...c, [a.id]: e.target.value }))}
-                rows={2}
-              />
+              <textarea value={commentaire} onChange={(e) => setCommentaire(e.target.value)} rows={2} />
             </label>
-            <button type="submit">Décider</button>
           </form>
-        </details>
-      ))}
-    </>
-  );
-
-  return (
-    <section>
-      <h2>Validations</h2>
-      <Erreur message={erreur} />
-      {bloc('Proposées', proposees)}
-      {bloc('En vérification', verification)}
+        </Modale>
+      )}
     </section>
   );
 }
