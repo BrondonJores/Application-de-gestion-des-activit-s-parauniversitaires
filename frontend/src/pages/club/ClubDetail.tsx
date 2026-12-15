@@ -9,8 +9,9 @@ import { peutEcrireClubs, peutGererMembres } from '../../auth/droits';
 import { useAuth } from '../../auth/useAuth';
 import { MonogrammeClub } from '../../components/Avatar';
 import { teinteDepuis } from '../../components/teinte';
-import { Erreur } from '../../components/Erreur';
 import { Icone } from '../../components/Icone';
+import { Modale } from '../../components/Modale';
+import { useNotifications } from '../../notifications/useNotifications';
 import { SectionBureaux } from './SectionBureaux';
 import { SectionMembres } from './SectionMembres';
 import { SectionParrainages } from './SectionParrainages';
@@ -22,14 +23,17 @@ const STATUTS = ['ACTIF', 'EN_SOMMEIL', 'DISSOUS'];
 export function ClubDetail() {
   const { id = '' } = useParams();
   const { token, user } = useAuth();
+  const { notifier } = useNotifications();
   const [club, setClub] = useState<Club | null>(null);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const [introuvable, setIntrouvable] = useState(false);
   const [stats, setStats] = useState<{ membres: number; bureaux: number; prix: number; activites: number } | null>(
     null,
   );
   const [sigle, setSigle] = useState('');
   const [description, setDescription] = useState('');
   const [statut, setStatut] = useState('ACTIF');
+  const [edition, setEdition] = useState(false);
+  const [editionCours, setEditionCours] = useState(false);
   const ecriture = peutEcrireClubs(user);
   const gestionMembres = peutGererMembres(user);
 
@@ -41,8 +45,11 @@ export function ClubDetail() {
         setDescription(c.description ?? '');
         setStatut(c.statut);
       })
-      .catch(() => setErreur('Club introuvable.'));
-  }, [token, id]);
+      .catch(() => {
+        setIntrouvable(true);
+        notifier({ ton: 'erreur', titre: 'Club introuvable.' });
+      });
+  }, [token, id, notifier]);
 
   useEffect(() => {
     Promise.all([
@@ -67,19 +74,24 @@ export function ClubDetail() {
     if (!club) {
       return;
     }
+    setEditionCours(true);
     try {
       setClub(await modifierClub(token, club.id, { sigle, description, statut }));
-      setErreur(null);
+      setEdition(false);
+      notifier({ ton: 'succes', titre: 'Club mis à jour.' });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Modification impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Modification impossible.' });
+    } finally {
+      setEditionCours(false);
     }
   };
 
   if (!club) {
     return (
       <section>
-        <Erreur message={erreur} />
-        {!erreur && (
+        {introuvable ? (
+          <p className="vide">Club introuvable.</p>
+        ) : (
           <div className="squelette" aria-label="Chargement">
             <i />
             <i />
@@ -154,11 +166,30 @@ export function ClubDetail() {
             </div>
           </div>
         )}
-        <Erreur message={erreur} />
         {ecriture && (
-          <details className="pliable">
-            <summary>Modifier le club</summary>
-            <form onSubmit={enregistrer} className="formulaire">
+          <div className="actions actions-entete">
+            <button type="button" className="secondaire" onClick={() => setEdition(true)}>
+              Modifier le club
+            </button>
+          </div>
+        )}
+
+        {edition && (
+          <Modale
+            titre="Modifier le club"
+            onFermer={() => setEdition(false)}
+            actions={
+              <>
+                <button type="button" className="secondaire" onClick={() => setEdition(false)} disabled={editionCours}>
+                  Annuler
+                </button>
+                <button type="submit" form="modifier-club" disabled={editionCours} aria-busy={editionCours}>
+                  Enregistrer
+                </button>
+              </>
+            }
+          >
+            <form id="modifier-club" onSubmit={enregistrer} className="formulaire">
               <label>
                 Sigle
                 <input value={sigle} onChange={(e) => setSigle(e.target.value)} maxLength={20} />
@@ -177,9 +208,8 @@ export function ClubDetail() {
                   ))}
                 </select>
               </label>
-              <button type="submit">Enregistrer</button>
             </form>
-          </details>
+          </Modale>
         )}
       </section>
 
@@ -190,4 +220,4 @@ export function ClubDetail() {
       <SectionPrix clubId={id} ecriture={gestionMembres} />
     </>
   );
-}
+}
