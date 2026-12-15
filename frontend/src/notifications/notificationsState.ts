@@ -27,6 +27,8 @@ export type NotificationsState = {
   toasts: ToastEntree[];
   notifier: (toast: NouveauToast) => void;
   retirer: (id: number) => void;
+  nonLues: number;
+  rafraichirCompteur: () => void;
 };
 
 export const NotificationsContext = createContext<NotificationsState | null>(null);

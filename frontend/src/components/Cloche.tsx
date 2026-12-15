@@ -1,36 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { compteurNotifications } from '../api/notifications';
-import { useAuth } from '../auth/useAuth';
+import { Link } from 'react-router-dom';
 import { Icone } from './Icone';
-
-const RAFRAICHIR_MS = 60000;
+import { useNotifications } from '../notifications/useNotifications';
 
 export function Cloche() {
-  const { token } = useAuth();
-  const { pathname } = useLocation();
-  const [nonLues, setNonLues] = useState(0);
+  const { nonLues } = useNotifications();
 
-  useEffect(() => {
-    let actif = true;
-    const lire = () => {
-      compteurNotifications(token)
-        .then((compteur) => {
-          if (actif) {
-            setNonLues(compteur.non_lues);
-          }
-        })
-        .catch(() => {});
-    };
-    lire();
-    const minuteur = setInterval(lire, RAFRAICHIR_MS);
-    return () => {
-      actif = false;
-      clearInterval(minuteur);
-    };
-  }, [token, pathname]);
-
-  const libelle = nonLues === 0 ? 'Notifications' : `${nonLues} notification${nonLues > 1 ? 's' : ''} non lue${nonLues > 1 ? 's' : ''}`;
+  const libelle =
+    nonLues === 0 ? 'Notifications' : `${nonLues} notification${nonLues > 1 ? 's' : ''} non lue${nonLues > 1 ? 's' : ''}`;
 
   return (
     <Link to="/notifications" className="bouton-cloche" aria-label={libelle} title="Notifications">

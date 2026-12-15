@@ -39,7 +39,7 @@ function iconeDe(type: string): string {
 
 export function Notifications() {
   const { token } = useAuth();
-  const { notifier } = useNotifications();
+  const { notifier, rafraichirCompteur } = useNotifications();
   const [filtre, setFiltre] = useState<Filtre>('toutes');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<NotificationRecue> | null>(null);
@@ -65,6 +65,7 @@ export function Notifications() {
   const marquer = async (notification: NotificationRecue) => {
     try {
       await marquerNotificationLue(token, notification.id);
+      rafraichirCompteur();
       await charger();
     } catch (e) {
       notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Action impossible.' });
@@ -74,6 +75,7 @@ export function Notifications() {
   const toutMarquer = async () => {
     try {
       const { marquees } = await toutMarquerNotificationsLues(token);
+      rafraichirCompteur();
       await charger();
       notifier({
         ton: 'succes',
@@ -89,6 +91,7 @@ export function Notifications() {
     try {
       await supprimerNotification(token, notification.id);
       setSuppression(null);
+      rafraichirCompteur();
       await charger();
       notifier({ ton: 'succes', titre: 'Notification supprimée.' });
     } catch (e) {

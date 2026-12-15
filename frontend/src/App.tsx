@@ -19,8 +19,8 @@ import { NonTrouve } from './pages/NonTrouve';
 import { Notifications } from './pages/Notifications';
 import { NouvelleActivite } from './pages/NouvelleActivite';
 import { TableauDeBord } from './pages/TableauDeBord';
-import { Parametres } from './pages/Parametres';
 import { ParrainDetail } from './pages/ParrainDetail';
+import { Parametres } from './pages/Parametres';
 import { Parrains } from './pages/Parrains';
 import { ReservationDetail } from './pages/ReservationDetail';
 import { Reservations } from './pages/Reservations';
@@ -40,11 +40,11 @@ function RemonterHaut() {
 
 function App() {
   return (
-    <NotificationsProvider>
-      <PreferencesProvider>
-        <BrowserRouter>
-          <RemonterHaut />
-          <AuthProvider>
+    <PreferencesProvider>
+      <BrowserRouter>
+        <RemonterHaut />
+        <AuthProvider>
+          <NotificationsProvider>
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route element={<RequireAuth />}>
@@ -93,11 +93,11 @@ function App() {
                 </Route>
               </Route>
             </Routes>
-          </AuthProvider>
-        </BrowserRouter>
-      </PreferencesProvider>
-      <Toasts />
-    </NotificationsProvider>
+            <Toasts />
+          </NotificationsProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </PreferencesProvider>
   );
 }
 

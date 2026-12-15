@@ -1,14 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
+import { compteurNotifications } from '../api/notifications';
+import { useAuth } from '../auth/useAuth';
 import { NotificationsContext } from './notificationsState';
 import type { NouveauToast, ToastEntree } from './notificationsState';
 
 const DUREE_DEFAUT = 5000;
 const DUREE_ERREUR = 7000;
 const MAX_TOASTS = 5;
+const RAFRAICHIR_COMPTEUR_MS = 60000;
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
+  const { token } = useAuth();
+  const { pathname } = useLocation();
   const [toasts, setToasts] = useState<ToastEntree[]>([]);
+  const [nonLues, setNonLues] = useState(0);
   const compteur = useRef(0);
   const minuteurs = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
@@ -35,6 +42,22 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     [retirer],
   );
 
+  const rafraichirCompteur = useCallback(() => {
+    if (!token) {
+      setNonLues(0);
+      return;
+    }
+    compteurNotifications(token)
+      .then((compte) => setNonLues(compte.non_lues))
+      .catch(() => {});
+  }, [token]);
+
+  useEffect(() => {
+    rafraichirCompteur();
+    const minuteur = setInterval(rafraichirCompteur, RAFRAICHIR_COMPTEUR_MS);
+    return () => clearInterval(minuteur);
+  }, [rafraichirCompteur, pathname]);
+
   useEffect(() => {
     const registres = minuteurs.current;
     return () => {
@@ -45,5 +68,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return <NotificationsContext.Provider value={{ toasts, notifier, retirer }}>{children}</NotificationsContext.Provider>;
+  return (
+    <NotificationsContext.Provider value={{ toasts, notifier, retirer, nonLues, rafraichirCompteur }}>
+      {children}
+    </NotificationsContext.Provider>
+  );
 }
