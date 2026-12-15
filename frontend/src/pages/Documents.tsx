@@ -21,6 +21,7 @@ export function Documents() {
   const [type, setType] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Document> | null>(null);
+  const [echec, setEchec] = useState(false);
 
   const [typeNouveau, setTypeNouveau] = useState('TROMBINOSCOPE');
   const [club, setClub] = useState<Club | null>(null);
@@ -52,7 +53,10 @@ export function Documents() {
       .then((data) => {
         setListe(data);
       })
-      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
+      .catch(() => {
+        setEchec(true);
+        notifier({ ton: 'erreur', titre: 'Chargement impossible.' });
+      });
   }, [token, type, page, notifier]);
 
   const generer = async (event: FormEvent) => {
@@ -226,7 +230,19 @@ export function Documents() {
               </td>
             </tr>
           ))}
-          {(liste?.data ?? []).length === 0 && (
+          {!liste && !echec && (
+            <tr>
+              <td colSpan={4}>
+                <div className="squelette" aria-label="Chargement">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </td>
+            </tr>
+          )}
+          {!liste && echec && <LigneVide colonnes={4} message="Chargement impossible." />}
+          {liste && liste.data.length === 0 && (
             <LigneVide
               colonnes={4}
               message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucun document pour le moment.'}

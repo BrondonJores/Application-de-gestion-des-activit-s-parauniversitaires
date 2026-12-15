@@ -22,6 +22,7 @@ export function Parrains() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Parrain> | null>(null);
+  const [echec, setEchec] = useState(false);
   const [nom, setNom] = useState('');
   const [prenom, setPrenom] = useState('');
   const [type, setType] = useState('PARRAIN');
@@ -50,7 +51,10 @@ export function Parrains() {
       .then((data) => {
         setListe(data);
       })
-      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
+      .catch(() => {
+        setEchec(true);
+        notifier({ ton: 'erreur', titre: 'Chargement impossible.' });
+      });
   }, [token, search, page, notifier]);
 
   const creer = async (event: FormEvent) => {
@@ -193,7 +197,19 @@ export function Parrains() {
               </td>
             </tr>
           ))}
-          {(liste?.data ?? []).length === 0 && (
+          {!liste && !echec && (
+            <tr>
+              <td colSpan={3}>
+                <div className="squelette" aria-label="Chargement">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </td>
+            </tr>
+          )}
+          {!liste && echec && <LigneVide colonnes={3} message="Chargement impossible." />}
+          {liste && liste.data.length === 0 && (
             <LigneVide
               colonnes={3}
               message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucun parrain pour le moment.'}

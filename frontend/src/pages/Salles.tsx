@@ -24,6 +24,7 @@ export function Salles() {
   const [statut, setStatut] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Salle> | null>(null);
+  const [echec, setEchec] = useState(false);
 
   const [nom, setNom] = useState('');
   const [typeNouveau, setTypeNouveau] = useState('SALLE');
@@ -57,7 +58,10 @@ export function Salles() {
       .then((data) => {
         setListe(data);
       })
-      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
+      .catch(() => {
+        setEchec(true);
+        notifier({ ton: 'erreur', titre: 'Chargement impossible.' });
+      });
   }, [token, search, type, statut, page, notifier]);
 
   const creer = async (event: FormEvent) => {
@@ -251,7 +255,19 @@ export function Salles() {
               </td>
             </tr>
           ))}
-          {(liste?.data ?? []).length === 0 && (
+          {!liste && !echec && (
+            <tr>
+              <td colSpan={5}>
+                <div className="squelette" aria-label="Chargement">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </td>
+            </tr>
+          )}
+          {!liste && echec && <LigneVide colonnes={5} message="Chargement impossible." />}
+          {liste && liste.data.length === 0 && (
             <LigneVide
               colonnes={5}
               message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucune salle pour le moment.'}

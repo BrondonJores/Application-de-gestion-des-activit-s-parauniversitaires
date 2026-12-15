@@ -23,6 +23,7 @@ export function Clubs() {
   const [statut, setStatut] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Club> | null>(null);
+  const [echec, setEchec] = useState(false);
   const [nom, setNom] = useState('');
   const [sigle, setSigle] = useState('');
   const [creation, setCreation] = useState(false);
@@ -43,7 +44,10 @@ export function Clubs() {
       .then((data) => {
         setListe(data);
       })
-      .catch((e: unknown) => notifier({ ton: 'erreur', titre: e instanceof Error ? e.message : 'Chargement impossible.' }));
+      .catch((e: unknown) => {
+        setEchec(true);
+        notifier({ ton: 'erreur', titre: e instanceof Error ? e.message : 'Chargement impossible.' });
+      });
   }, [token, search, statut, page, notifier]);
 
   const creer = async (event: FormEvent) => {
@@ -184,7 +188,19 @@ export function Clubs() {
               </td>
             </tr>
           ))}
-          {(liste?.data ?? []).length === 0 && (
+          {!liste && !echec && (
+            <tr>
+              <td colSpan={4}>
+                <div className="squelette" aria-label="Chargement">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </td>
+            </tr>
+          )}
+          {!liste && echec && <LigneVide colonnes={4} message="Chargement impossible." />}
+          {liste && liste.data.length === 0 && (
             <LigneVide
               colonnes={4}
               message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucun club pour le moment.'}

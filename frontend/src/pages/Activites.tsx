@@ -21,6 +21,7 @@ export function Activites() {
   const [statut, setStatut] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Activite> | null>(null);
+  const [echec, setEchec] = useState(false);
   const filtresActifs = search !== '' || club !== null || statut !== '';
 
   const reinitialiser = () => {
@@ -35,7 +36,10 @@ export function Activites() {
       .then((data) => {
         setListe(data);
       })
-      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
+      .catch(() => {
+        setEchec(true);
+        notifier({ ton: 'erreur', titre: 'Chargement impossible.' });
+      });
   }, [token, search, club, statut, page, notifier]);
 
   return (
@@ -107,7 +111,19 @@ export function Activites() {
               </td>
             </tr>
           ))}
-          {(liste?.data ?? []).length === 0 && (
+          {!liste && !echec && (
+            <tr>
+              <td colSpan={4}>
+                <div className="squelette" aria-label="Chargement">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </td>
+            </tr>
+          )}
+          {!liste && echec && <LigneVide colonnes={4} message="Chargement impossible." />}
+          {liste && liste.data.length === 0 && (
             <LigneVide
               colonnes={4}
               message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucune activité pour le moment.'}

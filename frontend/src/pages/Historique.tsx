@@ -17,6 +17,7 @@ export function Historique() {
   const [entite, setEntite] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<HistoriqueEntree> | null>(null);
+  const [echec, setEchec] = useState(false);
   const filtresActifs = entite !== '';
 
   const reinitialiser = () => {
@@ -29,7 +30,10 @@ export function Historique() {
       .then((data) => {
         setListe(data);
       })
-      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
+      .catch(() => {
+        setEchec(true);
+        notifier({ ton: 'erreur', titre: 'Chargement impossible.' });
+      });
   }, [token, entite, page, notifier]);
 
   return (
@@ -86,7 +90,19 @@ export function Historique() {
               </td>
             </tr>
           ))}
-          {(liste?.data ?? []).length === 0 && (
+          {!liste && !echec && (
+            <tr>
+              <td colSpan={5}>
+                <div className="squelette" aria-label="Chargement">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </td>
+            </tr>
+          )}
+          {!liste && echec && <LigneVide colonnes={5} message="Chargement impossible." />}
+          {liste && liste.data.length === 0 && (
             <LigneVide
               colonnes={5}
               message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucun événement pour le moment.'}

@@ -31,6 +31,7 @@ export function Reservations() {
   const [statut, setStatut] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Reservation> | null>(null);
+  const [echec, setEchec] = useState(false);
 
   const [salle, setSalle] = useState<Salle | null>(null);
   const [activite, setActivite] = useState<Activite | null>(null);
@@ -72,7 +73,10 @@ export function Reservations() {
       .then((data) => {
         setListe(data);
       })
-      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
+      .catch(() => {
+        setEchec(true);
+        notifier({ ton: 'erreur', titre: 'Chargement impossible.' });
+      });
   }, [token, salleFiltre, statut, page, notifier]);
 
   const demander = async (event: FormEvent) => {
@@ -288,7 +292,19 @@ export function Reservations() {
               </td>
             </tr>
           ))}
-          {(liste?.data ?? []).length === 0 && (
+          {!liste && !echec && (
+            <tr>
+              <td colSpan={6}>
+                <div className="squelette" aria-label="Chargement">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </td>
+            </tr>
+          )}
+          {!liste && echec && <LigneVide colonnes={6} message="Chargement impossible." />}
+          {liste && liste.data.length === 0 && (
             <LigneVide
               colonnes={6}
               message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucune réservation pour le moment.'}
