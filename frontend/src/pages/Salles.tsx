@@ -5,20 +5,20 @@ import { ApiError } from '../api/client';
 import type { Paginated, Reservation, Salle } from '../api/types';
 import { peutGererSalles } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
-import { Erreur } from '../components/Erreur';
 import { Pagination } from '../components/Pagination';
+import { useNotifications } from '../notifications/useNotifications';
 
 const TYPES = ['', 'SALLE', 'AMPHI', 'ESPACE_EXTERIEUR', 'AUTRE'];
 const STATUTS = ['', 'DISPONIBLE', 'INDISPONIBLE'];
 
 export function Salles() {
   const { token, user } = useAuth();
+  const { notifier } = useNotifications();
   const [search, setSearch] = useState('');
   const [type, setType] = useState('');
   const [statut, setStatut] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Salle> | null>(null);
-  const [erreur, setErreur] = useState<string | null>(null);
 
   const [nom, setNom] = useState('');
   const [typeNouveau, setTypeNouveau] = useState('SALLE');
@@ -32,9 +32,8 @@ export function Salles() {
   const charger = async (p = page) => {
     try {
       setListe(await listeSalles(token, { search, type, statut, page: p }));
-      setErreur(null);
     } catch {
-      setErreur('Chargement impossible.');
+      notifier({ ton: 'erreur', titre: 'Chargement impossible.' });
     }
   };
 
@@ -42,25 +41,25 @@ export function Salles() {
     listeSalles(token, { search, type, statut, page })
       .then((data) => {
         setListe(data);
-        setErreur(null);
       })
-      .catch(() => setErreur('Chargement impossible.'));
-  }, [token, search, type, statut, page]);
+      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
+  }, [token, search, type, statut, page, notifier]);
 
   const ouvrir = async (salle: Salle) => {
     try {
       setChoisie(salle);
       setCreneaux(await disponibilites(token, salle.id, {}));
     } catch {
-      setErreur('Chargement des créneaux impossible.');
+      notifier({ ton: 'erreur', titre: 'Chargement des créneaux impossible.' });
     }
   };
 
   const creer = async (event: FormEvent) => {
     event.preventDefault();
     try {
+      const nomCree = nom;
       await creerSalle(token, {
-        nom,
+        nom: nomCree,
         type: typeNouveau,
         capacite: capacite === '' ? undefined : Number(capacite),
       });
@@ -68,22 +67,26 @@ export function Salles() {
       setCapacite('');
       setPage(1);
       await charger(1);
+      notifier({ ton: 'succes', titre: `Salle « ${nomCree} » créée.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Création impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Création impossible.' });
     }
   };
 
   const basculer = async (salle: Salle) => {
+    const statutSuivant = salle.statut === 'DISPONIBLE' ? 'INDISPONIBLE' : 'DISPONIBLE';
     try {
-      await modifierSalle(token, salle.id, {
-        statut: salle.statut === 'DISPONIBLE' ? 'INDISPONIBLE' : 'DISPONIBLE',
-      });
+      await modifierSalle(token, salle.id, { statut: statutSuivant });
       await charger();
       if (choisie?.id === salle.id) {
-        setChoisie({ ...salle, statut: salle.statut === 'DISPONIBLE' ? 'INDISPONIBLE' : 'DISPONIBLE' });
+        setChoisie({ ...salle, statut: statutSuivant });
       }
+      notifier({
+        ton: 'succes',
+        titre: statutSuivant === 'DISPONIBLE' ? `Salle « ${salle.nom} » rouverte.` : `Salle « ${salle.nom} » fermée.`,
+      });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Modification impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Modification impossible.' });
     }
   };
 
@@ -95,15 +98,15 @@ export function Salles() {
       await supprimerSalle(token, salle.id);
       setChoisie(null);
       await charger();
+      notifier({ ton: 'succes', titre: `Salle « ${salle.nom} » supprimée.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Suppression impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Suppression impossible.' });
     }
   };
 
   return (
     <section>
       <h2>Salles et espaces</h2>
-      <Erreur message={erreur} />
       <div className="barre-outils">
         <label>
           Recherche
