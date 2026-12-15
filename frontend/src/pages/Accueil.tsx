@@ -5,7 +5,7 @@ import { apercuDashboard } from '../api/pilotage';
 import type { Dashboard } from '../api/types';
 import { estPilotage, peutPiloterActivite, peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
-import { Icone } from '../components/Layout';
+import { Icone } from '../components/Icone';
 
 type Raccourci = {
   to: string;

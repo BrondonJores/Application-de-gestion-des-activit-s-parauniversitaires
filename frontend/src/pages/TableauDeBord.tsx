@@ -6,7 +6,7 @@ import { peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { Avatar, MonogrammeClub } from '../components/Avatar';
 import { Erreur } from '../components/Erreur';
-import { Icone } from '../components/Layout';
+import { Icone } from '../components/Icone';
 
 const ORDRE_ACTIVITES = ['PROPOSEE', 'EN_VERIFICATION', 'VALIDEE', 'REJETEE', 'EN_COURS', 'TERMINEE', 'ARCHIVEE'];
 const ORDRE_RESERVATIONS = ['DEMANDEE', 'CONFIRMEE', 'REFUSEE', 'ANNULEE'];

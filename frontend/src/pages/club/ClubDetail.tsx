@@ -10,7 +10,7 @@ import { useAuth } from '../../auth/useAuth';
 import { MonogrammeClub } from '../../components/Avatar';
 import { teinteDepuis } from '../../components/teinte';
 import { Erreur } from '../../components/Erreur';
-import { Icone } from '../../components/Layout';
+import { Icone } from '../../components/Icone';
 import { SectionBureaux } from './SectionBureaux';
 import { SectionMembres } from './SectionMembres';
 import { SectionParrainages } from './SectionParrainages';
