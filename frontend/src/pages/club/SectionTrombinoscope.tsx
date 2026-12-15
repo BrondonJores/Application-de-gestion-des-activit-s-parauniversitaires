@@ -3,30 +3,34 @@ import { trombinoscope } from '../../api/clubs';
 import type { Trombinoscope } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
 import { Avatar } from '../../components/Avatar';
-import { Erreur } from '../../components/Erreur';
+import { useNotifications } from '../../notifications/useNotifications';
 
 export function SectionTrombinoscope({ clubId }: { clubId: string }) {
   const { token } = useAuth();
+  const { notifier } = useNotifications();
   const [trombi, setTrombi] = useState<Trombinoscope | null>(null);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const [echec, setEchec] = useState(false);
 
   useEffect(() => {
     trombinoscope(token, clubId)
       .then(setTrombi)
-      .catch(() => setErreur('Chargement du trombinoscope impossible.'));
-  }, [token, clubId]);
+      .catch(() => {
+        setEchec(true);
+        notifier({ ton: 'erreur', titre: 'Chargement du trombinoscope impossible.' });
+      });
+  }, [token, clubId, notifier]);
 
   return (
     <section>
       <h3>Trombinoscope</h3>
-      <Erreur message={erreur} />
-      {!trombi && !erreur && (
+      {!trombi && !echec && (
         <div className="squelette" aria-label="Chargement">
           <i />
           <i />
           <i />
         </div>
       )}
+      {echec && <p className="vide">Chargement impossible.</p>}
       {trombi && (
         <>
           <table className="liste">
