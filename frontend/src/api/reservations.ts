@@ -23,6 +23,10 @@ export function listeReservations(
   return apiFetch(`/reservations${query(filtres)}`, { token });
 }
 
+export function detailReservation(token: string | null, id: number): Promise<Reservation> {
+  return apiFetch(`/reservations/${id}`, { token });
+}
+
 export function creerReservation(token: string | null, data: NouvelleReservation): Promise<Reservation> {
   return apiFetch('/reservations', { method: 'POST', body: data, token });
 }

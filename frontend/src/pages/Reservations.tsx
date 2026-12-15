@@ -216,7 +216,9 @@ export function Reservations() {
         <tbody>
           {(liste?.data ?? []).map((r) => (
             <tr key={r.id}>
-              <td>{r.salle.nom}</td>
+              <td>
+                <Link to={`/salles/${r.salle.id}`}>{r.salle.nom}</Link>
+              </td>
               <td>
                 {r.date_debut} → {r.date_fin}
               </td>
@@ -229,6 +231,7 @@ export function Reservations() {
               </td>
               <td>{r.activite && <Link to={`/activites/${r.activite.id}`}>{r.activite.titre}</Link>}</td>
               <td className="actions">
+                <Link to={`/reservations/${r.id}`}>Détail</Link>
                 {gestion && r.statut === 'DEMANDEE' && (
                   <>
                     <button
