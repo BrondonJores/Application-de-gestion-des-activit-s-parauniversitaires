@@ -9,6 +9,7 @@ import { useAuth } from '../auth/useAuth';
 import { Avatar } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
 import { Confirmer } from '../components/Confirmer';
+import { libelleStatut } from '../components/statuts';
 import { Modale } from '../components/Modale';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -121,7 +122,7 @@ export function ParrainDetail() {
           <Avatar prenom={parrain.prenom} nom={parrain.nom} />
           <div>
             <h2>
-              {parrain.prenom} {parrain.nom} <span className="badge">{parrain.type}</span>
+              {parrain.prenom} {parrain.nom} <span className="badge">{libelleStatut(parrain.type)}</span>
             </h2>
             <p>{parrain.email ?? 'Aucun email renseigné.'}</p>
           </div>
@@ -174,7 +175,7 @@ export function ParrainDetail() {
                 <select value={type} onChange={(e) => setType(e.target.value)}>
                   {TYPES.map((t) => (
                     <option key={t} value={t}>
-                      {t}
+                      {libelleStatut(t)}
                     </option>
                   ))}
                 </select>
@@ -208,7 +209,7 @@ export function ParrainDetail() {
         </div>
         <div className="ligne-reglage">
           <span>Type</span>
-          <span className="badge">{parrain.type}</span>
+          <span className="badge">{libelleStatut(parrain.type)}</span>
         </div>
       </section>
 
@@ -231,7 +232,7 @@ export function ParrainDetail() {
                     <Link to={`/clubs/${c.id}`}>{c.nom}</Link>
                   </td>
                   <td>
-                    <span className={`badge st-${c.statut}`}>{c.statut}</span>
+                    <span className={`badge st-${c.statut}`}>{libelleStatut(c.statut)}</span>
                   </td>
                 </tr>
               ))}

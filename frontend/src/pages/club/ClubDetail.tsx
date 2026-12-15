@@ -10,6 +10,7 @@ import { useAuth } from '../../auth/useAuth';
 import { MonogrammeClub } from '../../components/Avatar';
 import { teinteDepuis } from '../../components/teinte';
 import { Icone } from '../../components/Icone';
+import { libelleStatut } from '../../components/statuts';
 import { Modale } from '../../components/Modale';
 import { useNotifications } from '../../notifications/useNotifications';
 import { SectionBureaux } from './SectionBureaux';
@@ -197,7 +198,7 @@ export function ClubDetail() {
           <div>
             <h2>
               {club.nom} {club.sigle && <span className="badge">{club.sigle}</span>}{' '}
-              <span className={`badge st-${club.statut}`}>{club.statut}</span>
+              <span className={`badge st-${club.statut}`}>{libelleStatut(club.statut)}</span>
             </h2>
             {club.description && <p>{club.description}</p>}
           </div>
@@ -279,7 +280,7 @@ export function ClubDetail() {
                 <select value={statut} onChange={(e) => setStatut(e.target.value)}>
                   {STATUTS.map((s) => (
                     <option key={s} value={s}>
-                      {s}
+                      {libelleStatut(s)}
                     </option>
                   ))}
                 </select>

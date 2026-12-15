@@ -10,6 +10,7 @@ import { MonogrammeClub } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
 import { Confirmer } from '../components/Confirmer';
 import { Icone } from '../components/Icone';
+import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { Modale } from '../components/Modale';
 import { useNotifications } from '../notifications/useNotifications';
@@ -208,10 +209,10 @@ export function SalleDetail() {
           <MonogrammeClub nom={salle.nom} />
           <div>
             <h2>
-              {salle.nom} <span className={`badge st-${salle.statut}`}>{salle.statut}</span>
+              {salle.nom} <span className={`badge st-${salle.statut}`}>{libelleStatut(salle.statut)}</span>
             </h2>
             <p>
-              {salle.type}
+              {libelleStatut(salle.type)}
               {salle.localisation && ` · ${salle.localisation}`}
             </p>
           </div>
@@ -255,7 +256,7 @@ export function SalleDetail() {
                 <select value={type} onChange={(e) => setType(e.target.value)}>
                   {TYPES.map((t) => (
                     <option key={t} value={t}>
-                      {t}
+                      {libelleStatut(t)}
                     </option>
                   ))}
                 </select>
@@ -322,7 +323,7 @@ export function SalleDetail() {
         <h3>Informations</h3>
         <div className="ligne-reglage">
           <span>Type</span>
-          <strong>{salle.type}</strong>
+          <strong>{libelleStatut(salle.type)}</strong>
         </div>
         <div className="ligne-reglage">
           <span>Capacité</span>
@@ -334,7 +335,7 @@ export function SalleDetail() {
         </div>
         <div className="ligne-reglage">
           <span>Statut</span>
-          <span className={`badge st-${salle.statut}`}>{salle.statut}</span>
+          <span className={`badge st-${salle.statut}`}>{libelleStatut(salle.statut)}</span>
         </div>
       </section>
 
@@ -358,7 +359,7 @@ export function SalleDetail() {
                   <td>{formaterDate(c.date_debut)}</td>
                   <td>{formaterDate(c.date_fin)}</td>
                   <td>
-                    <span className={`badge st-${c.statut}`}>{c.statut}</span>
+                    <span className={`badge st-${c.statut}`}>{libelleStatut(c.statut)}</span>
                   </td>
                   <td>
                     {c.activite && <Link to={`/activites/${c.activite.id}`}>{c.activite.titre}</Link>}

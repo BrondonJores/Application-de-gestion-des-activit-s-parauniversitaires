@@ -6,6 +6,7 @@ import { ApiError } from '../api/client';
 import type { Activite } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { Modale } from '../components/Modale';
+import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -148,7 +149,7 @@ export function Validations() {
               <select value={decision} onChange={(e) => setDecision(e.target.value)}>
                 {DECISIONS.map((d) => (
                   <option key={d} value={d}>
-                    {d}
+                    {libelleStatut(d)}
                   </option>
                 ))}
               </select>

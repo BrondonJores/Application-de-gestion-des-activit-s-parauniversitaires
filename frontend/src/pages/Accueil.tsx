@@ -6,6 +6,7 @@ import type { Dashboard } from '../api/types';
 import { estPilotage, peutPiloterActivite, peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { Icone } from '../components/Icone';
+import { libelleStatut } from '../components/statuts';
 
 type Raccourci = {
   to: string;
@@ -219,7 +220,7 @@ export function Accueil() {
               <div className="graphique">
                 {parStatut.map((e) => (
                   <div className="ligne-graph" key={e.statut}>
-                    <span className="etiquette">{e.statut}</span>
+                    <span className="etiquette">{libelleStatut(e.statut)}</span>
                     <span className="piste">
                       <span className="remplissage" style={{ width: `${Math.round((e.total / maxStatut) * 100)}%` }} />
                     </span>
@@ -258,7 +259,7 @@ export function Accueil() {
                         </td>
                         <td>{a.date}</td>
                         <td>
-                          <span className={`badge st-${a.statut}`}>{a.statut}</span>
+                          <span className={`badge st-${a.statut}`}>{libelleStatut(a.statut)}</span>
                         </td>
                       </tr>
                     ))}

@@ -20,6 +20,7 @@ import { Avatar, MonogrammeClub } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
 import { Confirmer } from '../components/Confirmer';
 import { Icone } from '../components/Icone';
+import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { Modale } from '../components/Modale';
 import { useNotifications } from '../notifications/useNotifications';
@@ -249,7 +250,7 @@ export function ActiviteDetail() {
           <MonogrammeClub nom={activite.club.nom} />
           <div>
             <h2>
-              {activite.titre} <span className={`badge st-${activite.statut}`}>{activite.statut}</span>
+              {activite.titre} <span className={`badge st-${activite.statut}`}>{libelleStatut(activite.statut)}</span>
             </h2>
             <p className="sous-titre">
               <Link to={`/clubs/${activite.club.id}`}>{activite.club.nom}</Link>
@@ -280,7 +281,7 @@ export function ActiviteDetail() {
                 className={`etape${i > 0 ? ' suite' : ''}${classe ? ` ${classe}` : ''}`}
                 aria-current={classe === 'actuelle' ? 'step' : undefined}
               >
-                {etape}
+                {libelleStatut(etape)}
               </li>
             );
           })}
@@ -430,7 +431,7 @@ export function ActiviteDetail() {
                     <select value={decision} onChange={(e) => setDecision(e.target.value)}>
                       {DECISIONS.map((d) => (
                         <option key={d} value={d}>
-                          {d}
+                          {libelleStatut(d)}
                         </option>
                       ))}
                     </select>
@@ -473,7 +474,7 @@ export function ActiviteDetail() {
               <tr key={v.id}>
                 <td>{formaterDate(v.date_decision)}</td>
                 <td>
-                  <span className={`badge st-${v.decision}`}>{v.decision}</span>
+                  <span className={`badge st-${v.decision}`}>{libelleStatut(v.decision)}</span>
                 </td>
                 <td>
                   <span className="cellule-personne">

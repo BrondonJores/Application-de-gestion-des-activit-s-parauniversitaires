@@ -7,6 +7,7 @@ import type { Club, Paginated } from '../api/types';
 import { peutEcrireClubs } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { MonogrammeClub } from '../components/Avatar';
+import { libelleStatut } from '../components/statuts';
 import { Confirmer } from '../components/Confirmer';
 import { Modale } from '../components/Modale';
 import { Pagination } from '../components/Pagination';
@@ -97,7 +98,7 @@ export function Clubs() {
           >
             {STATUTS.map((s) => (
               <option key={s} value={s}>
-                {s === '' ? 'Tous' : s}
+                {s === '' ? 'Tous' : libelleStatut(s)}
               </option>
             ))}
           </select>
@@ -160,7 +161,7 @@ export function Clubs() {
               </td>
               <td>{club.sigle}</td>
               <td>
-                <span className={`badge st-${club.statut}`}>{club.statut}</span>
+                <span className={`badge st-${club.statut}`}>{libelleStatut(club.statut)}</span>
               </td>
               <td className="actions">
                 {ecriture && (

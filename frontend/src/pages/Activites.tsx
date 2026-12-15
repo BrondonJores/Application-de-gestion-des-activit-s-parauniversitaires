@@ -5,6 +5,7 @@ import type { Activite, Club, Paginated } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { Pagination } from '../components/Pagination';
 import { SelectClub } from '../components/SelectClub';
+import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -62,7 +63,7 @@ export function Activites() {
           >
             {STATUTS.map((s) => (
               <option key={s} value={s}>
-                {s === '' ? 'Tous' : s}
+                {s === '' ? 'Tous' : libelleStatut(s)}
               </option>
             ))}
           </select>
@@ -93,7 +94,7 @@ export function Activites() {
               <td>{a.club.nom}</td>
               <td>{formaterDate(a.date_debut)}</td>
               <td>
-                <span className={`badge st-${a.statut}`}>{a.statut}</span>
+                <span className={`badge st-${a.statut}`}>{libelleStatut(a.statut)}</span>
               </td>
             </tr>
           ))}

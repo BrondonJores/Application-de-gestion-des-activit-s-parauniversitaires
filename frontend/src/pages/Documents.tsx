@@ -9,6 +9,7 @@ import { Confirmer } from '../components/Confirmer';
 import { Modale } from '../components/Modale';
 import { Pagination } from '../components/Pagination';
 import { SelectActivite } from '../components/SelectActivite';
+import { libelleStatut } from '../components/statuts';
 import { SelectClub } from '../components/SelectClub';
 import { SelectUtilisateur } from '../components/SelectUtilisateur';
 import { useNotifications } from '../notifications/useNotifications';
@@ -126,7 +127,7 @@ export function Documents() {
             <option value="">Tous</option>
             {TYPES_GENERABLES.map((t) => (
               <option key={t} value={t}>
-                {t}
+                {libelleStatut(t)}
               </option>
             ))}
           </select>
@@ -160,7 +161,7 @@ export function Documents() {
               <select value={typeNouveau} onChange={(e) => setTypeNouveau(e.target.value)}>
                 {TYPES_GENERABLES.map((t) => (
                   <option key={t} value={t}>
-                    {t}
+                    {libelleStatut(t)}
                   </option>
                 ))}
               </select>
@@ -200,7 +201,7 @@ export function Documents() {
             <tr key={d.id}>
               <td>{d.titre}</td>
               <td>
-                <span className="badge">{d.type}</span>
+                <span className="badge">{libelleStatut(d.type)}</span>
               </td>
               <td>
                 {d.club && <Link to={`/clubs/${d.club.id}`}>{d.club.nom}</Link>}

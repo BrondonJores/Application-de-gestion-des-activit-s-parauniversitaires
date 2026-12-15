@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { listeSalles } from '../api/salles';
 import type { Salle } from '../api/types';
 import { useAuth } from '../auth/useAuth';
+import { libelleStatut } from './statuts';
 
 type Props = {
   choix: Salle | null;
@@ -52,7 +53,7 @@ export function SelectSalle({ choix, onChoisir }: Props) {
           {visibles.map((s) => (
             <li key={s.id}>
               <button type="button" className="secondaire" onClick={() => onChoisir(s)}>
-                {s.nom} · {s.type}
+                {s.nom} · {libelleStatut(s.type)}
               </button>
             </li>
           ))}

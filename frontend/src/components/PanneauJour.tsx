@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { Activite } from '../api/types';
+import { libelleStatut } from './statuts';
 import { useDialogue } from './useDialogue';
 
 type Props = {
@@ -55,7 +56,7 @@ export function PanneauJour({ dateLabel, activites, onFermer, onApercu }: Props)
                   </span>
                   <br />
                   <span className="meta-fil">
-                    {heure(a.date_debut)} · {a.club.nom} · {a.statut}
+                    {heure(a.date_debut)} · {a.club.nom} · {libelleStatut(a.statut)}
                   </span>
                 </span>
               </li>

@@ -6,6 +6,7 @@ import type { Activite } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { ApercuActivite } from '../components/ApercuActivite';
 import { PanneauJour } from '../components/PanneauJour';
+import { libelleStatut } from '../components/statuts';
 import { teinteDepuis } from '../components/teinte';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -139,7 +140,7 @@ export function Calendrier() {
           <select value={statut} onChange={(e) => setStatut(e.target.value)}>
             {STATUTS.map((s) => (
               <option key={s} value={s}>
-                {s === '' ? 'Tous' : s}
+                {s === '' ? 'Tous' : libelleStatut(s)}
               </option>
             ))}
           </select>
@@ -191,7 +192,7 @@ export function Calendrier() {
                       key={a.id}
                       to={`/activites/${a.id}`}
                       className={`puce st-${a.statut}${bords ? ` ${bords}` : ''}`}
-                      title={`${a.titre} (${a.statut})`}
+                      title={`${a.titre} (${libelleStatut(a.statut)})`}
                       onClick={(e) => {
                         e.preventDefault();
                         setApercu(a.id);

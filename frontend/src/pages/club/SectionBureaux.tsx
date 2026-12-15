@@ -6,6 +6,7 @@ import type { Bureau, User } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
 import { Confirmer } from '../../components/Confirmer';
 import { Modale } from '../../components/Modale';
+import { libelleStatut } from '../../components/statuts';
 import { SelectUtilisateur } from '../../components/SelectUtilisateur';
 import { useNotifications } from '../../notifications/useNotifications';
 
@@ -158,7 +159,7 @@ export function SectionBureaux({ clubId, ecriture }: Props) {
       {bureaux.map((b) => (
         <article key={b.id} className="panneau">
           <h4>
-            {b.date_debut} → {b.date_fin ?? '…'} <span className={`badge st-${b.statut}`}>{b.statut}</span>
+            {b.date_debut} → {b.date_fin ?? '…'} <span className={`badge st-${b.statut}`}>{libelleStatut(b.statut)}</span>
           </h4>
           <ul>
             {b.membres.map((m, i) => (

@@ -10,6 +10,7 @@ import { Avatar } from '../components/Avatar';
 import { Confirmer } from '../components/Confirmer';
 import { Modale } from '../components/Modale';
 import { Pagination } from '../components/Pagination';
+import { libelleStatut } from '../components/statuts';
 import { useNotifications } from '../notifications/useNotifications';
 
 const TYPES = ['PARRAIN', 'MARRAINE', 'EXTERNE'];
@@ -141,7 +142,7 @@ export function Parrains() {
               <select value={type} onChange={(e) => setType(e.target.value)}>
                 {TYPES.map((t) => (
                   <option key={t} value={t}>
-                    {t}
+                    {libelleStatut(t)}
                   </option>
                 ))}
               </select>
@@ -170,7 +171,7 @@ export function Parrains() {
                 </span>
               </td>
               <td>
-                <span className="badge">{p.type}</span>
+                <span className="badge">{libelleStatut(p.type)}</span>
               </td>
               <td className="actions">
                 {ecriture && (

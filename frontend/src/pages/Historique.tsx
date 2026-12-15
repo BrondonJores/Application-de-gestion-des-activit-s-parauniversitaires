@@ -4,6 +4,7 @@ import type { HistoriqueEntree, Paginated } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { Avatar } from '../components/Avatar';
 import { DateRelative } from '../components/DateRelative';
+import { libelleStatut } from '../components/statuts';
 import { Pagination } from '../components/Pagination';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -39,7 +40,7 @@ export function Historique() {
           >
             {ENTITES.map((s) => (
               <option key={s} value={s}>
-                {s === '' ? 'Toutes' : s}
+                {s === '' ? 'Toutes' : libelleStatut(s)}
               </option>
             ))}
           </select>

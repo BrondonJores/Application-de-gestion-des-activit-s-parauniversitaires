@@ -6,6 +6,7 @@ import type { Parrain, Parrainage } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
 import { Confirmer } from '../../components/Confirmer';
 import { Modale } from '../../components/Modale';
+import { libelleStatut } from '../../components/statuts';
 import { SelectParrain } from '../../components/SelectParrain';
 import { useNotifications } from '../../notifications/useNotifications';
 
@@ -131,7 +132,7 @@ export function SectionParrainages({ clubId, ecriture }: Props) {
                 {l.parrain.prenom} {l.parrain.nom}
               </td>
               <td>
-                <span className="badge">{l.parrain.type}</span>
+                <span className="badge">{libelleStatut(l.parrain.type)}</span>
               </td>
               <td>
                 {l.date_debut} → {l.date_fin ?? '…'}

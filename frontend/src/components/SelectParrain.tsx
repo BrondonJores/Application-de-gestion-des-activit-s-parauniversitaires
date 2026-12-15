@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { listeParrains } from '../api/clubs';
 import type { Parrain } from '../api/types';
 import { useAuth } from '../auth/useAuth';
+import { libelleStatut } from './statuts';
 
 type Props = {
   excluIds?: number[];
@@ -55,7 +56,7 @@ export function SelectParrain({ excluIds = [], choix, onChoisir }: Props) {
           {visibles.map((p) => (
             <li key={p.id}>
               <button type="button" className="secondaire" onClick={() => onChoisir(p)}>
-                {p.prenom} {p.nom} · {p.type}
+                {p.prenom} {p.nom} · {libelleStatut(p.type)}
               </button>
             </li>
           ))}

@@ -17,6 +17,7 @@ import { Modale } from '../components/Modale';
 import { Pagination } from '../components/Pagination';
 import { SelectActivite } from '../components/SelectActivite';
 import { SelectSalle } from '../components/SelectSalle';
+import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -154,7 +155,7 @@ export function Reservations() {
           >
             {STATUTS.map((s) => (
               <option key={s} value={s}>
-                {s === '' ? 'Tous' : s}
+                {s === '' ? 'Tous' : libelleStatut(s)}
               </option>
             ))}
           </select>
@@ -224,7 +225,7 @@ export function Reservations() {
                 {formaterDate(r.date_debut)} → {formaterDate(r.date_fin)}
               </td>
               <td>
-                <span className={`badge st-${r.statut}`}>{r.statut}</span>
+                <span className={`badge st-${r.statut}`}>{libelleStatut(r.statut)}</span>
                 {r.motif_refus && <div className="sous-titre">{r.motif_refus}</div>}
               </td>
               <td>

@@ -7,6 +7,7 @@ import { useAuth } from '../../auth/useAuth';
 import { Avatar } from '../../components/Avatar';
 import { Confirmer } from '../../components/Confirmer';
 import { Modale } from '../../components/Modale';
+import { libelleStatut } from '../../components/statuts';
 import { formaterJour } from '../../components/dates';
 import { SelectUtilisateur } from '../../components/SelectUtilisateur';
 import { useNotifications } from '../../notifications/useNotifications';
@@ -166,7 +167,7 @@ export function SectionMembres({ clubId, ecriture }: Props) {
               <td>{m.fonction}</td>
               <td>{formaterJour(m.date_adhesion)}</td>
               <td>
-                <span className={`badge st-${m.statut}`}>{m.statut}</span>
+                <span className={`badge st-${m.statut}`}>{libelleStatut(m.statut)}</span>
               </td>
               {ecriture && (
                 <td className="actions">

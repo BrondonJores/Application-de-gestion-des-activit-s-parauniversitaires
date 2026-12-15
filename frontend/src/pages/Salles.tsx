@@ -9,6 +9,7 @@ import { useAuth } from '../auth/useAuth';
 import { Confirmer } from '../components/Confirmer';
 import { Modale } from '../components/Modale';
 import { Pagination } from '../components/Pagination';
+import { libelleStatut } from '../components/statuts';
 import { useNotifications } from '../notifications/useNotifications';
 
 const TYPES = ['', 'SALLE', 'AMPHI', 'ESPACE_EXTERIEUR', 'AUTRE'];
@@ -128,7 +129,7 @@ export function Salles() {
           >
             {TYPES.map((t) => (
               <option key={t} value={t}>
-                {t === '' ? 'Tous' : t}
+                {t === '' ? 'Tous' : libelleStatut(t)}
               </option>
             ))}
           </select>
@@ -144,7 +145,7 @@ export function Salles() {
           >
             {STATUTS.map((s) => (
               <option key={s} value={s}>
-                {s === '' ? 'Tous' : s}
+                {s === '' ? 'Tous' : libelleStatut(s)}
               </option>
             ))}
           </select>
@@ -184,7 +185,7 @@ export function Salles() {
               <select value={typeNouveau} onChange={(e) => setTypeNouveau(e.target.value)}>
                 {TYPES.filter((t) => t !== '').map((t) => (
                   <option key={t} value={t}>
-                    {t}
+                    {libelleStatut(t)}
                   </option>
                 ))}
               </select>
@@ -218,10 +219,10 @@ export function Salles() {
               <td>
                 <Link to={`/salles/${s.id}`}>{s.nom}</Link>
               </td>
-              <td>{s.type}</td>
+              <td>{libelleStatut(s.type)}</td>
               <td>{s.capacite}</td>
               <td>
-                <span className={`badge st-${s.statut}`}>{s.statut}</span>
+                <span className={`badge st-${s.statut}`}>{libelleStatut(s.statut)}</span>
               </td>
               <td className="actions">
                 {ecriture && (

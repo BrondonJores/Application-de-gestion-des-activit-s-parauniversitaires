@@ -7,6 +7,7 @@ import { useAuth } from '../auth/useAuth';
 import { Avatar, MonogrammeClub } from '../components/Avatar';
 import { DateRelative } from '../components/DateRelative';
 import { Icone } from '../components/Icone';
+import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -19,7 +20,7 @@ function Barres({ valeurs, ordre }: { valeurs: Record<string, number>; ordre: st
     <div className="graphique">
       {ordre.map((s) => (
         <div className="ligne-graph" key={s}>
-          <span className="etiquette">{s}</span>
+          <span className="etiquette">{libelleStatut(s)}</span>
           <span className="piste">
             <span className="remplissage" style={{ width: `${Math.round(((valeurs[s] ?? 0) / max) * 100)}%` }} />
           </span>
@@ -177,7 +178,7 @@ export function TableauDeBord() {
                     </td>
                     <td>{formaterDate(a.date_debut)}</td>
                     <td>
-                      <span className={`badge st-${a.statut}`}>{a.statut}</span>
+                      <span className={`badge st-${a.statut}`}>{libelleStatut(a.statut)}</span>
                     </td>
                   </tr>
                 ))}
