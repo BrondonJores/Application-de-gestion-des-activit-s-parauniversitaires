@@ -2774,6 +2774,65 @@ table.liste tbody tr.non-lue td:first-child {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
 }
 
+/* Puces réservations + légende (calendrier) */
+
+.puce.st-DEMANDEE {
+  background: var(--alerte-doux);
+  border-color: transparent;
+  color: var(--alerte);
+}
+
+.puce.st-CONFIRMEE {
+  background: var(--succes-doux);
+  border-color: transparent;
+  color: var(--succes);
+}
+
+.puce.st-REFUSEE {
+  background: var(--danger-doux);
+  border-color: transparent;
+  color: var(--danger);
+}
+
+.puce.st-ANNULEE {
+  color: var(--muted);
+}
+
+.puce.resa {
+  border-style: dashed;
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.legende-calendrier {
+  display: flex;
+  gap: 1.2rem;
+  margin: 0 0 0.8rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.legende-calendrier span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legende-calendrier i {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 4px;
+}
+
+.legende-calendrier i.acti {
+  background: var(--accent-doux);
+  border: 1px solid var(--accent);
+}
+
+.legende-calendrier i.resa {
+  background: transparent;
+  border: 1px dashed var(--accent);
+}
+
 .ligne-vide td {
   text-align: center;
   color: var(--muted);
