@@ -5,7 +5,9 @@ import { ajouterPrix, listePrix, modifierPrix, supprimerPrix } from '../../api/c
 import { ApiError } from '../../api/client';
 import type { ActiviteCourte, Prix } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
-import { Erreur } from '../../components/Erreur';
+import { Confirmer } from '../../components/Confirmer';
+import { Modale } from '../../components/Modale';
+import { useNotifications } from '../../notifications/useNotifications';
 
 type Props = {
   clubId: string;
@@ -14,37 +16,44 @@ type Props = {
 
 export function SectionPrix({ clubId, ecriture }: Props) {
   const { token } = useAuth();
+  const { notifier } = useNotifications();
   const [prix, setPrix] = useState<Prix[]>([]);
   const [activites, setActivites] = useState<ActiviteCourte[]>([]);
-  const [erreur, setErreur] = useState<string | null>(null);
   const [titre, setTitre] = useState('');
   const [organisme, setOrganisme] = useState('');
   const [rang, setRang] = useState('');
   const [activiteId, setActiviteId] = useState('');
+  const [ajout, setAjout] = useState(false);
+  const [ajoutCours, setAjoutCours] = useState(false);
   const [edition, setEdition] = useState<Prix | null>(null);
+  const [editionCours, setEditionCours] = useState(false);
+  const [suppression, setSuppression] = useState<Prix | null>(null);
+  const [suppressionCours, setSuppressionCours] = useState(false);
 
   const charger = async () => {
     try {
       setPrix(await listePrix(token, clubId));
     } catch {
-      setErreur('Chargement des prix impossible.');
+      notifier({ ton: 'erreur', titre: 'Chargement des prix impossible.' });
     }
   };
 
   useEffect(() => {
     listePrix(token, clubId)
       .then(setPrix)
-      .catch(() => setErreur('Chargement des prix impossible.'));
+      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement des prix impossible.' }));
     listeActivites(token, { club_id: clubId })
       .then((page) => setActivites(page.data))
       .catch(() => setActivites([]));
-  }, [token, clubId]);
+  }, [token, clubId, notifier]);
 
   const ajouter = async (event: FormEvent) => {
     event.preventDefault();
+    setAjoutCours(true);
     try {
+      const titreCree = titre;
       await ajouterPrix(token, clubId, {
-        titre,
+        titre: titreCree,
         organisme: organisme || undefined,
         rang: rang || undefined,
         activite_id: activiteId === '' ? undefined : Number(activiteId),
@@ -53,10 +62,13 @@ export function SectionPrix({ clubId, ecriture }: Props) {
       setOrganisme('');
       setRang('');
       setActiviteId('');
-      setErreur(null);
+      setAjout(false);
       await charger();
+      notifier({ ton: 'succes', titre: `Prix « ${titreCree} » ajouté.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Ajout impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Ajout impossible.' });
+    } finally {
+      setAjoutCours(false);
     }
   };
 
@@ -65,6 +77,7 @@ export function SectionPrix({ clubId, ecriture }: Props) {
     if (!edition) {
       return;
     }
+    setEditionCours(true);
     try {
       await modifierPrix(token, edition.id, {
         titre: edition.titre,
@@ -72,33 +85,56 @@ export function SectionPrix({ clubId, ecriture }: Props) {
         rang: edition.rang ?? undefined,
       });
       setEdition(null);
-      setErreur(null);
       await charger();
+      notifier({ ton: 'succes', titre: 'Prix mis à jour.' });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Modification impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Modification impossible.' });
+    } finally {
+      setEditionCours(false);
     }
   };
 
   const supprimer = async (p: Prix) => {
-    if (!window.confirm(`Supprimer « ${p.titre} » ?`)) {
-      return;
-    }
+    setSuppressionCours(true);
     try {
       await supprimerPrix(token, p.id);
+      setSuppression(null);
       await charger();
+      notifier({ ton: 'succes', titre: `Prix « ${p.titre} » supprimé.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Suppression impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Suppression impossible.' });
+    } finally {
+      setSuppressionCours(false);
     }
   };
 
   return (
     <section>
       <h3>Prix et distinctions ({prix.length})</h3>
-      <Erreur message={erreur} />
       {ecriture && (
-        <details className="pliable">
-          <summary>Ajouter un prix</summary>
-          <form onSubmit={ajouter} className="formulaire">
+        <div className="actions actions-entete">
+          <button type="button" onClick={() => setAjout(true)}>
+            Ajouter un prix
+          </button>
+        </div>
+      )}
+
+      {ajout && (
+        <Modale
+          titre="Ajouter un prix"
+          onFermer={() => setAjout(false)}
+          actions={
+            <>
+              <button type="button" className="secondaire" onClick={() => setAjout(false)} disabled={ajoutCours}>
+                Annuler
+              </button>
+              <button type="submit" form="ajouter-prix" disabled={ajoutCours} aria-busy={ajoutCours}>
+                Ajouter
+              </button>
+            </>
+          }
+        >
+          <form id="ajouter-prix" onSubmit={ajouter} className="formulaire">
             <label>
               Titre *
               <input value={titre} onChange={(e) => setTitre(e.target.value)} required maxLength={200} />
@@ -122,9 +158,8 @@ export function SectionPrix({ clubId, ecriture }: Props) {
                 ))}
               </select>
             </label>
-            <button type="submit">Ajouter</button>
           </form>
-        </details>
+        </Modale>
       )}
       <table className="liste">
         <thead>
@@ -148,7 +183,7 @@ export function SectionPrix({ clubId, ecriture }: Props) {
                   <button type="button" className="secondaire" onClick={() => setEdition(p)}>
                     Modifier
                   </button>
-                  <button type="button" className="secondaire" onClick={() => supprimer(p)}>
+                  <button type="button" className="secondaire" onClick={() => setSuppression(p)}>
                     Supprimer
                   </button>
                 </td>
@@ -157,41 +192,62 @@ export function SectionPrix({ clubId, ecriture }: Props) {
           ))}
         </tbody>
       </table>
+
       {edition && (
-        <form onSubmit={enregistrer} className="formulaire panneau">
-          <h4>Modifier « {edition.titre} »</h4>
-          <label>
-            Titre
-            <input
-              value={edition.titre}
-              onChange={(e) => setEdition({ ...edition, titre: e.target.value })}
-              maxLength={200}
-            />
-          </label>
-          <label>
-            Organisme
-            <input
-              value={edition.organisme ?? ''}
-              onChange={(e) => setEdition({ ...edition, organisme: e.target.value })}
-              maxLength={200}
-            />
-          </label>
-          <label>
-            Rang
-            <input
-              value={edition.rang ?? ''}
-              onChange={(e) => setEdition({ ...edition, rang: e.target.value })}
-              maxLength={50}
-            />
-          </label>
-          <div className="actions">
-            <button type="submit">Enregistrer</button>
-            <button type="button" className="secondaire" onClick={() => setEdition(null)}>
-              Annuler
-            </button>
-          </div>
-        </form>
+        <Modale
+          titre={`Modifier « ${edition.titre} »`}
+          onFermer={() => setEdition(null)}
+          actions={
+            <>
+              <button type="button" className="secondaire" onClick={() => setEdition(null)} disabled={editionCours}>
+                Annuler
+              </button>
+              <button type="submit" form="modifier-prix" disabled={editionCours} aria-busy={editionCours}>
+                Enregistrer
+              </button>
+            </>
+          }
+        >
+          <form id="modifier-prix" onSubmit={enregistrer} className="formulaire">
+            <label>
+              Titre
+              <input
+                value={edition.titre}
+                onChange={(e) => setEdition({ ...edition, titre: e.target.value })}
+                maxLength={200}
+              />
+            </label>
+            <label>
+              Organisme
+              <input
+                value={edition.organisme ?? ''}
+                onChange={(e) => setEdition({ ...edition, organisme: e.target.value })}
+                maxLength={200}
+              />
+            </label>
+            <label>
+              Rang
+              <input
+                value={edition.rang ?? ''}
+                onChange={(e) => setEdition({ ...edition, rang: e.target.value })}
+                maxLength={50}
+              />
+            </label>
+          </form>
+        </Modale>
+      )}
+
+      {suppression && (
+        <Confirmer
+          titre="Supprimer ce prix ?"
+          message={`« ${suppression.titre} » sera définitivement supprimé. Cette action est irréversible.`}
+          confirmer="Supprimer"
+          danger
+          enCours={suppressionCours}
+          onConfirmer={() => supprimer(suppression)}
+          onFermer={() => setSuppression(null)}
+        />
       )}
     </section>
   );
-}
+}
