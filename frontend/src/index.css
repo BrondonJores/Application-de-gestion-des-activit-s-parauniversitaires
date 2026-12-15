@@ -2382,7 +2382,8 @@ a.stat {
   color: var(--muted);
 }
 
-.toast-fermer {
+.toast-fermer,
+.modale-fermer {
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -2396,12 +2397,14 @@ a.stat {
   box-shadow: none;
 }
 
-.toast-fermer:hover:not(:disabled) {
+.toast-fermer:hover:not(:disabled),
+.modale-fermer:hover:not(:disabled) {
   background: var(--surface-douce);
   color: var(--texte);
 }
 
-.toast-fermer svg {
+.toast-fermer svg,
+.modale-fermer svg {
   width: 1rem;
   height: 1rem;
 }
@@ -2413,4 +2416,106 @@ a.stat {
     bottom: 1rem;
     width: auto;
   }
+}
+
+/* Modales */
+
+.voile-modale {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(2, 6, 23, 0.5);
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  animation: entree-voile var(--duree) var(--ease-out);
+}
+
+@keyframes entree-voile {
+  from {
+    opacity: 0;
+  }
+}
+
+.modale-position {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.2rem;
+  pointer-events: none;
+}
+
+.modale {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 32rem;
+  max-height: calc(100vh - 2.4rem);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre-forte);
+  animation: entree-modale var(--duree) var(--ease-out);
+}
+
+@keyframes entree-modale {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+.modale.t-etroite {
+  max-width: 26rem;
+}
+
+.modale.t-large {
+  max-width: 44rem;
+}
+
+.modale-entete {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1.1rem 1.3rem 0.9rem;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.modale-entete h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.modale-corps {
+  padding: 1.1rem 1.3rem;
+}
+
+.modale-corps > :first-child {
+  margin-top: 0;
+}
+
+.modale-corps > :last-child {
+  margin-bottom: 0;
+}
+
+.modale-corps .formulaire {
+  padding: 0;
+}
+
+.modale-pied {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 0.9rem 1.3rem 1.1rem;
+  border-top: 1px solid var(--bordure);
+}
+
+.actions-entete {
+  margin-bottom: 1rem;
 }
