@@ -16,7 +16,9 @@ import { peutEcrireClubs, peutPiloterActivite, peutValider } from '../auth/droit
 import { useAuth } from '../auth/useAuth';
 import { Avatar, MonogrammeClub } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
-import { Erreur } from '../components/Erreur';
+import { Confirmer } from '../components/Confirmer';
+import { Modale } from '../components/Modale';
+import { useNotifications } from '../notifications/useNotifications';
 
 const DECISIONS = ['VALIDEE', 'REJETEE', 'MISE_EN_VERIFICATION'];
 
@@ -27,9 +29,10 @@ const pourSaisie = (d: string | null) => (d ?? '').replace(' ', 'T');
 export function ActiviteDetail() {
   const { id = '' } = useParams();
   const { token, user } = useAuth();
+  const { notifier } = useNotifications();
   const navigate = useNavigate();
   const [activite, setActivite] = useState<Activite | null>(null);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const [introuvable, setIntrouvable] = useState(false);
 
   const [titre, setTitre] = useState('');
   const [lieu, setLieu] = useState('');
@@ -38,6 +41,10 @@ export function ActiviteDetail() {
   const [decision, setDecision] = useState('VALIDEE');
   const [commentaire, setCommentaire] = useState('');
   const [bilan, setBilan] = useState('');
+  const [edition, setEdition] = useState(false);
+  const [editionCours, setEditionCours] = useState(false);
+  const [suppression, setSuppression] = useState(false);
+  const [suppressionCours, setSuppressionCours] = useState(false);
 
   useEffect(() => {
     detailActivite(token, id)
@@ -48,14 +55,18 @@ export function ActiviteDetail() {
         setDebut(pourSaisie(a.date_debut));
         setFin(pourSaisie(a.date_fin));
       })
-      .catch(() => setErreur('Activité introuvable.'));
-  }, [token, id]);
+      .catch(() => {
+        setIntrouvable(true);
+        notifier({ ton: 'erreur', titre: 'Activité introuvable.' });
+      });
+  }, [token, id, notifier]);
 
   if (!activite) {
     return (
       <section>
-        <Erreur message={erreur} />
-        {!erreur && (
+        {introuvable ? (
+          <p className="vide">Activité introuvable.</p>
+        ) : (
           <div className="squelette" aria-label="Chargement">
             <i />
             <i />
@@ -72,43 +83,63 @@ export function ActiviteDetail() {
   const peutDecider = aValider && peutValider(user);
   const peutTerminer = activite.statut === 'EN_COURS' && peutPiloterActivite(user);
 
-  const agir = async (action: () => Promise<Activite>, ok?: () => void) => {
+  const agir = async (action: () => Promise<Activite>, succes?: string): Promise<boolean> => {
     try {
       setActivite(await action());
-      setErreur(null);
-      ok?.();
+      if (succes) {
+        notifier({ ton: 'succes', titre: succes });
+      }
+      return true;
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Action impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Action impossible.' });
+      return false;
     }
   };
 
-  const enregistrer = (event: FormEvent) => {
+  const enregistrer = async (event: FormEvent) => {
     event.preventDefault();
-    agir(() => modifierActivite(token, activite.id, { titre, lieu, date_debut: debut, date_fin: fin }));
+    setEditionCours(true);
+    const ok = await agir(
+      () => modifierActivite(token, activite.id, { titre, lieu, date_debut: debut, date_fin: fin }),
+      'Activité mise à jour.',
+    );
+    setEditionCours(false);
+    if (ok) {
+      setEdition(false);
+    }
   };
 
   const supprimer = async () => {
-    if (!window.confirm(`Supprimer « ${activite.titre} » ?`)) {
-      return;
-    }
+    setSuppressionCours(true);
     try {
+      const titreSupprime = activite.titre;
       await supprimerActivite(token, activite.id);
+      notifier({ ton: 'succes', titre: `Activité « ${titreSupprime} » supprimée.` });
       navigate('/activites');
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Suppression impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Suppression impossible.' });
+      setSuppressionCours(false);
     }
   };
 
-  const valider = (event: FormEvent) => {
+  const valider = async (event: FormEvent) => {
     event.preventDefault();
-    agir(() => validerActivite(token, activite.id, { decision, commentaire: commentaire || undefined }), () =>
-      setCommentaire(''),
+    const decisionChoisie = decision;
+    const ok = await agir(
+      () => validerActivite(token, activite.id, { decision: decisionChoisie, commentaire: commentaire || undefined }),
+      `Décision ${decisionChoisie} enregistrée.`,
     );
+    if (ok) {
+      setCommentaire('');
+    }
   };
 
-  const terminer = (event: FormEvent) => {
+  const terminer = async (event: FormEvent) => {
     event.preventDefault();
-    agir(() => terminerActivite(token, activite.id, bilan), () => setBilan(''));
+    const ok = await agir(() => terminerActivite(token, activite.id, bilan), 'Activité terminée.');
+    if (ok) {
+      setBilan('');
+    }
   };
 
   return (
@@ -167,20 +198,32 @@ export function ActiviteDetail() {
         </ol>
         {((activite.statut === 'VALIDEE' && peutPiloterActivite(user)) ||
           (activite.statut === 'TERMINEE' && peutEcrireClubs(user)) ||
+          modifiable ||
           supprimable) && (
-          <div className="actions">
+          <div className="actions actions-entete">
             {activite.statut === 'VALIDEE' && peutPiloterActivite(user) && (
-              <button type="button" onClick={() => agir(() => demarrerActivite(token, activite.id))}>
+              <button
+                type="button"
+                onClick={() => agir(() => demarrerActivite(token, activite.id), 'Activité démarrée.')}
+              >
                 Démarrer l&apos;activité
               </button>
             )}
             {activite.statut === 'TERMINEE' && peutEcrireClubs(user) && (
-              <button type="button" onClick={() => agir(() => archiverActivite(token, activite.id))}>
+              <button
+                type="button"
+                onClick={() => agir(() => archiverActivite(token, activite.id), 'Activité archivée.')}
+              >
                 Archiver
               </button>
             )}
+            {modifiable && (
+              <button type="button" className="secondaire" onClick={() => setEdition(true)}>
+                Modifier
+              </button>
+            )}
             {supprimable && (
-              <button type="button" className="secondaire" onClick={supprimer}>
+              <button type="button" className="secondaire" onClick={() => setSuppression(true)}>
                 Supprimer
               </button>
             )}
@@ -192,12 +235,23 @@ export function ActiviteDetail() {
             <strong>Bilan :</strong> {activite.bilan}
           </p>
         )}
-        <Erreur message={erreur} />
 
-        {modifiable && (
-          <details className="pliable">
-            <summary>Modifier</summary>
-            <form onSubmit={enregistrer} className="formulaire">
+        {edition && (
+          <Modale
+            titre="Modifier l'activité"
+            onFermer={() => setEdition(false)}
+            actions={
+              <>
+                <button type="button" className="secondaire" onClick={() => setEdition(false)} disabled={editionCours}>
+                  Annuler
+                </button>
+                <button type="submit" form="modifier-activite" disabled={editionCours} aria-busy={editionCours}>
+                  Enregistrer
+                </button>
+              </>
+            }
+          >
+            <form id="modifier-activite" onSubmit={enregistrer} className="formulaire">
               <label>
                 Titre
                 <input value={titre} onChange={(e) => setTitre(e.target.value)} maxLength={200} />
@@ -214,11 +268,21 @@ export function ActiviteDetail() {
                 Fin
                 <input type="datetime-local" value={fin} onChange={(e) => setFin(e.target.value)} />
               </label>
-              <button type="submit">Enregistrer</button>
             </form>
-          </details>
+          </Modale>
         )}
 
+        {suppression && (
+          <Confirmer
+            titre="Supprimer l'activité ?"
+            message={`« ${activite.titre} » sera définitivement supprimée. Cette action est irréversible.`}
+            confirmer="Supprimer"
+            danger
+            enCours={suppressionCours}
+            onConfirmer={supprimer}
+            onFermer={() => setSuppression(false)}
+          />
+        )}
       </section>
 
       <section>
