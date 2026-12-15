@@ -10,10 +10,8 @@ export function RequireAuth() {
       <main className="connexion">
         <div className="bloc-connexion">
           <div className="bloc-marque">
-            <span className="monogramme" aria-hidden="true">
-              P
-            </span>
-            <strong>Parauniversitaire</strong>
+            <img src="/logo.svg" alt="" className="logo-app" />
+            <strong>Agora</strong>
           </div>
           <div className="squelette" aria-label="Chargement de la session">
             <i />

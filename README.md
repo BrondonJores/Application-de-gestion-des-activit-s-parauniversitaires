@@ -1,4 +1,4 @@
-# Application de gestion des activités parauniversitaires
+# Agora — Vie estudiantine
 
 Plateforme centralisée de gestion, planification, suivi et validation des
 activités parauniversitaires, sous la supervision de la **Responsable de la

@@ -14,7 +14,7 @@ export function Login() {
   const [voirMotDePasse, setVoirMotDePasse] = useState(false);
 
   useEffect(() => {
-    document.title = 'Connexion · Parauniversitaire';
+    document.title = 'Connexion · Agora';
   }, []);
 
   const soumettre = async (event: FormEvent) => {
@@ -35,10 +35,8 @@ export function Login() {
     <main className="connexion">
       <div className="bloc-connexion">
         <div className="bloc-marque">
-          <span className="monogramme" aria-hidden="true">
-            P
-          </span>
-          <strong>Parauniversitaire</strong>
+          <img src="/logo.svg" alt="" className="logo-app" />
+          <strong>Agora</strong>
           <span>Vie estudiantine</span>
         </div>
         <form onSubmit={soumettre} className="carte">

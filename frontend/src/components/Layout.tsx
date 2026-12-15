@@ -72,7 +72,7 @@ export function Layout() {
 
   useEffect(() => {
     const titre = TITRES.find(([motif]) => motif.test(pathname))?.[1] ?? 'Page introuvable';
-    document.title = `${titre} · Parauniversitaire`;
+    document.title = `${titre} · Agora`;
     document.getElementById('contenu')?.focus({ preventScroll: true });
   }, [pathname]);
 
@@ -130,11 +130,9 @@ export function Layout() {
       </a>
       <aside className={`lateral${menuReduit ? ' reduit' : ''}`} aria-label="Menu">
         <Link to="/" className="lateral-marque" onClick={fermerMobile}>
-          <span className="monogramme" aria-hidden="true">
-            P
-          </span>
+          <img src="/logo.svg" alt="" className="logo-app" />
           <span className="marque-texte">
-            <span className="marque-nom">Parauniversitaire</span>
+            <span className="marque-nom">Agora</span>
             <span className="marque-tagline">Vie estudiantine</span>
           </span>
         </Link>
@@ -207,7 +205,7 @@ export function Layout() {
         <main id="contenu" className="contenu entree-route" key={pathname} tabIndex={-1}>
           <Outlet />
         </main>
-        <footer className="pied">Plateforme de gestion des activités parauniversitaires</footer>
+        <footer className="pied">Agora · Plateforme de gestion des activités parauniversitaires</footer>
       </div>
     </div>
   );
