@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { listeActivites } from '../api/activites';
-import type { Activite } from '../api/types';
+import { listeClubs } from '../api/clubs';
+import type { Activite, Club } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { ApercuActivite } from '../components/ApercuActivite';
 import { PanneauJour } from '../components/PanneauJour';
@@ -31,6 +32,7 @@ export function Calendrier() {
   const [selectionne, setSelectionne] = useState<string | null>(null);
   const [panneau, setPanneau] = useState<string | null>(null);
   const [apercu, setApercu] = useState<number | null>(null);
+  const [honneur, setHonneur] = useState<Club | null>(null);
   const [aujourdhui] = useState(() => cleJour(new Date()));
 
   useEffect(() => {
@@ -56,6 +58,21 @@ export function Calendrier() {
       })
       .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
   }, [token, annee, mois, statut, notifier]);
+
+  useEffect(() => {
+    listeClubs(token, {})
+      .then((page) => {
+        const candidats = page.data
+          .filter((club) => club.image_url)
+          .sort((a, b) => a.id - b.id);
+        if (candidats.length === 0) {
+          return;
+        }
+        const jour = Math.floor(Date.now() / 86400000);
+        setHonneur(candidats[jour % candidats.length]);
+      })
+      .catch(() => {});
+  }, [token]);
 
   const decaler = (delta: number) => {
     const d = new Date(annee, mois + delta, 1);
@@ -146,6 +163,16 @@ export function Calendrier() {
           </select>
         </label>
       </div>
+      {honneur?.image_url && (
+        <Link
+          to={`/clubs/${honneur.id}`}
+          className="club-honneur"
+          style={{ backgroundImage: `linear-gradient(rgba(2, 6, 23, 0.55), rgba(2, 6, 23, 0.75)), url(${honneur.image_url})` }}
+        >
+          <span className="badge">Club à l&apos;honneur</span>
+          <strong>{honneur.nom}</strong>
+        </Link>
+      )}
       <div className="grille-mois" key={`${annee}-${mois}`}>
         <div className="calendrier" role="grid">
           {JOURS.map((j) => (
