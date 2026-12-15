@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   archiverActivite,
@@ -14,9 +14,13 @@ import { ApiError } from '../api/client';
 import type { Activite } from '../api/types';
 import { peutEcrireClubs, peutPiloterActivite, peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
+import { Avatar, MonogrammeClub } from '../components/Avatar';
+import { teinteDepuis } from '../components/teinte';
 import { Erreur } from '../components/Erreur';
 
 const DECISIONS = ['VALIDEE', 'REJETEE', 'MISE_EN_VERIFICATION'];
+
+const ETAPES = ['PROPOSEE', 'EN_VERIFICATION', 'VALIDEE', 'EN_COURS', 'TERMINEE', 'ARCHIVEE'];
 
 const pourSaisie = (d: string | null) => (d ?? '').replace(' ', 'T');
 
@@ -65,6 +69,8 @@ export function ActiviteDetail() {
   const modifiable = ['PROPOSEE', 'EN_VERIFICATION'].includes(activite.statut);
   const supprimable = ['PROPOSEE', 'REJETEE'].includes(activite.statut);
   const aValider = ['PROPOSEE', 'EN_VERIFICATION'].includes(activite.statut);
+  const peutDecider = aValider && peutValider(user);
+  const peutTerminer = activite.statut === 'EN_COURS' && peutPiloterActivite(user);
 
   const agir = async (action: () => Promise<Activite>, ok?: () => void) => {
     try {
@@ -108,17 +114,78 @@ export function ActiviteDetail() {
   return (
     <>
       <section>
-        <p>
-          <Link to="/activites">← Activités</Link>
-        </p>
-        <h2>
-          {activite.titre} <span className={`badge st-${activite.statut}`}>{activite.statut}</span>
-        </h2>
-        <p className="sous-titre">
-          {activite.club.nom} · {activite.date_debut} → {activite.date_fin}
-          {activite.lieu && ` · ${activite.lieu}`}
-          {activite.salle && ` · ${activite.salle.nom}`}
-        </p>
+        <nav aria-label="Fil d'Ariane">
+          <ol className="fil-ariane">
+            <li>
+              <Link to="/">Accueil</Link>
+            </li>
+            <li>
+              <Link to="/activites">Activités</Link>
+            </li>
+            <li aria-current="page">{activite.titre}</li>
+          </ol>
+        </nav>
+        <div className="couverture-club" style={{ '--teinte': teinteDepuis(activite.club.nom) } as CSSProperties}>
+          <MonogrammeClub nom={activite.club.nom} />
+          <div>
+            <h2>
+              {activite.titre} <span className={`badge st-${activite.statut}`}>{activite.statut}</span>
+            </h2>
+            <p className="sous-titre">
+              <Link to={`/clubs/${activite.club.id}`}>{activite.club.nom}</Link>
+              {' · '}
+              <time dateTime={activite.date_debut ?? undefined}>{activite.date_debut}</time>
+              {' → '}
+              <time dateTime={activite.date_fin ?? undefined}>{activite.date_fin}</time>
+              {activite.lieu && ` · ${activite.lieu}`}
+              {activite.salle && (
+                <>
+                  {' · '} <span className="badge">{activite.salle.nom}</span>
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+        <ol className="frise" aria-label="Cycle de vie">
+          {(activite.statut === 'REJETEE'
+            ? ['PROPOSEE', 'EN_VERIFICATION', 'REJETEE']
+            : ETAPES
+          ).map((etape, i, toutes) => {
+            const index = toutes.indexOf(activite.statut);
+            const classe =
+              etape === 'REJETEE' ? 'rejetee' : i < index ? 'faite' : i === index ? 'actuelle' : '';
+            return (
+              <li
+                key={etape}
+                className={`etape${i > 0 ? ' suite' : ''}${classe ? ` ${classe}` : ''}`}
+                aria-current={classe === 'actuelle' ? 'step' : undefined}
+              >
+                {etape}
+              </li>
+            );
+          })}
+        </ol>
+        {((activite.statut === 'VALIDEE' && peutPiloterActivite(user)) ||
+          (activite.statut === 'TERMINEE' && peutEcrireClubs(user)) ||
+          supprimable) && (
+          <div className="actions">
+            {activite.statut === 'VALIDEE' && peutPiloterActivite(user) && (
+              <button type="button" onClick={() => agir(() => demarrerActivite(token, activite.id))}>
+                Démarrer l&apos;activité
+              </button>
+            )}
+            {activite.statut === 'TERMINEE' && peutEcrireClubs(user) && (
+              <button type="button" onClick={() => agir(() => archiverActivite(token, activite.id))}>
+                Archiver
+              </button>
+            )}
+            {supprimable && (
+              <button type="button" className="secondaire" onClick={supprimer}>
+                Supprimer
+              </button>
+            )}
+          </div>
+        )}
         {activite.description && <p>{activite.description}</p>}
         {activite.bilan && (
           <p>
@@ -152,60 +219,47 @@ export function ActiviteDetail() {
           </details>
         )}
 
-        {supprimable && (
-          <p>
-            <button type="button" className="secondaire" onClick={supprimer}>
-              Supprimer
-            </button>
-          </p>
-        )}
       </section>
 
       <section>
         <h3>Pilotage</h3>
-        {aValider && peutValider(user) && (
-          <form onSubmit={valider} className="formulaire panneau">
-            <h4>Décision de validation</h4>
-            <label>
-              Décision
-              <select value={decision} onChange={(e) => setDecision(e.target.value)}>
-                {DECISIONS.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Commentaire
-              <textarea value={commentaire} onChange={(e) => setCommentaire(e.target.value)} rows={2} />
-            </label>
-            <button type="submit">Décider</button>
-          </form>
-        )}
-        {activite.statut === 'VALIDEE' && peutPiloterActivite(user) && (
-          <p>
-            <button type="button" onClick={() => agir(() => demarrerActivite(token, activite.id))}>
-              Démarrer l'activité
-            </button>
-          </p>
-        )}
-        {activite.statut === 'EN_COURS' && peutPiloterActivite(user) && (
-          <form onSubmit={terminer} className="formulaire panneau">
-            <h4>Terminer (bilan exigé)</h4>
-            <label>
-              Bilan
-              <textarea value={bilan} onChange={(e) => setBilan(e.target.value)} required rows={3} />
-            </label>
-            <button type="submit">Terminer</button>
-          </form>
-        )}
-        {activite.statut === 'TERMINEE' && peutEcrireClubs(user) && (
-          <p>
-            <button type="button" onClick={() => agir(() => archiverActivite(token, activite.id))}>
-              Archiver
-            </button>
-          </p>
+        {!peutDecider && !peutTerminer ? (
+          <p className="vide">Aucune action de pilotage disponible.</p>
+        ) : (
+          <div className="carte">
+            <div className="grille-2">
+              {peutDecider && (
+                <form onSubmit={valider} className="formulaire">
+                  <h4>Décision de validation</h4>
+                  <label>
+                    Décision
+                    <select value={decision} onChange={(e) => setDecision(e.target.value)}>
+                      {DECISIONS.map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Commentaire
+                    <textarea value={commentaire} onChange={(e) => setCommentaire(e.target.value)} rows={2} />
+                  </label>
+                  <button type="submit">Décider</button>
+                </form>
+              )}
+              {peutTerminer && (
+                <form onSubmit={terminer} className="formulaire">
+                  <h4>Terminer (bilan exigé)</h4>
+                  <label>
+                    Bilan
+                    <textarea value={bilan} onChange={(e) => setBilan(e.target.value)} required rows={3} />
+                  </label>
+                  <button type="submit">Terminer</button>
+                </form>
+              )}
+            </div>
+          </div>
         )}
       </section>
 
@@ -228,7 +282,12 @@ export function ActiviteDetail() {
                   <span className={`badge st-${v.decision}`}>{v.decision}</span>
                 </td>
                 <td>
-                  {v.valideur.prenom} {v.valideur.nom}
+                  <span className="cellule-personne">
+                    <Avatar prenom={v.valideur.prenom} nom={v.valideur.nom} petit />
+                    <span>
+                      {v.valideur.prenom} {v.valideur.nom}
+                    </span>
+                  </span>
                 </td>
                 <td>{v.commentaire}</td>
               </tr>

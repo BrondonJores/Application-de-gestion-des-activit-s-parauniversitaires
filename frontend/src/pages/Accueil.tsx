@@ -152,6 +152,16 @@ export function Accueil() {
         </div>
       </section>
 
+      {pilotage && !apercu && (
+        <section aria-label="Chargement">
+          <div className="squelette" aria-label="Chargement">
+            <i />
+            <i />
+            <i />
+          </div>
+        </section>
+      )}
+
       {pilotage && apercu && (
         <section aria-label="Chiffres clés">
           <div className="stats">

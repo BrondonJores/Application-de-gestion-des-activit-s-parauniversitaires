@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { estPilotage, peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
@@ -17,6 +17,7 @@ const ICONES: Record<string, string> = {
   documents: 'M7 3.5h7l4 4V21H7zM14 3.5V8h4',
   dashboard: 'M4 20h16M7 20v-6M12 20V6M17 20v-9',
   journal: 'M8.5 6.5h12M8.5 12h12M8.5 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01',
+  trophee: 'M8 4h8v6a4 4 0 0 1-8 0V4zM8 6H5.5A1.5 1.5 0 0 0 4 7.5C4 10 6 12 8.2 12.3M16 6h2.5A1.5 1.5 0 0 1 20 7.5C20 10 18 12 15.8 12.3M12 14v3M9 21h6',
   reglages: 'M4 8h9M19 8h1M4 16h3M13 16h7M16 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM10 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
   sortie: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
   menu: 'M4 7h16M4 12h16M4 17h16',
@@ -57,6 +58,7 @@ function Section({ titre, children }: { titre: string; children: ReactNode }) {
 
 export function Layout() {
   const { user, logout } = useAuth();
+  const { pathname } = useLocation();
   const { menuReduit, setMenuReduit, sombreActif, setTheme, densite } = usePreferences();
   const navigate = useNavigate();
   const [ouvert, setOuvert] = useState(false);
@@ -167,7 +169,7 @@ export function Layout() {
             </button>
           </div>
         </header>
-        <main id="contenu" className="contenu">
+        <main id="contenu" className="contenu entree-route" key={pathname}>
           <Outlet />
         </main>
         <footer className="pied">Plateforme de gestion des activités parauniversitaires</footer>

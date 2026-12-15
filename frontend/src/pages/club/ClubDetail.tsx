@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { detailClub, modifierClub } from '../../api/clubs';
+import { listeActivites } from '../../api/activites';
+import { detailClub, listeBureaux, listePrix, modifierClub, trombinoscope } from '../../api/clubs';
 import { ApiError } from '../../api/client';
 import type { Club } from '../../api/types';
 import { peutEcrireClubs, peutGererMembres } from '../../auth/droits';
 import { useAuth } from '../../auth/useAuth';
+import { MonogrammeClub } from '../../components/Avatar';
+import { teinteDepuis } from '../../components/teinte';
 import { Erreur } from '../../components/Erreur';
+import { Icone } from '../../components/Layout';
 import { SectionBureaux } from './SectionBureaux';
 import { SectionMembres } from './SectionMembres';
 import { SectionParrainages } from './SectionParrainages';
@@ -20,6 +24,9 @@ export function ClubDetail() {
   const { token, user } = useAuth();
   const [club, setClub] = useState<Club | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [stats, setStats] = useState<{ membres: number; bureaux: number; prix: number; activites: number } | null>(
+    null,
+  );
   const [sigle, setSigle] = useState('');
   const [description, setDescription] = useState('');
   const [statut, setStatut] = useState('ACTIF');
@@ -35,6 +42,24 @@ export function ClubDetail() {
         setStatut(c.statut);
       })
       .catch(() => setErreur('Club introuvable.'));
+  }, [token, id]);
+
+  useEffect(() => {
+    Promise.all([
+      trombinoscope(token, id),
+      listeBureaux(token, id),
+      listePrix(token, id),
+      listeActivites(token, { club_id: id, page: 1 }),
+    ])
+      .then(([trombi, bureaux, prix, activites]) =>
+        setStats({
+          membres: trombi.membres.length,
+          bureaux: bureaux.length,
+          prix: prix.length,
+          activites: activites.meta.total,
+        }),
+      )
+      .catch(() => setStats(null));
   }, [token, id]);
 
   const enregistrer = async (event: FormEvent) => {
@@ -68,14 +93,67 @@ export function ClubDetail() {
   return (
     <>
       <section>
-        <p>
-          <Link to="/clubs">← Clubs</Link>
-        </p>
-        <h2>
-          {club.nom} {club.sigle && <span className="badge">{club.sigle}</span>}{' '}
-          <span className="badge">{club.statut}</span>
-        </h2>
-        {club.description && <p>{club.description}</p>}
+        <nav aria-label="Fil d'Ariane">
+          <ol className="fil-ariane">
+            <li>
+              <Link to="/">Accueil</Link>
+            </li>
+            <li>
+              <Link to="/clubs">Clubs</Link>
+            </li>
+            <li aria-current="page">{club.nom}</li>
+          </ol>
+        </nav>
+        <div className="couverture-club" style={{ '--teinte': teinteDepuis(club.nom) } as CSSProperties}>
+          <MonogrammeClub sigle={club.sigle} nom={club.nom} />
+          <div>
+            <h2>
+              {club.nom} {club.sigle && <span className="badge">{club.sigle}</span>}{' '}
+              <span className={`badge st-${club.statut}`}>{club.statut}</span>
+            </h2>
+            {club.description && <p>{club.description}</p>}
+          </div>
+        </div>
+        {stats && (
+          <div className="stats">
+            <div className="stat">
+              <span className="stat-tete">
+                <span className="pastille bleu">
+                  <Icone nom="clubs" />
+                </span>
+              </span>
+              <strong>{stats.membres}</strong>
+              <span>membres</span>
+            </div>
+            <div className="stat">
+              <span className="stat-tete">
+                <span className="pastille vert">
+                  <Icone nom="journal" />
+                </span>
+              </span>
+              <strong>{stats.bureaux}</strong>
+              <span>bureaux</span>
+            </div>
+            <div className="stat">
+              <span className="stat-tete">
+                <span className="pastille ambre">
+                  <Icone nom="trophee" />
+                </span>
+              </span>
+              <strong>{stats.prix}</strong>
+              <span>prix</span>
+            </div>
+            <div className="stat">
+              <span className="stat-tete">
+                <span className="pastille ciel">
+                  <Icone nom="activites" />
+                </span>
+              </span>
+              <strong>{stats.activites}</strong>
+              <span>activités</span>
+            </div>
+          </div>
+        )}
         <Erreur message={erreur} />
         {ecriture && (
           <details className="pliable">

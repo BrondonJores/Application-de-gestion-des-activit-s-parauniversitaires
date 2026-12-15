@@ -1,15 +1,23 @@
 import { useEffect, useState } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { listeActivites } from '../api/activites';
 import type { Activite } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { Erreur } from '../components/Erreur';
+import { PanneauJour } from '../components/PanneauJour';
+import { teinteDepuis } from '../components/teinte';
 
 const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const STATUTS = ['', 'PROPOSEE', 'EN_VERIFICATION', 'VALIDEE', 'REJETEE', 'EN_COURS', 'TERMINEE', 'ARCHIVEE'];
+const MAX_PUCES = 3;
 
 const cleJour = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+function heure(dateDebut: string | null): string {
+  return dateDebut ? dateDebut.slice(11, 16) : '';
+}
 
 export function Calendrier() {
   const { token } = useAuth();
@@ -18,6 +26,9 @@ export function Calendrier() {
   const [statut, setStatut] = useState('');
   const [activites, setActivites] = useState<Activite[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [selectionne, setSelectionne] = useState<string | null>(null);
+  const [panneau, setPanneau] = useState<string | null>(null);
+  const [aujourdhui] = useState(() => cleJour(new Date()));
 
   useEffect(() => {
     const du = `${annee}-${String(mois + 1).padStart(2, '0')}-01`;
@@ -50,6 +61,17 @@ export function Calendrier() {
     setMois(d.getMonth());
   };
 
+  const touchesMois = (e: KeyboardEvent) => {
+    if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLButtonElement) {
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      decaler(-1);
+    } else if (e.key === 'ArrowRight') {
+      decaler(1);
+    }
+  };
+
   const premier = new Date(annee, mois, 1);
   const decalage = (premier.getDay() + 6) % 7; // semaines françaises : lundi d'abord
   const nbJours = new Date(annee, mois + 1, 0).getDate();
@@ -72,17 +94,32 @@ export function Calendrier() {
   }
 
   const nomMois = new Date(annee, mois, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  const evenementsPanneau = panneau ? (parJour.get(panneau) ?? []) : [];
+  const libellePanneau = panneau
+    ? new Date(`${panneau}T12:00:00`).toLocaleDateString('fr-FR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      })
+    : '';
+
+  const ouvrirPanneau = (cle: string) => {
+    setSelectionne(cle);
+    setPanneau(cle);
+  };
 
   return (
-    <section>
+    <section onKeyDown={touchesMois}>
       <h2>Calendrier global</h2>
       <Erreur message={erreur} />
       <div className="barre-outils">
-        <button type="button" className="secondaire" onClick={() => decaler(-1)}>
+        <button type="button" className="secondaire" onClick={() => decaler(-1)} aria-label="Mois précédent">
           ←
         </button>
-        <strong style={{ textTransform: 'capitalize' }}>{nomMois}</strong>
-        <button type="button" className="secondaire" onClick={() => decaler(1)}>
+        <strong style={{ textTransform: 'capitalize' }} aria-live="polite">
+          {nomMois}
+        </strong>
+        <button type="button" className="secondaire" onClick={() => decaler(1)} aria-label="Mois suivant">
           →
         </button>
         <button
@@ -92,9 +129,10 @@ export function Calendrier() {
             const maintenant = new Date();
             setAnnee(maintenant.getFullYear());
             setMois(maintenant.getMonth());
+            setSelectionne(cleJour(maintenant));
           }}
         >
-          Aujourd'hui
+          Aujourd&apos;hui
         </button>
         <label>
           Statut
@@ -107,29 +145,70 @@ export function Calendrier() {
           </select>
         </label>
       </div>
-      <div className="calendrier" role="grid">
-        {JOURS.map((j) => (
-          <div key={j} className="jour-nom" role="columnheader">
-            {j}
-          </div>
-        ))}
-        {cases.map((jour, i) => (
-          <div key={i} className="jour" role="gridcell">
-            {jour && (
-              <>
-                <span className="numero">{jour}</span>
-                {(parJour.get(`${annee}-${String(mois + 1).padStart(2, '0')}-${String(jour).padStart(2, '0')}`) ?? []).map(
-                  (a) => (
-                    <Link key={a.id} to={`/activites/${a.id}`} className={`puce st-${a.statut}`} title={a.statut}>
+      <div className="grille-mois" key={`${annee}-${mois}`}>
+        <div className="calendrier" role="grid">
+          {JOURS.map((j) => (
+            <div key={j} className="jour-nom" role="columnheader">
+              {j}
+            </div>
+          ))}
+          {cases.map((jour, i) => {
+            if (!jour) {
+              return <div key={`vide-${i}`} className="jour" role="gridcell" aria-hidden="true" />;
+            }
+            const cle = `${annee}-${String(mois + 1).padStart(2, '0')}-${String(jour).padStart(2, '0')}`;
+            const duJour = parJour.get(cle) ?? [];
+            const jourSemaine = new Date(annee, mois, jour).getDay();
+            const classes = [
+              'jour',
+              duJour.length === 0 ? 'sans-evenement' : '',
+              cle === aujourdhui ? 'est-aujourdhui' : '',
+              cle === selectionne ? 'selectionne' : '',
+              jourSemaine === 0 || jourSemaine === 6 ? 'est-weekend' : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+            return (
+              <div
+                key={cle}
+                className={classes}
+                role="gridcell"
+                style={{ '--teinte': teinteDepuis(cle) } as CSSProperties}
+              >
+                {duJour.length === 0 ? (
+                  <span className="numero">{jour}</span>
+                ) : (
+                  <button type="button" className="numero numero-bouton" onClick={() => ouvrirPanneau(cle)}>
+                    {jour}
+                  </button>
+                )}
+                {duJour.slice(0, MAX_PUCES).map((a) => {
+                  const debut = a.date_debut ? cleJour(new Date(a.date_debut.replace(' ', 'T'))) : '';
+                  const fin = a.date_fin ? cleJour(new Date(a.date_fin.replace(' ', 'T'))) : '';
+                  const bords = `${debut !== cle ? 'continue' : ''}${fin !== cle ? ' poursuit' : ''}`.trim();
+                  return (
+                    <Link
+                      key={a.id}
+                      to={`/activites/${a.id}`}
+                      className={`puce st-${a.statut}${bords ? ` ${bords}` : ''}`}
+                      title={`${a.titre} (${a.statut})`}
+                    >
+                      <span className="heure-puce">{heure(a.date_debut)}</span>
                       {a.titre}
                     </Link>
-                  ),
+                  );
+                })}
+                {duJour.length > MAX_PUCES && (
+                  <button type="button" className="reste-jour" onClick={() => ouvrirPanneau(cle)}>
+                    +{duJour.length - MAX_PUCES}
+                  </button>
                 )}
-              </>
-            )}
-          </div>
-        ))}
+              </div>
+            );
+          })}
+        </div>
       </div>
+      {panneau && <PanneauJour dateLabel={libellePanneau} activites={evenementsPanneau} onFermer={() => setPanneau(null)} />}
     </section>
   );
 }

@@ -1,12 +1,5 @@
 import type { CSSProperties } from 'react';
-
-function teinteDepuis(texte: string): number {
-  let h = 0;
-  for (let i = 0; i < texte.length; i++) {
-    h = (h * 31 + texte.charCodeAt(i)) % 360;
-  }
-  return h;
-}
+import { teinteDepuis } from './teinte';
 
 type Personne = {
   prenom?: string;
@@ -16,7 +9,8 @@ type Personne = {
 };
 
 export function Avatar({ prenom, nom, email, petit }: Personne) {
-  const initiales = `${prenom?.[0] ?? ''}${nom?.[0] ?? ''}`.toUpperCase() || '?';
+  const initiales =
+    `${prenom?.[0] ?? email?.[0] ?? ''}${nom?.[0] ?? email?.[1] ?? ''}`.toUpperCase() || '?';
   const teinte = teinteDepuis(email || `${prenom ?? ''} ${nom ?? ''}`);
   return (
     <span
