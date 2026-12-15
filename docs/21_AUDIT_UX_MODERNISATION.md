@@ -134,3 +134,7 @@ vide, chaque action mutante avec toast, chaque commit vert (build+lint).
   puces pointillées (lien vers le détail), panneau jour en deux groupes
   (activités, réservations), légende. Flèches `→`/`←` remplacées par
   `›`/`‹` et tirets dans toute l'interface.
+- **Marque Agora.** Nom choisi, logo SVG (arche `A` sur dégradé bleu),
+  favicon, titres d'onglet, sidebar, login, chargement, pied de page,
+  README, `APP_NAME`. Base de données `parauniversitaire` inchangée
+  (infra stable).
