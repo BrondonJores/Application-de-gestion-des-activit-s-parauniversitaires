@@ -1474,3 +1474,159 @@ code {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
+
+/* Passe micro-détails : formulaires */
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+input:not(:disabled):hover,
+select:not(:disabled):hover,
+textarea:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--bordure-forte));
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background: var(--surface-douce);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+select {
+  appearance: none;
+  padding-right: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+}
+
+:root.sombre select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+}
+
+/* Interrupteur (page Paramètres) */
+
+.ligne-reglage input[type="checkbox"] {
+  appearance: none;
+  width: 2.6rem;
+  height: 1.45rem;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--surface-douce);
+  border: 1px solid var(--bordure-forte);
+  position: relative;
+  cursor: pointer;
+  transition: background var(--duree) var(--ease-out), border-color var(--duree) var(--ease-out);
+}
+
+.ligne-reglage input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.5rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--ombre);
+  transition: transform var(--duree) var(--ease-out);
+}
+
+.ligne-reglage input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: transparent;
+}
+
+.ligne-reglage input[type="checkbox"]:checked::after {
+  transform: translateX(1.1rem);
+}
+
+/* Passe micro-détails : boutons */
+
+button {
+  box-shadow: var(--ombre), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+button[aria-busy="true"] {
+  cursor: wait;
+}
+
+button[aria-busy="true"]::after {
+  content: "";
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 0.6em;
+  vertical-align: -0.12em;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  opacity: 0.85;
+  animation: rotation 0.7s linear infinite;
+}
+
+@keyframes rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+button.lien {
+  text-underline-offset: 3px;
+}
+
+.bouton-sortie {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bouton-sortie svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.bouton-menu,
+.bouton-theme {
+  transition: background var(--duree-rapide) var(--ease-out), color var(--duree-rapide) var(--ease-out),
+    transform var(--duree-rapide) var(--ease-press);
+}
+
+.bouton-menu:active:not(:disabled),
+.bouton-theme:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.segmente button {
+  transition: background var(--duree-rapide) var(--ease-out), color var(--duree-rapide) var(--ease-out),
+    box-shadow var(--duree-rapide) var(--ease-out), transform var(--duree-rapide) var(--ease-press);
+}
+
+.segmente button:active:not(:disabled) {
+  transform: scale(0.96);
+}
