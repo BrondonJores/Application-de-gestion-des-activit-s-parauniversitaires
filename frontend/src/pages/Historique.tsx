@@ -3,31 +3,29 @@ import { listeHistorique } from '../api/pilotage';
 import type { HistoriqueEntree, Paginated } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { Avatar } from '../components/Avatar';
-import { Erreur } from '../components/Erreur';
 import { Pagination } from '../components/Pagination';
+import { useNotifications } from '../notifications/useNotifications';
 
 const ENTITES = ['', 'club', 'activite', 'reservation', 'validation', 'document', 'prix', 'bureau', 'membre'];
 
 export function Historique() {
   const { token } = useAuth();
+  const { notifier } = useNotifications();
   const [entite, setEntite] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<HistoriqueEntree> | null>(null);
-  const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
     listeHistorique(token, { entite, page })
       .then((data) => {
         setListe(data);
-        setErreur(null);
       })
-      .catch(() => setErreur('Chargement impossible.'));
-  }, [token, entite, page]);
+      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
+  }, [token, entite, page, notifier]);
 
   return (
     <section>
       <h2>Journal des décisions</h2>
-      <Erreur message={erreur} />
       <div className="barre-outils">
         <label>
           Entité
