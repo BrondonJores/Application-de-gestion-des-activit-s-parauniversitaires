@@ -14,6 +14,7 @@ import { Clubs } from './pages/Clubs';
 import { Documents } from './pages/Documents';
 import { Historique } from './pages/Historique';
 import { Login } from './pages/Login';
+import { Notifications } from './pages/Notifications';
 import { TableauDeBord } from './pages/TableauDeBord';
 import { Parametres } from './pages/Parametres';
 import { ParrainDetail } from './pages/ParrainDetail';
@@ -48,6 +49,7 @@ function App() {
                   <Route path="reservations/:id" element={<ReservationDetail />} />
                   <Route path="documents" element={<Documents />} />
                   <Route path="parametres" element={<Parametres />} />
+                  <Route path="notifications" element={<Notifications />} />
                   <Route
                     path="dashboard"
                     element={

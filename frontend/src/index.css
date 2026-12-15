@@ -2519,3 +2519,10 @@ a.stat {
 .actions-entete {
   margin-bottom: 1rem;
 }
+
+/* Notifications : lignes non lues */
+
+table.liste tbody tr.non-lue td:first-child {
+  box-shadow: inset 2px 0 0 var(--accent);
+  font-weight: 600;
+}

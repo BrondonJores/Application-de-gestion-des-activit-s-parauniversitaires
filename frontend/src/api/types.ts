@@ -207,3 +207,13 @@ export type Dashboard = {
   }[];
   dernier_historique: HistoriqueEntree[];
 };
+
+export type NotificationRecue = {
+  id: number;
+  type: string;
+  titre: string;
+  message: string | null;
+  lien: string | null;
+  lue: boolean;
+  created_at: string | null;
+};
