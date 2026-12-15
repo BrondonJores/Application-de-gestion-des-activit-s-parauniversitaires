@@ -7,7 +7,9 @@ use App\Models\Salle;
 use App\Repositories\Contracts\SalleRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Storage;
 
 // Cas d'usage CRUD sur les salles + lecture des créneaux occupés.
 class SalleService
@@ -33,10 +35,34 @@ class SalleService
         return $this->salles->update($salle, $data);
     }
 
+    public function definirImage(Salle $salle, UploadedFile $fichier): Salle
+    {
+        if ($salle->image_couverture) {
+            Storage::disk('public')->delete($salle->image_couverture);
+        }
+
+        return $this->salles->update($salle, [
+            'image_couverture' => $fichier->store('salles', 'public'),
+        ]);
+    }
+
+    public function retirerImage(Salle $salle): Salle
+    {
+        if ($salle->image_couverture) {
+            Storage::disk('public')->delete($salle->image_couverture);
+        }
+
+        return $this->salles->update($salle, ['image_couverture' => null]);
+    }
+
     public function delete(Salle $salle): void
     {
         try {
+            $image = $salle->image_couverture;
             $this->salles->delete($salle);
+            if ($image) {
+                Storage::disk('public')->delete($image);
+            }
         } catch (QueryException $e) {
             // FK RESTRICT (réservations existantes) : conflit, pas erreur 500.
             if (($e->errorInfo[0] ?? null) === '23000') {

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['nom', 'type', 'capacite', 'localisation', 'statut'])]
+#[Fillable(['nom', 'type', 'capacite', 'localisation', 'statut', 'image_couverture'])]
 class Salle extends Model
 {
     protected $table = 'salles';

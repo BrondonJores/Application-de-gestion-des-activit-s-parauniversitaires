@@ -51,6 +51,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::delete('activites/{activite}/image', [ActiviteController::class, 'supprimerImage']);
     Route::apiResource('salles', SalleController::class)->parameters(['salles' => 'salle']);
     Route::get('salles/{salle}/disponibilites', [SalleController::class, 'disponibilites']);
+    Route::post('salles/{salle}/image', [SalleController::class, 'image']);
+    Route::delete('salles/{salle}/image', [SalleController::class, 'supprimerImage']);
 
     // Pas de DELETE : REFUSEE/ANNULEE restent l'historique des décisions.
     Route::apiResource('reservations', ReservationController::class)->except(['destroy'])->parameters(['reservations' => 'reservation']);

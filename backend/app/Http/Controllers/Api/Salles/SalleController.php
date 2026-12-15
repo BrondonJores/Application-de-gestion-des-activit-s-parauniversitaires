@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Salles;
 use App\Enums\SalleStatut;
 use App\Enums\SalleType;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Salles\SalleImageRequest;
 use App\Http\Requests\Salles\StoreSalleRequest;
 use App\Http\Requests\Salles\UpdateSalleRequest;
 use App\Http\Resources\ReservationResource;
@@ -62,6 +63,22 @@ class SalleController extends Controller
         $this->salles->delete($salle);
 
         return response()->noContent();
+    }
+
+    public function image(SalleImageRequest $request, Salle $salle): SalleResource
+    {
+        Gate::authorize('update', $salle);
+
+        return new SalleResource(
+            $this->salles->definirImage($salle, $request->validated()['image'])
+        );
+    }
+
+    public function supprimerImage(Salle $salle): SalleResource
+    {
+        Gate::authorize('update', $salle);
+
+        return new SalleResource($this->salles->retirerImage($salle));
     }
 
     // Créneaux occupés (DEMANDEE/CONFIRMEE) pour choisir un créneau libre.

@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class SalleResource extends JsonResource
 {
@@ -19,6 +20,7 @@ class SalleResource extends JsonResource
             'capacite' => $this->capacite,
             'localisation' => $this->localisation,
             'statut' => $this->statut,
+            'image_url' => $this->image_couverture ? Storage::url($this->image_couverture) : null,
         ];
     }
 }
