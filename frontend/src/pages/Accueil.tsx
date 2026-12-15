@@ -138,6 +138,9 @@ export function Accueil() {
 
       <section aria-label="Action prioritaire">
         <div className="bandeau-action">
+          <span className="pastille ciel" aria-hidden="true">
+            <Icone nom={raccourci.icone} />
+          </span>
           {validation && enAttente !== null ? (
             <p>
               {enAttente === 0 ? 'Rien en attente, tout est à jour.' : pluriel(enAttente, 'activité') + ' en attente de décision.'}
