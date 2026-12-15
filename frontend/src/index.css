@@ -1387,3 +1387,90 @@ td.details {
 :root.sombre ::selection {
   background: color-mix(in srgb, var(--accent) 42%, transparent);
 }
+
+/* Barres de défilement fines */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bordure-forte) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--bordure-forte);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Focus : respecter la forme de l'élément (pastilles, ronds) */
+
+:focus-visible {
+  border-radius: initial;
+}
+
+/* Liens : souligné plus léger au repos, affirmé au survol */
+
+a {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Socle typographique */
+
+hr {
+  border: none;
+  border-top: 1px solid var(--bordure);
+  margin: 1.2rem 0;
+}
+
+legend {
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0 0.4rem;
+}
+
+code {
+  font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 0.82em;
+}
+
+.contenu {
+  scroll-margin-top: calc(var(--hauteur-barre) + 0.5rem);
+}
+
+/* Lien d'évitement (clavier, lecteurs d'écran) */
+
+.aller-contenu {
+  position: fixed;
+  top: -4rem;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--accent);
+  color: #fff;
+  border-radius: var(--rayon-petit);
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: top var(--duree) var(--ease-out);
+}
+
+.aller-contenu:focus {
+  top: 0.6rem;
+  color: #fff;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
