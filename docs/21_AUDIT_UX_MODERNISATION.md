@@ -111,3 +111,7 @@ vide, chaque action mutante avec toast, chaque commit vert (build+lint).
   + `image_url`, endpoints `POST/DELETE …/image`, 6 tests chacun, carte
   Visuel + couverture). Nettoyage du fichier déplacé après suppression
   effective (conflits FK 409 préservés).
+- **Détails calendriers.** Clic sur une puce ou un événement du panneau →
+  fiche aperçu en modale (visuel, statut, club, dates, lieu, salle,
+  description) avec bouton vers la page complète. Les liens `href`
+  restent intacts (clic droit, copier le lien).
