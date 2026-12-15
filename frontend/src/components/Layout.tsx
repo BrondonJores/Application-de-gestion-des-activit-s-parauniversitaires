@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { estPilotage, peutValider } from '../auth/droits';
@@ -18,6 +18,7 @@ const ICONES: Record<string, string> = {
   dashboard: 'M4 20h16M7 20v-6M12 20V6M17 20v-9',
   journal: 'M8.5 6.5h12M8.5 12h12M8.5 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01',
   reglages: 'M4 8h9M19 8h1M4 16h3M13 16h7M16 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM10 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  sortie: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
   menu: 'M4 7h16M4 12h16M4 17h16',
   soleil: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
   lune: 'M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z',
@@ -59,6 +60,14 @@ export function Layout() {
   const { menuReduit, setMenuReduit, sombreActif, setTheme, densite } = usePreferences();
   const navigate = useNavigate();
   const [ouvert, setOuvert] = useState(false);
+  const [defile, setDefile] = useState(false);
+
+  useEffect(() => {
+    const lire = () => setDefile(window.scrollY > 4);
+    lire();
+    window.addEventListener('scroll', lire, { passive: true });
+    return () => window.removeEventListener('scroll', lire);
+  }, []);
   const initiales = `${user?.prenom?.[0] ?? ''}${user?.nom?.[0] ?? ''}`.toUpperCase() || '?';
 
   const quitter = async () => {
@@ -80,6 +89,9 @@ export function Layout() {
     <div
       className={`app${menuReduit ? ' menu-reduit' : ''}${ouvert ? ' menu-ouvert' : ''}${densite === 'compact' ? ' densite-compact' : ''}`}
     >
+      <a className="aller-contenu" href="#contenu">
+        Aller au contenu
+      </a>
       <aside className={`lateral${menuReduit ? ' reduit' : ''}`} aria-label="Menu">
         <Link to="/" className="lateral-marque" onClick={fermerMobile}>
           <span className="monogramme" aria-hidden="true">
@@ -118,8 +130,14 @@ export function Layout() {
         </div>
       </aside>
       <div className="avec-lateral">
-        <header className="barre">
-          <button type="button" className="bouton-menu" onClick={basculerMenu} aria-label="Afficher ou masquer le menu">
+        <header className={`barre${defile ? ' defile' : ''}`}>
+          <button
+            type="button"
+            className="bouton-menu"
+            onClick={basculerMenu}
+            aria-label="Afficher ou masquer le menu"
+            title="Menu"
+          >
             <Icone nom="menu" />
           </button>
           <div className="session">
@@ -143,12 +161,13 @@ export function Layout() {
                 <span className="badge">{user?.role.libelle}</span>
               </span>
             </span>
-            <button type="button" className="secondaire" onClick={quitter}>
-              Déconnexion
+            <button type="button" className="secondaire bouton-sortie" onClick={quitter} title="Se déconnecter">
+              <Icone nom="sortie" />
+              <span>Déconnexion</span>
             </button>
           </div>
         </header>
-        <main className="contenu">
+        <main id="contenu" className="contenu">
           <Outlet />
         </main>
         <footer className="pied">Plateforme de gestion des activités parauniversitaires</footer>
