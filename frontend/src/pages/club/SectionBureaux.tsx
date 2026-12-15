@@ -4,8 +4,10 @@ import { creerBureau, listeBureaux, supprimerBureau } from '../../api/clubs';
 import { ApiError } from '../../api/client';
 import type { Bureau, User } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
-import { Erreur } from '../../components/Erreur';
+import { Confirmer } from '../../components/Confirmer';
+import { Modale } from '../../components/Modale';
 import { SelectUtilisateur } from '../../components/SelectUtilisateur';
+import { useNotifications } from '../../notifications/useNotifications';
 
 type Props = {
   clubId: string;
@@ -18,10 +20,14 @@ let compteur = 0;
 
 export function SectionBureaux({ clubId, ecriture }: Props) {
   const { token } = useAuth();
+  const { notifier } = useNotifications();
   const [bureaux, setBureaux] = useState<Bureau[]>([]);
-  const [erreur, setErreur] = useState<string | null>(null);
   const [debut, setDebut] = useState('');
   const [lignes, setLignes] = useState<Ligne[]>([]);
+  const [mandat, setMandat] = useState(false);
+  const [mandatCours, setMandatCours] = useState(false);
+  const [suppression, setSuppression] = useState<Bureau | null>(null);
+  const [suppressionCours, setSuppressionCours] = useState(false);
 
   const excluIds = useMemo(
     () => lignes.map((l) => l.user?.id).filter((id): id is number => id !== undefined),
@@ -32,15 +38,15 @@ export function SectionBureaux({ clubId, ecriture }: Props) {
     try {
       setBureaux(await listeBureaux(token, clubId));
     } catch {
-      setErreur('Chargement des bureaux impossible.');
+      notifier({ ton: 'erreur', titre: 'Chargement des bureaux impossible.' });
     }
   };
 
   useEffect(() => {
     listeBureaux(token, clubId)
       .then(setBureaux)
-      .catch(() => setErreur('Chargement des bureaux impossible.'));
-  }, [token, clubId]);
+      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement des bureaux impossible.' }));
+  }, [token, clubId, notifier]);
 
   const ajouterLigne = () => {
     compteur += 1;
@@ -49,42 +55,70 @@ export function SectionBureaux({ clubId, ecriture }: Props) {
 
   const creer = async (event: FormEvent) => {
     event.preventDefault();
+    setMandatCours(true);
     try {
+      const debutMandat = debut;
       await creerBureau(token, clubId, {
-        date_debut: debut,
+        date_debut: debutMandat,
         membres: lignes
           .filter((l) => l.user && l.poste.trim() !== '')
           .map((l) => ({ user_id: l.user?.id ?? 0, poste: l.poste.trim() })),
       });
       setDebut('');
       setLignes([]);
-      setErreur(null);
+      setMandat(false);
       await charger();
+      notifier({ ton: 'succes', titre: `Mandat ouvert au ${debutMandat}.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Création impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Création impossible.' });
+    } finally {
+      setMandatCours(false);
     }
   };
 
   const supprimer = async (bureau: Bureau) => {
-    if (!window.confirm(`Supprimer le mandat du ${bureau.date_debut} ?`)) {
-      return;
-    }
+    setSuppressionCours(true);
     try {
       await supprimerBureau(token, bureau.id);
+      setSuppression(null);
       await charger();
+      notifier({ ton: 'succes', titre: `Mandat du ${bureau.date_debut} supprimé.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Suppression impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Suppression impossible.' });
+    } finally {
+      setSuppressionCours(false);
     }
   };
 
   return (
     <section>
       <h3>Bureaux et mandats ({bureaux.length})</h3>
-      <Erreur message={erreur} />
       {ecriture && (
-        <details className="pliable">
-          <summary>Ouvrir un mandat (clôt le mandat en cours)</summary>
-          <form onSubmit={creer} className="formulaire">
+        <div className="actions actions-entete">
+          <button type="button" onClick={() => setMandat(true)}>
+            Ouvrir un mandat
+          </button>
+        </div>
+      )}
+
+      {mandat && (
+        <Modale
+          titre="Ouvrir un mandat"
+          onFermer={() => setMandat(false)}
+          taille="large"
+          actions={
+            <>
+              <button type="button" className="secondaire" onClick={() => setMandat(false)} disabled={mandatCours}>
+                Annuler
+              </button>
+              <button type="submit" form="ouvrir-mandat" disabled={mandatCours} aria-busy={mandatCours}>
+                Créer le mandat
+              </button>
+            </>
+          }
+        >
+          <form id="ouvrir-mandat" onSubmit={creer} className="formulaire">
+            <p className="sous-titre">Ouvrir un mandat clôt le mandat en cours.</p>
             <label>
               Début *
               <input type="date" value={debut} onChange={(e) => setDebut(e.target.value)} required />
@@ -118,9 +152,8 @@ export function SectionBureaux({ clubId, ecriture }: Props) {
             <button type="button" className="secondaire" onClick={ajouterLigne}>
               + Ajouter un membre
             </button>
-            <button type="submit">Créer le mandat</button>
           </form>
-        </details>
+        </Modale>
       )}
       {bureaux.map((b) => (
         <article key={b.id} className="panneau">
@@ -135,12 +168,24 @@ export function SectionBureaux({ clubId, ecriture }: Props) {
             ))}
           </ul>
           {ecriture && (
-            <button type="button" className="secondaire" onClick={() => supprimer(b)}>
+            <button type="button" className="secondaire" onClick={() => setSuppression(b)}>
               Supprimer
             </button>
           )}
         </article>
       ))}
+
+      {suppression && (
+        <Confirmer
+          titre="Supprimer ce mandat ?"
+          message={`Le mandat du ${suppression.date_debut} sera définitivement supprimé. Cette action est irréversible.`}
+          confirmer="Supprimer"
+          danger
+          enCours={suppressionCours}
+          onConfirmer={() => supprimer(suppression)}
+          onFermer={() => setSuppression(null)}
+        />
+      )}
     </section>
   );
-}
+}
