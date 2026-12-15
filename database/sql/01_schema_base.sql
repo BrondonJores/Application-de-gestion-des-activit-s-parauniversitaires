@@ -1,5 +1,5 @@
 -- ============================================================================
--- Application de gestion des activites parauniversitaires — Schema SQL v1
+-- Agora (gestion des activites parauniversitaires) — Schema SQL v1
 -- Cible : MySQL 8 / InnoDB, utf8mb4. Etape 0 (28/11/2026).
 -- Usage PowerAMC : reverse-engineering de ce script pour produire MCD/MLD/MPD,
 -- puis confrontations MCD -> MLD -> MPD contre ce fichier versionne.
