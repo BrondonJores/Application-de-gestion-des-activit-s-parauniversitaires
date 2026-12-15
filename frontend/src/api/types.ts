@@ -43,6 +43,7 @@ export type Club = {
   description: string | null;
   date_creation: string | null;
   statut: string;
+  image_url: string | null;
 };
 
 export type ClubMembre = {
@@ -146,6 +147,7 @@ export type Salle = {
   capacite: number | null;
   localisation: string | null;
   statut: string;
+  image_url: string | null;
 };
 
 export type Reservation = {

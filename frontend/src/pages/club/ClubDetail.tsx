@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { CSSProperties, FormEvent } from 'react';
+import type { ChangeEvent, CSSProperties, FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { listeActivites } from '../../api/activites';
-import { detailClub, listeBureaux, listePrix, modifierClub, trombinoscope } from '../../api/clubs';
+import { detailClub, envoyerImageClub, listeBureaux, listePrix, modifierClub, retirerImageClub, trombinoscope } from '../../api/clubs';
 import { ApiError } from '../../api/client';
 import type { Club } from '../../api/types';
 import { peutEcrireClubs, peutGererMembres } from '../../auth/droits';
@@ -20,6 +20,8 @@ import { SectionTrombinoscope } from './SectionTrombinoscope';
 
 const STATUTS = ['ACTIF', 'EN_SOMMEIL', 'DISSOUS'];
 
+const POIDS_MAX = 2 * 1024 * 1024;
+
 export function ClubDetail() {
   const { id = '' } = useParams();
   const { token, user } = useAuth();
@@ -34,6 +36,9 @@ export function ClubDetail() {
   const [statut, setStatut] = useState('ACTIF');
   const [edition, setEdition] = useState(false);
   const [editionCours, setEditionCours] = useState(false);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [apercu, setApercu] = useState<string | null>(null);
+  const [visuelCours, setVisuelCours] = useState(false);
   const ecriture = peutEcrireClubs(user);
   const gestionMembres = peutGererMembres(user);
 
@@ -69,6 +74,14 @@ export function ClubDetail() {
       .catch(() => setStats(null));
   }, [token, id]);
 
+  useEffect(() => {
+    return () => {
+      if (apercu) {
+        URL.revokeObjectURL(apercu);
+      }
+    };
+  }, [apercu]);
+
   const enregistrer = async (event: FormEvent) => {
     event.preventDefault();
     if (!club) {
@@ -83,6 +96,61 @@ export function ClubDetail() {
       notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Modification impossible.' });
     } finally {
       setEditionCours(false);
+    }
+  };
+
+  const choisirPhoto = (event: ChangeEvent<HTMLInputElement>) => {
+    const fichier = event.target.files?.[0] ?? null;
+    if (!fichier) {
+      return;
+    }
+    if (!fichier.type.startsWith('image/')) {
+      notifier({ ton: 'alerte', titre: 'Choisissez un fichier image.' });
+      return;
+    }
+    if (fichier.size > POIDS_MAX) {
+      notifier({ ton: 'alerte', titre: 'Image trop lourde (2 Mo maximum).' });
+      return;
+    }
+    if (apercu) {
+      URL.revokeObjectURL(apercu);
+    }
+    setApercu(URL.createObjectURL(fichier));
+    setPhoto(fichier);
+  };
+
+  const enregistrerVisuel = async () => {
+    if (!club || !photo) {
+      return;
+    }
+    setVisuelCours(true);
+    try {
+      setClub(await envoyerImageClub(token, club.id, photo));
+      if (apercu) {
+        URL.revokeObjectURL(apercu);
+      }
+      setApercu(null);
+      setPhoto(null);
+      notifier({ ton: 'succes', titre: 'Visuel mis à jour.' });
+    } catch (e) {
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Envoi impossible.' });
+    } finally {
+      setVisuelCours(false);
+    }
+  };
+
+  const retirerVisuel = async () => {
+    if (!club) {
+      return;
+    }
+    setVisuelCours(true);
+    try {
+      setClub(await retirerImageClub(token, club.id));
+      notifier({ ton: 'succes', titre: 'Visuel retiré.' });
+    } catch (e) {
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Action impossible.' });
+    } finally {
+      setVisuelCours(false);
     }
   };
 
@@ -116,7 +184,15 @@ export function ClubDetail() {
             <li aria-current="page">{club.nom}</li>
           </ol>
         </nav>
-        <div className="couverture-club" style={{ '--teinte': teinteDepuis(club.nom) } as CSSProperties}>
+        <div
+          className={`couverture-club${club.image_url ? ' avec-image' : ''}`}
+          style={
+            {
+              '--teinte': teinteDepuis(club.nom),
+              ...(club.image_url ? { backgroundImage: `url(${club.image_url})` } : {}),
+            } as CSSProperties
+          }
+        >
           <MonogrammeClub sigle={club.sigle} nom={club.nom} />
           <div>
             <h2>
@@ -212,6 +288,39 @@ export function ClubDetail() {
           </Modale>
         )}
       </section>
+
+      {ecriture && (
+        <section className="carte" aria-label="Visuel">
+          <h3>Visuel</h3>
+          <div className="cadre-photo">
+            {apercu || club.image_url ? (
+              <img src={apercu ?? club.image_url ?? ''} alt="Visuel du club" className="apercu-photo" />
+            ) : (
+              <div className="photo-vide" aria-hidden="true">
+                <Icone nom="image" />
+                <span>Aucun visuel</span>
+              </div>
+            )}
+            <div className="actions-photo">
+              <label className="bouton-fichier">
+                <input type="file" accept="image/*" onChange={choisirPhoto} />
+                {club.image_url || photo ? 'Remplacer' : 'Choisir une image'}
+              </label>
+              {photo && (
+                <button type="button" onClick={enregistrerVisuel} disabled={visuelCours} aria-busy={visuelCours}>
+                  Enregistrer
+                </button>
+              )}
+              {!photo && club.image_url && (
+                <button type="button" className="secondaire" onClick={retirerVisuel} disabled={visuelCours}>
+                  Retirer
+                </button>
+              )}
+            </div>
+            <p className="sous-titre">JPG ou PNG, 2 Mo maximum.</p>
+          </div>
+        </section>
+      )}
 
       <SectionTrombinoscope clubId={id} />
       <SectionMembres clubId={id} ecriture={gestionMembres} />

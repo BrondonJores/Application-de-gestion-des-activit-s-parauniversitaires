@@ -41,6 +41,16 @@ export function supprimerClub(token: string | null, id: number): Promise<void> {
   return apiFetch(`/clubs/${id}`, { method: 'DELETE', token });
 }
 
+export function envoyerImageClub(token: string | null, id: number, image: File): Promise<Club> {
+  const donnees = new FormData();
+  donnees.append('image', image);
+  return apiFetch(`/clubs/${id}/image`, { method: 'POST', body: donnees, token });
+}
+
+export function retirerImageClub(token: string | null, id: number): Promise<Club> {
+  return apiFetch(`/clubs/${id}/image`, { method: 'DELETE', token });
+}
+
 // Membres
 
 export type NouveauMembre = {
