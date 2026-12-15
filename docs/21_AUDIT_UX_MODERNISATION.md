@@ -58,7 +58,13 @@ Notre backend (Laravel) n'a **aucun système de notification** : à construire.
 - Erreur de **formulaire** → message inline près du champ (contexte conservé).
 - **Succès** ou erreur d'**action** → toast (jamais de succès silencieux).
 - Action **destructive** → modale de confirmation (jamais `window.confirm`).
-- Création/édition → modale, sauf écrans dédiés complexes (détail activité).
+- Création/édition **courte (≤ 5 champs)** → modale.
+- Création/édition **longue (> 5 champs)** → page dédiée en sections
+  (fil d'Ariane, cartes par thème, actions en pied). Référence :
+  `/activites/nouvelle`.
+- **Visuel** : cadre photo avec aperçu instantané, JPG/PNG 2 Mo max,
+  remplacement et retrait explicites. Stockage disque `public`,
+  colonne `image_couverture`, ancienne image supprimée au remplacement.
 
 ## 5. Plan par phases (1 commit par micro-étape, build+lint par commit)
 
@@ -94,3 +100,10 @@ vide, chaque action mutante avec toast, chaque commit vert (build+lint).
   barre (compteur, 60 s) + écran `/notifications`. Volontairement exclus :
   hook `annuler` (acteur ambigu), décision de validation (pas de
   proposant en base).
+- **Correctif voiles : fait.** Les voiles (boutons plein écran) héritaient
+  du survol bleu global + écrasement `:active`. Neutralisés explicitement.
+- **Pages riches : proposition d'activité.** `/activites/nouvelle` en
+  4 sections (porteur, contenu, calendrier/lieu, visuel) avec description
+  et budget (champs API jusqu'ici inexposés). Image de couverture :
+  colonne + endpoints + tests (6), aperçu instantané, remplacement avec
+  nettoyage, retrait, couverture du détail utilisant l'image.
