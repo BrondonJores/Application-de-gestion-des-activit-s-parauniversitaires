@@ -7,61 +7,72 @@ import type { Club, Paginated } from '../api/types';
 import { peutEcrireClubs } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { MonogrammeClub } from '../components/Avatar';
-import { Erreur } from '../components/Erreur';
+import { Confirmer } from '../components/Confirmer';
+import { Modale } from '../components/Modale';
 import { Pagination } from '../components/Pagination';
+import { useNotifications } from '../notifications/useNotifications';
 
 const STATUTS = ['', 'ACTIF', 'EN_SOMMEIL', 'DISSOUS'];
 
 export function Clubs() {
   const { token, user } = useAuth();
+  const { notifier } = useNotifications();
   const [search, setSearch] = useState('');
   const [statut, setStatut] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Club> | null>(null);
-  const [erreur, setErreur] = useState<string | null>(null);
   const [nom, setNom] = useState('');
   const [sigle, setSigle] = useState('');
+  const [creation, setCreation] = useState(false);
+  const [creationCours, setCreationCours] = useState(false);
+  const [suppression, setSuppression] = useState<Club | null>(null);
+  const [suppressionCours, setSuppressionCours] = useState(false);
   const ecriture = peutEcrireClubs(user);
 
   useEffect(() => {
     listeClubs(token, { search, statut, page })
       .then((data) => {
         setListe(data);
-        setErreur(null);
       })
-      .catch((e: unknown) => setErreur(e instanceof Error ? e.message : 'Chargement impossible.'));
-  }, [token, search, statut, page]);
+      .catch((e: unknown) => notifier({ ton: 'erreur', titre: e instanceof Error ? e.message : 'Chargement impossible.' }));
+  }, [token, search, statut, page, notifier]);
 
   const creer = async (event: FormEvent) => {
     event.preventDefault();
+    setCreationCours(true);
     try {
-      await creerClub(token, { nom, sigle: sigle || undefined });
+      const nomCree = nom;
+      await creerClub(token, { nom: nomCree, sigle: sigle || undefined });
       setNom('');
       setSigle('');
+      setCreation(false);
       setPage(1);
       setListe(await listeClubs(token, { search, statut, page: 1 }));
-      setErreur(null);
+      notifier({ ton: 'succes', titre: `Club « ${nomCree} » créé.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Création impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Création impossible.' });
+    } finally {
+      setCreationCours(false);
     }
   };
 
   const supprimer = async (club: Club) => {
-    if (!window.confirm(`Supprimer « ${club.nom} » ?`)) {
-      return;
-    }
+    setSuppressionCours(true);
     try {
       await supprimerClub(token, club.id);
+      setSuppression(null);
       setListe(await listeClubs(token, { search, statut, page }));
+      notifier({ ton: 'succes', titre: `Club « ${club.nom} » supprimé.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Suppression impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Suppression impossible.' });
+    } finally {
+      setSuppressionCours(false);
     }
   };
 
   return (
     <section>
       <h2>Clubs</h2>
-      <Erreur message={erreur} />
       <div className="barre-outils">
         <label>
           Recherche
@@ -94,9 +105,29 @@ export function Clubs() {
       </div>
 
       {ecriture && (
-        <details className="pliable">
-          <summary>Créer un club</summary>
-          <form onSubmit={creer} className="formulaire">
+        <div className="actions actions-entete">
+          <button type="button" onClick={() => setCreation(true)}>
+            Nouveau club
+          </button>
+        </div>
+      )}
+
+      {creation && (
+        <Modale
+          titre="Nouveau club"
+          onFermer={() => setCreation(false)}
+          actions={
+            <>
+              <button type="button" className="secondaire" onClick={() => setCreation(false)} disabled={creationCours}>
+                Annuler
+              </button>
+              <button type="submit" form="creer-club" disabled={creationCours} aria-busy={creationCours}>
+                Créer
+              </button>
+            </>
+          }
+        >
+          <form id="creer-club" onSubmit={creer} className="formulaire">
             <label>
               Nom *
               <input value={nom} onChange={(e) => setNom(e.target.value)} required maxLength={150} />
@@ -105,9 +136,8 @@ export function Clubs() {
               Sigle
               <input value={sigle} onChange={(e) => setSigle(e.target.value)} maxLength={20} />
             </label>
-            <button type="submit">Créer</button>
           </form>
-        </details>
+        </Modale>
       )}
 
       <table className="liste">
@@ -134,7 +164,7 @@ export function Clubs() {
               </td>
               <td className="actions">
                 {ecriture && (
-                  <button type="button" className="secondaire" onClick={() => supprimer(club)}>
+                  <button type="button" className="secondaire" onClick={() => setSuppression(club)}>
                     Supprimer
                   </button>
                 )}
@@ -146,6 +176,18 @@ export function Clubs() {
 
       {liste && (
         <Pagination page={liste.meta.current_page} pages={liste.meta.last_page} total={liste.meta.total} onPage={setPage} />
+      )}
+
+      {suppression && (
+        <Confirmer
+          titre="Supprimer le club ?"
+          message={`« ${suppression.nom} » sera définitivement supprimé. Cette action est irréversible.`}
+          confirmer="Supprimer"
+          danger
+          enCours={suppressionCours}
+          onConfirmer={() => supprimer(suppression)}
+          onFermer={() => setSuppression(null)}
+        />
       )}
     </section>
   );
