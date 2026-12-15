@@ -13,29 +13,34 @@ import type { Paginated, Parrain } from '../api/types';
 import { peutEcrireClubs } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { Avatar } from '../components/Avatar';
-import { Erreur } from '../components/Erreur';
+import { Confirmer } from '../components/Confirmer';
+import { Modale } from '../components/Modale';
 import { Pagination } from '../components/Pagination';
+import { useNotifications } from '../notifications/useNotifications';
 
 const TYPES = ['PARRAIN', 'MARRAINE', 'EXTERNE'];
 
 export function Parrains() {
   const { token, user } = useAuth();
+  const { notifier } = useNotifications();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Parrain> | null>(null);
-  const [erreur, setErreur] = useState<string | null>(null);
   const [choisi, setChoisi] = useState<Parrain | null>(null);
   const [nom, setNom] = useState('');
   const [prenom, setPrenom] = useState('');
   const [type, setType] = useState('PARRAIN');
+  const [creation, setCreation] = useState(false);
+  const [creationCours, setCreationCours] = useState(false);
+  const [suppression, setSuppression] = useState<Parrain | null>(null);
+  const [suppressionCours, setSuppressionCours] = useState(false);
   const ecriture = peutEcrireClubs(user);
 
   const charger = async (p = page) => {
     try {
       setListe(await listeParrains(token, { search, page: p }));
-      setErreur(null);
     } catch (e) {
-      setErreur(e instanceof Error ? e.message : 'Chargement impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof Error ? e.message : 'Chargement impossible.' });
     }
   };
 
@@ -43,29 +48,42 @@ export function Parrains() {
     listeParrains(token, { search, page })
       .then((data) => {
         setListe(data);
-        setErreur(null);
       })
-      .catch(() => setErreur('Chargement impossible.'));
-  }, [token, search, page]);
+      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
+  }, [token, search, page, notifier]);
 
   const ouvrir = async (id: number) => {
     try {
       setChoisi(await detailParrain(token, id));
     } catch (e) {
-      setErreur(e instanceof Error ? e.message : 'Chargement impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof Error ? e.message : 'Chargement impossible.' });
     }
   };
 
   const creer = async (event: FormEvent) => {
     event.preventDefault();
+    setCreationCours(true);
     try {
-      await creerParrain(token, { nom, prenom, type });
+      const nomCree = nom;
+      const prenomCree = prenom;
+      const typeCree = type;
+      await creerParrain(token, { nom: nomCree, prenom: prenomCree, type: typeCree });
       setNom('');
       setPrenom('');
+      setCreation(false);
       setPage(1);
       await charger(1);
+      const etiquette =
+        typeCree === 'MARRAINE'
+          ? `Marraine « ${prenomCree} ${nomCree} » ajoutée.`
+          : typeCree === 'PARRAIN'
+            ? `Parrain « ${prenomCree} ${nomCree} » ajouté.`
+            : `Contact « ${prenomCree} ${nomCree} » ajouté.`;
+      notifier({ ton: 'succes', titre: etiquette });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Création impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Création impossible.' });
+    } finally {
+      setCreationCours(false);
     }
   };
 
@@ -74,28 +92,30 @@ export function Parrains() {
       const maj = await modifierParrain(token, id, { type: nouveau });
       setChoisi((c) => (c && c.id === id ? { ...c, type: maj.type } : c));
       await charger();
+      notifier({ ton: 'succes', titre: 'Type mis à jour.' });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Modification impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Modification impossible.' });
     }
   };
 
   const supprimer = async (parrain: Parrain) => {
-    if (!window.confirm(`Supprimer ${parrain.prenom} ${parrain.nom} ?`)) {
-      return;
-    }
+    setSuppressionCours(true);
     try {
       await supprimerParrain(token, parrain.id);
       setChoisi(null);
+      setSuppression(null);
       await charger();
+      notifier({ ton: 'succes', titre: `Fiche de « ${parrain.prenom} ${parrain.nom} » supprimée.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Suppression impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Suppression impossible.' });
+    } finally {
+      setSuppressionCours(false);
     }
   };
 
   return (
     <section>
       <h2>Marraines et parrains</h2>
-      <Erreur message={erreur} />
       <div className="barre-outils">
         <label>
           Recherche
@@ -112,9 +132,29 @@ export function Parrains() {
       </div>
 
       {ecriture && (
-        <details className="pliable">
-          <summary>Ajouter un parrain / une marraine</summary>
-          <form onSubmit={creer} className="formulaire">
+        <div className="actions actions-entete">
+          <button type="button" onClick={() => setCreation(true)}>
+            Ajouter un parrain
+          </button>
+        </div>
+      )}
+
+      {creation && (
+        <Modale
+          titre="Ajouter un parrain / une marraine"
+          onFermer={() => setCreation(false)}
+          actions={
+            <>
+              <button type="button" className="secondaire" onClick={() => setCreation(false)} disabled={creationCours}>
+                Annuler
+              </button>
+              <button type="submit" form="creer-parrain" disabled={creationCours} aria-busy={creationCours}>
+                Ajouter
+              </button>
+            </>
+          }
+        >
+          <form id="creer-parrain" onSubmit={creer} className="formulaire">
             <label>
               Nom *
               <input value={nom} onChange={(e) => setNom(e.target.value)} required maxLength={100} />
@@ -133,9 +173,8 @@ export function Parrains() {
                 ))}
               </select>
             </label>
-            <button type="submit">Ajouter</button>
           </form>
-        </details>
+        </Modale>
       )}
 
       <table className="liste">
@@ -162,7 +201,7 @@ export function Parrains() {
               </td>
               <td className="actions">
                 {ecriture && (
-                  <button type="button" className="secondaire" onClick={() => supprimer(p)}>
+                  <button type="button" className="secondaire" onClick={() => setSuppression(p)}>
                     Supprimer
                   </button>
                 )}
@@ -204,6 +243,18 @@ export function Parrains() {
             </label>
           )}
         </article>
+      )}
+
+      {suppression && (
+        <Confirmer
+          titre="Supprimer cette fiche ?"
+          message={`La fiche de « ${suppression.prenom} ${suppression.nom} » sera définitivement supprimée. Cette action est irréversible.`}
+          confirmer="Supprimer"
+          danger
+          enCours={suppressionCours}
+          onConfirmer={() => supprimer(suppression)}
+          onFermer={() => setSuppression(null)}
+        />
       )}
     </section>
   );
