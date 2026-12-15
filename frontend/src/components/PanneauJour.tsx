@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import type { Activite } from '../api/types';
+import { useDialogue } from './useDialogue';
 
 type Props = {
   dateLabel: string;
@@ -13,30 +13,20 @@ function heure(dateDebut: string | null): string {
 }
 
 export function PanneauJour({ dateLabel, activites, onFermer }: Props) {
-  const titreRef = useRef<HTMLHeadingElement>(null);
-  const declencheur = useRef<Element | null>(null);
-
-  useEffect(() => {
-    declencheur.current = document.activeElement;
-    titreRef.current?.focus();
-    const touche = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onFermer();
-      }
-    };
-    document.addEventListener('keydown', touche);
-    return () => {
-      document.removeEventListener('keydown', touche);
-      if (declencheur.current instanceof HTMLElement) {
-        declencheur.current.focus();
-      }
-    };
-  }, [onFermer]);
+  const { dialogueRef, titreRef } = useDialogue<HTMLHeadingElement>(onFermer);
 
   return (
     <>
       <button type="button" className="voile-jour" aria-label="Fermer le panneau" onClick={onFermer} />
-      <aside className="panneau-jour" role="dialog" aria-modal="true" aria-label={`Événements du ${dateLabel}`}>
+      <aside
+        ref={(element) => {
+          dialogueRef.current = element;
+        }}
+        className="panneau-jour"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Événements du ${dateLabel}`}
+      >
         <header>
           <h3 ref={titreRef} tabIndex={-1}>
             {dateLabel}
