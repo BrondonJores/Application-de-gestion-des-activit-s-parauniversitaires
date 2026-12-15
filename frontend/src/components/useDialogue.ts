@@ -7,7 +7,10 @@ export function useDialogue<Titre extends HTMLElement>(onFermer: () => void) {
   const dialogueRef = useRef<HTMLElement | null>(null);
   const titreRef = useRef<Titre | null>(null);
   const fermure = useRef(onFermer);
-  fermure.current = onFermer;
+
+  useEffect(() => {
+    fermure.current = onFermer;
+  });
 
   useEffect(() => {
     const declencheur = document.activeElement;
