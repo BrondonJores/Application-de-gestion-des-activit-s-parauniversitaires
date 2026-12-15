@@ -5,21 +5,22 @@ import { creerActivite, listeActivites } from '../api/activites';
 import { ApiError } from '../api/client';
 import type { Activite, Club, Paginated, Salle } from '../api/types';
 import { useAuth } from '../auth/useAuth';
-import { Erreur } from '../components/Erreur';
+import { Modale } from '../components/Modale';
 import { Pagination } from '../components/Pagination';
 import { SelectClub } from '../components/SelectClub';
 import { SelectSalle } from '../components/SelectSalle';
+import { useNotifications } from '../notifications/useNotifications';
 
 const STATUTS = ['', 'PROPOSEE', 'EN_VERIFICATION', 'VALIDEE', 'REJETEE', 'EN_COURS', 'TERMINEE', 'ARCHIVEE'];
 
 export function Activites() {
   const { token } = useAuth();
+  const { notifier } = useNotifications();
   const [search, setSearch] = useState('');
   const [club, setClub] = useState<Club | null>(null);
   const [statut, setStatut] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Activite> | null>(null);
-  const [erreur, setErreur] = useState<string | null>(null);
 
   const [clubCible, setClubCible] = useState<Club | null>(null);
   const [titre, setTitre] = useState('');
@@ -28,26 +29,29 @@ export function Activites() {
   const [fin, setFin] = useState('');
   const [lieu, setLieu] = useState('');
   const [salle, setSalle] = useState<Salle | null>(null);
+  const [proposition, setProposition] = useState(false);
+  const [propositionCours, setPropositionCours] = useState(false);
 
   useEffect(() => {
     listeActivites(token, { search, club_id: club ? String(club.id) : undefined, statut, page })
       .then((data) => {
         setListe(data);
-        setErreur(null);
       })
-      .catch(() => setErreur('Chargement impossible.'));
-  }, [token, search, club, statut, page]);
+      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
+  }, [token, search, club, statut, page, notifier]);
 
   const proposer = async (event: FormEvent) => {
     event.preventDefault();
     if (!clubCible) {
-      setErreur('Choisissez le club proposant.');
+      notifier({ ton: 'alerte', titre: 'Choisissez le club proposant.' });
       return;
     }
+    setPropositionCours(true);
     try {
+      const titrePropose = titre;
       await creerActivite(token, {
         club_id: clubCible.id,
-        titre,
+        titre: titrePropose,
         type: type || undefined,
         date_debut: debut,
         date_fin: fin,
@@ -61,18 +65,20 @@ export function Activites() {
       setFin('');
       setLieu('');
       setSalle(null);
+      setProposition(false);
       setPage(1);
       setListe(await listeActivites(token, { search, statut, page: 1 }));
-      setErreur(null);
+      notifier({ ton: 'succes', titre: `Activité « ${titrePropose} » proposée.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Proposition impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Proposition impossible.' });
+    } finally {
+      setPropositionCours(false);
     }
   };
 
   return (
     <section>
       <h2>Activités</h2>
-      <Erreur message={erreur} />
       <div className="barre-outils">
         <label>
           Recherche
@@ -111,40 +117,60 @@ export function Activites() {
         </label>
       </div>
 
-      <details className="pliable">
-        <summary>Proposer une activité</summary>
-        <form onSubmit={proposer} className="formulaire">
-          <label>
-            Club proposant *
-            <SelectClub choix={clubCible} onChoisir={setClubCible} />
-          </label>
-          <label>
-            Titre *
-            <input value={titre} onChange={(e) => setTitre(e.target.value)} required maxLength={200} />
-          </label>
-          <label>
-            Type
-            <input value={type} onChange={(e) => setType(e.target.value)} maxLength={100} />
-          </label>
-          <label>
-            Début *
-            <input type="datetime-local" value={debut} onChange={(e) => setDebut(e.target.value)} required />
-          </label>
-          <label>
-            Fin *
-            <input type="datetime-local" value={fin} onChange={(e) => setFin(e.target.value)} required />
-          </label>
-          <label>
-            Lieu
-            <input value={lieu} onChange={(e) => setLieu(e.target.value)} maxLength={255} />
-          </label>
-          <label>
-            Salle
-            <SelectSalle choix={salle} onChoisir={setSalle} />
-          </label>
-          <button type="submit">Proposer</button>
-        </form>
-      </details>
+      <div className="actions actions-entete">
+        <button type="button" onClick={() => setProposition(true)}>
+          Proposer une activité
+        </button>
+      </div>
+
+      {proposition && (
+        <Modale
+          titre="Proposer une activité"
+          onFermer={() => setProposition(false)}
+          taille="large"
+          actions={
+            <>
+              <button type="button" className="secondaire" onClick={() => setProposition(false)} disabled={propositionCours}>
+                Annuler
+              </button>
+              <button type="submit" form="proposer-activite" disabled={propositionCours} aria-busy={propositionCours}>
+                Proposer
+              </button>
+            </>
+          }
+        >
+          <form id="proposer-activite" onSubmit={proposer} className="formulaire">
+            <label>
+              Club proposant *
+              <SelectClub choix={clubCible} onChoisir={setClubCible} />
+            </label>
+            <label>
+              Titre *
+              <input value={titre} onChange={(e) => setTitre(e.target.value)} required maxLength={200} />
+            </label>
+            <label>
+              Type
+              <input value={type} onChange={(e) => setType(e.target.value)} maxLength={100} />
+            </label>
+            <label>
+              Début *
+              <input type="datetime-local" value={debut} onChange={(e) => setDebut(e.target.value)} required />
+            </label>
+            <label>
+              Fin *
+              <input type="datetime-local" value={fin} onChange={(e) => setFin(e.target.value)} required />
+            </label>
+            <label>
+              Lieu
+              <input value={lieu} onChange={(e) => setLieu(e.target.value)} maxLength={255} />
+            </label>
+            <label>
+              Salle
+              <SelectSalle choix={salle} onChoisir={setSalle} />
+            </label>
+          </form>
+        </Modale>
+      )}
 
       <table className="liste">
         <thead>
