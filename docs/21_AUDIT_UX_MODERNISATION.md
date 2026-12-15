@@ -115,3 +115,9 @@ vide, chaque action mutante avec toast, chaque commit vert (build+lint).
   fiche aperçu en modale (visuel, statut, club, dates, lieu, salle,
   description) avec bouton vers la page complète. Les liens `href`
   restent intacts (clic droit, copier le lien).
+- **Finitions user-friendly.** Dates en français (`1 mars 2026, 10h00`,
+  `il y a 2 h`), statuts/types en clair (`En vérification`), titres
+  d'onglet par route, remontée + focus en navigation, pagination qui
+  remonte, états vides avec réinitialisation des filtres, page 404,
+  mot de passe visible, session de chargement brandée, toasts avec
+  action (« Voir… »).
