@@ -14,8 +14,14 @@ export function Pagination({ page, pages, total, onPage }: Props) {
     );
   }
   return (
-    <div className="pagination">
-      <button type="button" className="secondaire" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+    <nav className="pagination" aria-label="Pagination">
+      <button
+        type="button"
+        className="secondaire"
+        disabled={page <= 1}
+        onClick={() => onPage(page - 1)}
+        aria-label="Page précédente"
+      >
         ← Précédent
       </button>
       <span>
@@ -26,9 +32,10 @@ export function Pagination({ page, pages, total, onPage }: Props) {
         className="secondaire"
         disabled={page >= pages}
         onClick={() => onPage(page + 1)}
+        aria-label="Page suivante"
       >
         Suivant →
       </button>
-    </div>
+    </nav>
   );
 }
