@@ -138,3 +138,7 @@ vide, chaque action mutante avec toast, chaque commit vert (build+lint).
   favicon, titres d'onglet, sidebar, login, chargement, pied de page,
   README, `APP_NAME`. Base de données `parauniversitaire` inchangée
   (infra stable).
+- **Rebranding total.** Layout PDF (en-tête logo + nom, tableaux à
+  en-têtes bleu accent, zébrage, pied de page Agora), page d'accueil
+  API, fallbacks `APP_NAME`, en-tête SQL. Exclus : binaire de
+  soutenance (`.pptx`) et modèle PowerDesigner (artefacts figés).
