@@ -73,3 +73,15 @@ Notre backend (Laravel) n'a **aucun système de notification** : à construire.
 
 Critère d'acceptation global : `grep -rn "window.confirm\|<details" pages/`
 vide, chaque action mutante avec toast, chaque commit vert (build+lint).
+
+## 6. Suivi
+
+- **P1 fondations : terminé.** `useDialogue` (focus, `Escape`, piège Tab,
+  verrou scroll, restauration focus), `Modale` (3 tailles), `Confirmer`,
+  toasts. `PanneauJour` migré sur le crochet partagé.
+- **P2 migration : 2 pages / 12.** Salles et Parrains migrées (toasts +
+  création en modale + suppression confirmée). Reste : 7 `window.confirm`,
+  10 `<details>` formulaires, 1 accordéon (`Validations`, cas à part :
+  décisions par activité, à convertir en modales ou liens détail).
+- **P3/P4 : non démarrés.** Pages détail (`/salles/:id`, `/parrains/:id`,
+  `/reservations/:id`), puis notifications persistantes (migration + API).
