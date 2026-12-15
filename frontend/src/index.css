@@ -2568,3 +2568,22 @@ table.liste tbody tr.non-lue td:first-child {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+
+/* Voiles : neutraliser les états globaux des boutons (survol bleu, écrasement) */
+
+.voile-modale,
+.voile-jour {
+  box-shadow: none;
+}
+
+.voile-modale:hover:not(:disabled),
+.voile-modale:active:not(:disabled) {
+  background: rgba(2, 6, 23, 0.5);
+  transform: none;
+}
+
+.voile-jour:hover:not(:disabled),
+.voile-jour:active:not(:disabled) {
+  background: rgba(2, 6, 23, 0.45);
+  transform: none;
+}
