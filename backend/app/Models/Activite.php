@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['club_id', 'titre', 'description', 'type', 'date_debut', 'date_fin', 'lieu', 'salle_id', 'statut', 'budget_previsionnel', 'bilan'])]
+#[Fillable(['club_id', 'titre', 'description', 'type', 'date_debut', 'date_fin', 'lieu', 'salle_id', 'statut', 'budget_previsionnel', 'bilan', 'image_couverture'])]
 class Activite extends Model
 {
     protected $table = 'activites';

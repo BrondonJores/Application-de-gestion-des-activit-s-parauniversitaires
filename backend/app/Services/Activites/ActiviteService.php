@@ -7,8 +7,10 @@ use App\Models\Activite;
 use App\Repositories\Contracts\ActiviteRepository;
 use App\Services\Notifications\NotificationService;
 use App\Services\Pilotage\HistoriqueService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 // Cas d'usage CRUD. Le statut ne change que par le workflow (étape 5b) :
@@ -66,6 +68,26 @@ class ActiviteService
     }
 
     /** @throws ValidationException */
+    public function definirImage(Activite $activite, UploadedFile $fichier): Activite
+    {
+        if ($activite->image_couverture) {
+            Storage::disk('public')->delete($activite->image_couverture);
+        }
+
+        return $this->activites->update($activite, [
+            'image_couverture' => $fichier->store('activites', 'public'),
+        ]);
+    }
+
+    public function retirerImage(Activite $activite): Activite
+    {
+        if ($activite->image_couverture) {
+            Storage::disk('public')->delete($activite->image_couverture);
+        }
+
+        return $this->activites->update($activite, ['image_couverture' => null]);
+    }
+
     public function supprimer(Activite $activite): void
     {
         if (! in_array($activite->statut, ['PROPOSEE', 'REJETEE'], true)) {
@@ -76,6 +98,9 @@ class ActiviteService
 
         $id = $activite->id;
         $titre = $activite->titre;
+        if ($activite->image_couverture) {
+            Storage::disk('public')->delete($activite->image_couverture);
+        }
         $this->activites->delete($activite);
         $this->journal->log('activite', $id, 'supprimée', ['titre' => $titre]);
     }

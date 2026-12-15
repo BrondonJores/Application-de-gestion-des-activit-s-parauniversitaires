@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Activites;
 
 use App\Enums\ActiviteStatut;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Activites\ActiviteImageRequest;
 use App\Http\Requests\Activites\StoreActiviteRequest;
 use App\Http\Requests\Activites\UpdateActiviteRequest;
 use App\Http\Resources\ActiviteResource;
@@ -65,5 +66,21 @@ class ActiviteController extends Controller
         $this->activites->supprimer($activite);
 
         return response()->noContent();
+    }
+
+    public function image(ActiviteImageRequest $request, Activite $activite): ActiviteResource
+    {
+        Gate::authorize('update', $activite);
+
+        return new ActiviteResource(
+            $this->activites->definirImage($activite, $request->validated()['image'])
+        );
+    }
+
+    public function supprimerImage(Activite $activite): ActiviteResource
+    {
+        Gate::authorize('update', $activite);
+
+        return new ActiviteResource($this->activites->retirerImage($activite));
     }
 }

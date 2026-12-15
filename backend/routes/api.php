@@ -45,6 +45,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('prix', PrixController::class)->except(['index', 'store'])->parameters(['prix' => 'prix']);
 
     Route::apiResource('activites', ActiviteController::class)->parameters(['activites' => 'activite']);
+    Route::post('activites/{activite}/image', [ActiviteController::class, 'image']);
+    Route::delete('activites/{activite}/image', [ActiviteController::class, 'supprimerImage']);
     Route::apiResource('salles', SalleController::class)->parameters(['salles' => 'salle']);
     Route::get('salles/{salle}/disponibilites', [SalleController::class, 'disponibilites']);
 
