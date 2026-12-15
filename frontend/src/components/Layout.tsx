@@ -85,6 +85,25 @@ export function Layout() {
     window.addEventListener('auth:expiree', expirer);
     return () => window.removeEventListener('auth:expiree', expirer);
   }, [logout, navigate, notifier]);
+
+  useEffect(() => {
+    const touche = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      const cible = event.target as HTMLElement | null;
+      if (cible && (cible.tagName === 'INPUT' || cible.tagName === 'TEXTAREA' || cible.tagName === 'SELECT' || cible.isContentEditable)) {
+        return;
+      }
+      const recherche = document.querySelector<HTMLInputElement>('input[type="search"]');
+      if (recherche) {
+        event.preventDefault();
+        recherche.focus();
+      }
+    };
+    document.addEventListener('keydown', touche);
+    return () => document.removeEventListener('keydown', touche);
+  }, []);
   const initiales = `${user?.prenom?.[0] ?? ''}${user?.nom?.[0] ?? ''}`.toUpperCase() || '?';
 
   const quitter = async () => {

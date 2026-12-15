@@ -2,10 +2,11 @@ type Props = {
   page: number;
   pages: number;
   total: number;
+  parPage: number;
   onPage: (page: number) => void;
 };
 
-export function Pagination({ page, pages, total, onPage }: Props) {
+export function Pagination({ page, pages, total, parPage, onPage }: Props) {
   if (pages <= 1) {
     return (
       <p className="pagination">
@@ -28,7 +29,7 @@ export function Pagination({ page, pages, total, onPage }: Props) {
         ← Précédent
       </button>
       <span>
-        Page {page} / {pages} ({total})
+        Page {page} / {pages} · {(page - 1) * parPage + 1}–{Math.min(page * parPage, total)} sur {total}
       </span>
       <button
         type="button"

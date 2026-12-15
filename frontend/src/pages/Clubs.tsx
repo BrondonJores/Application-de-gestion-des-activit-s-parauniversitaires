@@ -103,6 +103,7 @@ export function Clubs() {
               setPage(1);
             }}
             placeholder="Nom ou sigle"
+            title="Recherche (touche /)"
           />
         </label>
         <label>
@@ -213,7 +214,7 @@ export function Clubs() {
       </table>
 
       {liste && (
-        <Pagination page={liste.meta.current_page} pages={liste.meta.last_page} total={liste.meta.total} onPage={setPage} />
+        <Pagination page={liste.meta.current_page} pages={liste.meta.last_page} total={liste.meta.total} parPage={liste.meta.per_page} onPage={setPage} />
       )}
 
       {suppression && (

@@ -2235,6 +2235,11 @@ a.stat {
     padding: 0.5rem 0.6rem;
     font-size: 0.8rem;
   }
+
+  table.liste {
+    display: block;
+    overflow-x: auto;
+  }
 }
 
 /* Passe micro-détails : impression */

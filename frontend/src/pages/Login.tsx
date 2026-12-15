@@ -54,6 +54,7 @@ export function Login() {
             <input
               type="email"
               value={email}
+              autoFocus
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="username"

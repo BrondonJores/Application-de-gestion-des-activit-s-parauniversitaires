@@ -129,6 +129,10 @@ export function Reservations() {
     if (!edition) {
       return;
     }
+    if (editFin < editDebut) {
+      notifier({ ton: 'alerte', titre: 'La fin doit suivre le début.' });
+      return;
+    }
     agir(
       () => modifierReservation(token, edition.id, { date_debut: editDebut, date_fin: editFin }),
       `Demande #${edition.id} déplacée.`,
@@ -315,7 +319,7 @@ export function Reservations() {
       </table>
 
       {liste && (
-        <Pagination page={liste.meta.current_page} pages={liste.meta.last_page} total={liste.meta.total} onPage={setPage} />
+        <Pagination page={liste.meta.current_page} pages={liste.meta.last_page} total={liste.meta.total} parPage={liste.meta.per_page} onPage={setPage} />
       )}
 
       {edition && edition.statut === 'DEMANDEE' && (

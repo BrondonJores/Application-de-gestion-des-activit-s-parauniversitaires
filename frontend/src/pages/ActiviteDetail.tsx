@@ -121,6 +121,10 @@ export function ActiviteDetail() {
 
   const enregistrer = async (event: FormEvent) => {
     event.preventDefault();
+    if (fin < debut) {
+      notifier({ ton: 'alerte', titre: 'La fin doit suivre le début.' });
+      return;
+    }
     setEditionCours(true);
     const ok = await agir(
       () =>
