@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  creerParrain,
-  detailParrain,
-  listeParrains,
-  modifierParrain,
-  supprimerParrain,
-} from '../api/clubs';
+import { creerParrain, listeParrains, supprimerParrain } from '../api/clubs';
 import { ApiError } from '../api/client';
 import type { Paginated, Parrain } from '../api/types';
 import { peutEcrireClubs } from '../auth/droits';
@@ -26,7 +20,6 @@ export function Parrains() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Parrain> | null>(null);
-  const [choisi, setChoisi] = useState<Parrain | null>(null);
   const [nom, setNom] = useState('');
   const [prenom, setPrenom] = useState('');
   const [type, setType] = useState('PARRAIN');
@@ -51,14 +44,6 @@ export function Parrains() {
       })
       .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
   }, [token, search, page, notifier]);
-
-  const ouvrir = async (id: number) => {
-    try {
-      setChoisi(await detailParrain(token, id));
-    } catch (e) {
-      notifier({ ton: 'erreur', titre: e instanceof Error ? e.message : 'Chargement impossible.' });
-    }
-  };
 
   const creer = async (event: FormEvent) => {
     event.preventDefault();
@@ -87,22 +72,10 @@ export function Parrains() {
     }
   };
 
-  const changerType = async (id: number, nouveau: string) => {
-    try {
-      const maj = await modifierParrain(token, id, { type: nouveau });
-      setChoisi((c) => (c && c.id === id ? { ...c, type: maj.type } : c));
-      await charger();
-      notifier({ ton: 'succes', titre: 'Type mis à jour.' });
-    } catch (e) {
-      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Modification impossible.' });
-    }
-  };
-
   const supprimer = async (parrain: Parrain) => {
     setSuppressionCours(true);
     try {
       await supprimerParrain(token, parrain.id);
-      setChoisi(null);
       setSuppression(null);
       await charger();
       notifier({ ton: 'succes', titre: `Fiche de « ${parrain.prenom} ${parrain.nom} » supprimée.` });
@@ -191,9 +164,9 @@ export function Parrains() {
               <td>
                 <span className="cellule-personne">
                   <Avatar prenom={p.prenom} nom={p.nom} petit />
-                  <button type="button" className="lien" onClick={() => ouvrir(p.id)}>
+                  <Link to={`/parrains/${p.id}`}>
                     {p.prenom} {p.nom}
-                  </button>
+                  </Link>
                 </span>
               </td>
               <td>
@@ -213,36 +186,6 @@ export function Parrains() {
 
       {liste && (
         <Pagination page={liste.meta.current_page} pages={liste.meta.last_page} total={liste.meta.total} onPage={setPage} />
-      )}
-
-      {choisi && (
-        <article className="panneau">
-          <h3>
-            {choisi.prenom} {choisi.nom} <span className="badge">{choisi.type}</span>
-          </h3>
-          {choisi.email && <p>{choisi.email}</p>}
-          {choisi.telephone && <p>{choisi.telephone}</p>}
-          <h4>Clubs suivis ({choisi.clubs?.length ?? 0})</h4>
-          <ul>
-            {(choisi.clubs ?? []).map((c) => (
-              <li key={c.id}>
-                <Link to={`/clubs/${c.id}`}>{c.nom}</Link>
-              </li>
-            ))}
-          </ul>
-          {ecriture && (
-            <label>
-              Changer le type
-              <select value={choisi.type} onChange={(e) => changerType(choisi.id, e.target.value)}>
-                {TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-        </article>
       )}
 
       {suppression && (

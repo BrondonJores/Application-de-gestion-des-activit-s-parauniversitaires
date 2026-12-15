@@ -16,6 +16,7 @@ import { Historique } from './pages/Historique';
 import { Login } from './pages/Login';
 import { TableauDeBord } from './pages/TableauDeBord';
 import { Parametres } from './pages/Parametres';
+import { ParrainDetail } from './pages/ParrainDetail';
 import { Parrains } from './pages/Parrains';
 import { Reservations } from './pages/Reservations';
 import { SalleDetail } from './pages/SalleDetail';
@@ -36,6 +37,7 @@ function App() {
                   <Route path="clubs" element={<Clubs />} />
                   <Route path="clubs/:id" element={<ClubDetail />} />
                   <Route path="parrains" element={<Parrains />} />
+                  <Route path="parrains/:id" element={<ParrainDetail />} />
                   <Route path="activites" element={<Activites />} />
                   <Route path="activites/:id" element={<ActiviteDetail />} />
                   <Route path="calendrier" element={<Calendrier />} />
