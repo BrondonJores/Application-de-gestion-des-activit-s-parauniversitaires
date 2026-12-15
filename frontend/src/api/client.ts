@@ -43,14 +43,15 @@ type Options = {
 };
 
 export async function apiFetch<T>(path: string, options: Options = {}): Promise<T> {
+  const formulaire = options.body instanceof FormData;
   const response = await fetch(`${BASE_URL}${path}`, {
     method: options.method ?? 'GET',
     headers: {
-      'Content-Type': 'application/json',
+      ...(formulaire ? {} : { 'Content-Type': 'application/json' }),
       Accept: 'application/json',
       ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
     },
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    body: options.body === undefined ? undefined : formulaire ? (options.body as FormData) : JSON.stringify(options.body),
   });
 
   if (response.status === 204) {

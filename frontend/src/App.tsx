@@ -15,6 +15,7 @@ import { Documents } from './pages/Documents';
 import { Historique } from './pages/Historique';
 import { Login } from './pages/Login';
 import { Notifications } from './pages/Notifications';
+import { NouvelleActivite } from './pages/NouvelleActivite';
 import { TableauDeBord } from './pages/TableauDeBord';
 import { Parametres } from './pages/Parametres';
 import { ParrainDetail } from './pages/ParrainDetail';
@@ -41,6 +42,7 @@ function App() {
                   <Route path="parrains" element={<Parrains />} />
                   <Route path="parrains/:id" element={<ParrainDetail />} />
                   <Route path="activites" element={<Activites />} />
+                  <Route path="activites/nouvelle" element={<NouvelleActivite />} />
                   <Route path="activites/:id" element={<ActiviteDetail />} />
                   <Route path="calendrier" element={<Calendrier />} />
                   <Route path="salles" element={<Salles />} />

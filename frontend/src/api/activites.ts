@@ -34,6 +34,16 @@ export function creerActivite(token: string | null, data: NouvelleActivite): Pro
   return apiFetch('/activites', { method: 'POST', body: data, token });
 }
 
+export function envoyerImageActivite(token: string | null, id: number, image: File): Promise<Activite> {
+  const donnees = new FormData();
+  donnees.append('image', image);
+  return apiFetch(`/activites/${id}/image`, { method: 'POST', body: donnees, token });
+}
+
+export function retirerImageActivite(token: string | null, id: number): Promise<Activite> {
+  return apiFetch(`/activites/${id}/image`, { method: 'DELETE', token });
+}
+
 export function modifierActivite(
   token: string | null,
   id: number,

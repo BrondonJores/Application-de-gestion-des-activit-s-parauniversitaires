@@ -133,6 +133,7 @@ export type Activite = {
   statut: string;
   budget_previsionnel: string | null;
   bilan: string | null;
+  image_url: string | null;
   club: { id: number; nom: string };
   salle: { id: number; nom: string } | null;
   validations?: Validation[];
