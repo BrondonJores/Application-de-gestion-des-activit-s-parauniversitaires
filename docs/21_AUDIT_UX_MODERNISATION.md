@@ -130,3 +130,7 @@ vide, chaque action mutante avec toast, chaque commit vert (build+lint).
 - **Personnalisation visuelle.** Aperçu calendrier sur fond d'image de
   l'activité, bannière « club à l'honneur » (tirage quotidien parmi les
   clubs avec visuel). Voir `22_PLAN_IA_LOCALE.md` pour l'assistant IA.
+- **Calendrier enrichi.** Réservations DEMANDEE/CONFIRMEE du mois en
+  puces pointillées (lien vers le détail), panneau jour en deux groupes
+  (activités, réservations), légende. Flèches `→`/`←` remplacées par
+  `›`/`‹` et tirets dans toute l'interface.
