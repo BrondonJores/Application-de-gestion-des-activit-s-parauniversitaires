@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { RequireAuth, RequireRole } from './auth/RequireAuth';
 import { Layout } from './components/Layout';
@@ -15,6 +15,7 @@ import { Clubs } from './pages/Clubs';
 import { Documents } from './pages/Documents';
 import { Historique } from './pages/Historique';
 import { Login } from './pages/Login';
+import { NonTrouve } from './pages/NonTrouve';
 import { Notifications } from './pages/Notifications';
 import { NouvelleActivite } from './pages/NouvelleActivite';
 import { TableauDeBord } from './pages/TableauDeBord';
@@ -88,9 +89,9 @@ function App() {
                       </RequireRole>
                     }
                   />
+                  <Route path="*" element={<NonTrouve />} />
                 </Route>
               </Route>
-              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </AuthProvider>
         </BrowserRouter>

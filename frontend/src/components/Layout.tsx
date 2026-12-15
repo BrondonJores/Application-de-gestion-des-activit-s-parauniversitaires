@@ -69,7 +69,7 @@ export function Layout() {
   }, []);
 
   useEffect(() => {
-    const titre = TITRES.find(([motif]) => motif.test(pathname))?.[1] ?? 'Page';
+    const titre = TITRES.find(([motif]) => motif.test(pathname))?.[1] ?? 'Page introuvable';
     document.title = `${titre} · Parauniversitaire`;
     document.getElementById('contenu')?.focus({ preventScroll: true });
   }, [pathname]);

@@ -11,6 +11,7 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  const [voirMotDePasse, setVoirMotDePasse] = useState(false);
 
   useEffect(() => {
     document.title = 'Connexion · Parauniversitaire';
@@ -60,13 +61,24 @@ export function Login() {
           </label>
           <label>
             Mot de passe
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-            />
+            <span className="champ-mot-de-passe">
+              <input
+                type={voirMotDePasse ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                className="secondaire"
+                onClick={() => setVoirMotDePasse((v) => !v)}
+                aria-label={voirMotDePasse ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                aria-pressed={voirMotDePasse}
+              >
+                {voirMotDePasse ? 'Masquer' : 'Afficher'}
+              </button>
+            </span>
           </label>
           <button type="submit" disabled={envoi} aria-busy={envoi}>
             {envoi ? 'Connexion…' : 'Se connecter'}

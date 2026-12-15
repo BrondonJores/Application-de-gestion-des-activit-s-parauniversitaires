@@ -2701,3 +2701,32 @@ table.liste tbody tr.non-lue td:first-child {
 .ligne-vide button.lien {
   margin-left: 0.6rem;
 }
+
+.code-404 {
+  margin: 0;
+  font-size: 4rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--bordure-forte);
+}
+
+.actions-centre {
+  justify-content: center;
+  margin-top: 1.2rem;
+}
+
+.champ-mot-de-passe {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.champ-mot-de-passe input {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.champ-mot-de-passe button {
+  flex: none;
+}
