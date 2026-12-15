@@ -1840,3 +1840,73 @@ a.stat {
 .puce:hover {
   transform: translateY(-1px);
 }
+
+/* Passe micro-détails : adaptatif resserré */
+
+@media (max-width: 40rem) {
+  .session {
+    gap: 0.5rem;
+  }
+
+  .identite {
+    display: none;
+  }
+
+  .bouton-sortie span {
+    display: none;
+  }
+
+  .bouton-sortie {
+    padding: 0.55rem 0.7rem;
+  }
+
+  table.liste th,
+  table.liste td {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* Passe micro-détails : impression */
+
+@media print {
+  .lateral,
+  .barre,
+  .pied,
+  .aller-contenu {
+    display: none;
+  }
+
+  .avec-lateral,
+  .app.menu-reduit .avec-lateral {
+    margin-left: 0;
+  }
+
+  .contenu {
+    max-width: none;
+    padding: 0;
+  }
+
+  .carte,
+  table.liste,
+  .panneau,
+  .stat,
+  .pagination {
+    box-shadow: none;
+  }
+}
+
+/* Passe micro-détails : mouvements réduits (complément) */
+
+@media (prefers-reduced-motion: reduce) {
+  .badge.st-EN_COURS::before,
+  button[aria-busy="true"]::after {
+    animation: none;
+  }
+
+  .carte-lien:hover,
+  a.stat:hover,
+  .puce:hover {
+    transform: none;
+  }
+}
