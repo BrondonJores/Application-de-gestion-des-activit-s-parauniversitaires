@@ -1630,3 +1630,90 @@ button.lien {
 .segmente button:active:not(:disabled) {
   transform: scale(0.96);
 }
+
+/* Passe micro-détails : barre supérieure et navigation */
+
+.barre {
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: box-shadow var(--duree) var(--ease-out);
+}
+
+.barre.defile {
+  box-shadow: var(--ombre);
+}
+
+.monogramme {
+  background: linear-gradient(135deg, var(--accent), var(--accent-survol));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.avatar {
+  background: linear-gradient(135deg, var(--accent), var(--accent-survol));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 0 2px var(--accent-doux);
+  font-variant-numeric: tabular-nums;
+}
+
+.lateral nav a.actif {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.lateral nav a svg {
+  transition: color 150ms var(--ease-out);
+}
+
+.lateral nav a:not(.actif):hover svg {
+  color: var(--accent);
+}
+
+/* Passe micro-détails : badges */
+
+.badge {
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.badge.st-VALIDEE,
+.badge.st-CONFIRMEE,
+.badge.st-ACTIF,
+.badge.st-DISPONIBLE,
+.badge.st-EN_COURS,
+.badge.st-PROPOSEE,
+.badge.st-EN_VERIFICATION,
+.badge.st-MISE_EN_VERIFICATION,
+.badge.st-DEMANDEE,
+.badge.st-REJETEE,
+.badge.st-REFUSEE,
+.badge.st-DISSOUS,
+.badge.st-INDISPONIBLE,
+.badge.st-INACTIF {
+  border-color: color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.badge.st-EN_COURS::before {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.4em;
+  vertical-align: 0.05em;
+  border-radius: 999px;
+  background: currentColor;
+  animation: pulsation 1.6s ease-in-out infinite;
+}
+
+@keyframes pulsation {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Passe micro-détails : bandeau d'action */
+
+.bandeau-action .pastille {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+}
