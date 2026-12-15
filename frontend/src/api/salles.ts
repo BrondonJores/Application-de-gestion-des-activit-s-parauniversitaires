@@ -12,12 +12,16 @@ export type NouvelleSalle = {
   nom: string;
   type?: string;
   capacite?: number | null;
-  localisation?: string;
+  localisation?: string | null;
   statut?: string;
 };
 
 export function listeSalles(token: string | null, filtres: FiltresSalles): Promise<Paginated<Salle>> {
   return apiFetch(`/salles${query(filtres)}`, { token });
+}
+
+export function detailSalle(token: string | null, id: number): Promise<Salle> {
+  return apiFetch(`/salles/${id}`, { token });
 }
 
 export function creerSalle(token: string | null, data: NouvelleSalle): Promise<Salle> {

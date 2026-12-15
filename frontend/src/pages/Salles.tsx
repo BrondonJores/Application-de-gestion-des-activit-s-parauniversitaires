@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { creerSalle, disponibilites, listeSalles, modifierSalle, supprimerSalle } from '../api/salles';
+import { Link } from 'react-router-dom';
+import { creerSalle, listeSalles, modifierSalle, supprimerSalle } from '../api/salles';
 import { ApiError } from '../api/client';
-import type { Paginated, Reservation, Salle } from '../api/types';
+import type { Paginated, Salle } from '../api/types';
 import { peutGererSalles } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { Confirmer } from '../components/Confirmer';
@@ -26,8 +27,6 @@ export function Salles() {
   const [typeNouveau, setTypeNouveau] = useState('SALLE');
   const [capacite, setCapacite] = useState('');
 
-  const [choisie, setChoisie] = useState<Salle | null>(null);
-  const [creneaux, setCreneaux] = useState<Reservation[]>([]);
   const [suppression, setSuppression] = useState<Salle | null>(null);
   const [suppressionCours, setSuppressionCours] = useState(false);
   const [creation, setCreation] = useState(false);
@@ -50,15 +49,6 @@ export function Salles() {
       })
       .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
   }, [token, search, type, statut, page, notifier]);
-
-  const ouvrir = async (salle: Salle) => {
-    try {
-      setChoisie(salle);
-      setCreneaux(await disponibilites(token, salle.id, {}));
-    } catch {
-      notifier({ ton: 'erreur', titre: 'Chargement des créneaux impossible.' });
-    }
-  };
 
   const creer = async (event: FormEvent) => {
     event.preventDefault();
@@ -88,9 +78,6 @@ export function Salles() {
     try {
       await modifierSalle(token, salle.id, { statut: statutSuivant });
       await charger();
-      if (choisie?.id === salle.id) {
-        setChoisie({ ...salle, statut: statutSuivant });
-      }
       notifier({
         ton: 'succes',
         titre: statutSuivant === 'DISPONIBLE' ? `Salle « ${salle.nom} » rouverte.` : `Salle « ${salle.nom} » fermée.`,
@@ -104,7 +91,6 @@ export function Salles() {
     setSuppressionCours(true);
     try {
       await supprimerSalle(token, salle.id);
-      setChoisie(null);
       setSuppression(null);
       await charger();
       notifier({ ton: 'succes', titre: `Salle « ${salle.nom} » supprimée.` });
@@ -230,9 +216,7 @@ export function Salles() {
           {(liste?.data ?? []).map((s) => (
             <tr key={s.id}>
               <td>
-                <button type="button" className="lien" onClick={() => ouvrir(s)}>
-                  {s.nom}
-                </button>
+                <Link to={`/salles/${s.id}`}>{s.nom}</Link>
               </td>
               <td>{s.type}</td>
               <td>{s.capacite}</td>
@@ -258,37 +242,6 @@ export function Salles() {
 
       {liste && (
         <Pagination page={liste.meta.current_page} pages={liste.meta.last_page} total={liste.meta.total} onPage={setPage} />
-      )}
-
-      {choisie && (
-        <article className="panneau">
-          <h3>Créneaux occupés — {choisie.nom}</h3>
-          {creneaux.length === 0 && <p className="sous-titre">Aucun créneau demandé ou confirmé.</p>}
-          {creneaux.length > 0 && (
-            <table className="liste">
-              <thead>
-                <tr>
-                  <th>Début</th>
-                  <th>Fin</th>
-                  <th>Statut</th>
-                  <th>Activité</th>
-                </tr>
-              </thead>
-              <tbody>
-                {creneaux.map((c) => (
-                  <tr key={c.id}>
-                    <td>{c.date_debut}</td>
-                    <td>{c.date_fin}</td>
-                    <td>
-                      <span className={`badge st-${c.statut}`}>{c.statut}</span>
-                    </td>
-                    <td>{c.activite?.titre}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </article>
       )}
 
       {suppression && (

@@ -18,6 +18,7 @@ import { TableauDeBord } from './pages/TableauDeBord';
 import { Parametres } from './pages/Parametres';
 import { Parrains } from './pages/Parrains';
 import { Reservations } from './pages/Reservations';
+import { SalleDetail } from './pages/SalleDetail';
 import { Salles } from './pages/Salles';
 import { Validations } from './pages/Validations';
 
@@ -39,6 +40,7 @@ function App() {
                   <Route path="activites/:id" element={<ActiviteDetail />} />
                   <Route path="calendrier" element={<Calendrier />} />
                   <Route path="salles" element={<Salles />} />
+                  <Route path="salles/:id" element={<SalleDetail />} />
                   <Route path="reservations" element={<Reservations />} />
                   <Route path="documents" element={<Documents />} />
                   <Route path="parametres" element={<Parametres />} />
