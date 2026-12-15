@@ -63,8 +63,13 @@ export async function apiFetch<T>(path: string, options: Options = {}): Promise<
     errors?: Record<string, string[]>;
   } | null;
 
+  if (response.status === 401 && options.token) {
+    window.dispatchEvent(new Event('auth:expiree'));
+  }
+
   if (!response.ok) {
-    throw new ApiError(response.status, data?.message ?? `Erreur ${response.status}`, data?.errors);
+    const generique = response.status === 401 ? 'Session expirée, reconnectez-vous.' : `Erreur ${response.status}`;
+    throw new ApiError(response.status, data?.message ?? generique, data?.errors);
   }
 
   return data as T;

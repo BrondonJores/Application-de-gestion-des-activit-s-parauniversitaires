@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { estPilotage, peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { usePreferences } from '../preferences/usePreferences';
+import { useNotifications } from '../notifications/useNotifications';
 import { Cloche } from './Cloche';
 import { Icone } from './Icone';
 
@@ -55,6 +56,7 @@ const TITRES: [RegExp, string][] = [
 
 export function Layout() {
   const { user, logout } = useAuth();
+  const { notifier } = useNotifications();
   const { pathname } = useLocation();
   const { menuReduit, setMenuReduit, sombreActif, setTheme, densite } = usePreferences();
   const navigate = useNavigate();
@@ -73,6 +75,16 @@ export function Layout() {
     document.title = `${titre} · Parauniversitaire`;
     document.getElementById('contenu')?.focus({ preventScroll: true });
   }, [pathname]);
+
+  useEffect(() => {
+    const expirer = async () => {
+      await logout();
+      notifier({ ton: 'alerte', titre: 'Session expirée, reconnectez-vous.' });
+      navigate('/login');
+    };
+    window.addEventListener('auth:expiree', expirer);
+    return () => window.removeEventListener('auth:expiree', expirer);
+  }, [logout, navigate, notifier]);
   const initiales = `${user?.prenom?.[0] ?? ''}${user?.nom?.[0] ?? ''}`.toUpperCase() || '?';
 
   const quitter = async () => {

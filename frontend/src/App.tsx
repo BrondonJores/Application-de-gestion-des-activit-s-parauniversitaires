@@ -5,6 +5,7 @@ import { RequireAuth, RequireRole } from './auth/RequireAuth';
 import { Layout } from './components/Layout';
 import { NotificationsProvider } from './notifications/NotificationsContext';
 import { Toasts } from './notifications/Toasts';
+import { useNotifications } from './notifications/useNotifications';
 import { PreferencesProvider } from './preferences/PreferencesContext';
 import { Accueil } from './pages/Accueil';
 import { ActiviteDetail } from './pages/ActiviteDetail';
@@ -34,6 +35,23 @@ function RemonterHaut() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  return null;
+}
+
+function VeilleurReseau() {
+  const { notifier } = useNotifications();
+
+  useEffect(() => {
+    const horsLigne = () => notifier({ ton: 'alerte', titre: 'Connexion perdue.', duree: null });
+    const enLigne = () => notifier({ ton: 'succes', titre: 'Connexion rétablie.' });
+    window.addEventListener('offline', horsLigne);
+    window.addEventListener('online', enLigne);
+    return () => {
+      window.removeEventListener('offline', horsLigne);
+      window.removeEventListener('online', enLigne);
+    };
+  }, [notifier]);
 
   return null;
 }
@@ -93,6 +111,7 @@ function App() {
                 </Route>
               </Route>
             </Routes>
+            <VeilleurReseau />
             <Toasts />
           </NotificationsProvider>
         </AuthProvider>
