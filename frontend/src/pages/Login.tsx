@@ -64,7 +64,7 @@ export function Login() {
               autoComplete="current-password"
             />
           </label>
-          <button type="submit" disabled={envoi}>
+          <button type="submit" disabled={envoi} aria-busy={envoi}>
             {envoi ? 'Connexion…' : 'Se connecter'}
           </button>
           <p className="astuce">
