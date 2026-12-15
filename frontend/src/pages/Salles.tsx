@@ -6,6 +6,7 @@ import type { Paginated, Reservation, Salle } from '../api/types';
 import { peutGererSalles } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { Confirmer } from '../components/Confirmer';
+import { Modale } from '../components/Modale';
 import { Pagination } from '../components/Pagination';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -29,6 +30,8 @@ export function Salles() {
   const [creneaux, setCreneaux] = useState<Reservation[]>([]);
   const [suppression, setSuppression] = useState<Salle | null>(null);
   const [suppressionCours, setSuppressionCours] = useState(false);
+  const [creation, setCreation] = useState(false);
+  const [creationCours, setCreationCours] = useState(false);
 
   const ecriture = peutGererSalles(user);
 
@@ -59,6 +62,7 @@ export function Salles() {
 
   const creer = async (event: FormEvent) => {
     event.preventDefault();
+    setCreationCours(true);
     try {
       const nomCree = nom;
       await creerSalle(token, {
@@ -68,11 +72,14 @@ export function Salles() {
       });
       setNom('');
       setCapacite('');
+      setCreation(false);
       setPage(1);
       await charger(1);
       notifier({ ton: 'succes', titre: `Salle « ${nomCree} » créée.` });
     } catch (e) {
       notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Création impossible.' });
+    } finally {
+      setCreationCours(false);
     }
   };
 
@@ -159,9 +166,29 @@ export function Salles() {
       </div>
 
       {ecriture && (
-        <details className="pliable">
-          <summary>Créer une salle</summary>
-          <form onSubmit={creer} className="formulaire">
+        <div className="actions actions-entete">
+          <button type="button" onClick={() => setCreation(true)}>
+            Nouvelle salle
+          </button>
+        </div>
+      )}
+
+      {creation && (
+        <Modale
+          titre="Nouvelle salle"
+          onFermer={() => setCreation(false)}
+          actions={
+            <>
+              <button type="button" className="secondaire" onClick={() => setCreation(false)} disabled={creationCours}>
+                Annuler
+              </button>
+              <button type="submit" form="creer-salle" disabled={creationCours} aria-busy={creationCours}>
+                Créer
+              </button>
+            </>
+          }
+        >
+          <form id="creer-salle" onSubmit={creer} className="formulaire">
             <label>
               Nom *
               <input value={nom} onChange={(e) => setNom(e.target.value)} required maxLength={150} />
@@ -185,9 +212,8 @@ export function Salles() {
                 onChange={(e) => setCapacite(e.target.value)}
               />
             </label>
-            <button type="submit">Créer</button>
           </form>
-        </details>
+        </Modale>
       )}
 
       <table className="liste">
