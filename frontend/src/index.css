@@ -1717,3 +1717,126 @@ button.lien {
   width: 2.25rem;
   height: 2.25rem;
 }
+
+/* Passe micro-détails : tableaux */
+
+table.liste tbody td {
+  transition: background 120ms var(--ease-out);
+}
+
+.actions {
+  justify-content: flex-end;
+  align-items: center;
+}
+
+td.actions {
+  text-align: right;
+}
+
+.pagination {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Passe micro-détails : lift subtil des cartes cliquables */
+
+.carte-lien {
+  transition: border-color 150ms var(--ease-out), background 150ms var(--ease-out),
+    box-shadow var(--duree) var(--ease-out), transform var(--duree-rapide) var(--ease-press);
+}
+
+.carte-lien:hover,
+a.stat:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--ombre-forte);
+}
+
+a.stat {
+  transition: border-color 150ms var(--ease-out), box-shadow var(--duree) var(--ease-out),
+    transform var(--duree-rapide) var(--ease-press);
+}
+
+/* Passe micro-détails : blocs repliables */
+
+.pliable summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  list-style: none;
+}
+
+.pliable summary::-webkit-details-marker {
+  display: none;
+}
+
+.pliable summary::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform var(--duree) var(--ease-out), border-color var(--duree-rapide) var(--ease-out);
+}
+
+.pliable[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.pliable summary:hover::before {
+  border-color: var(--accent);
+}
+
+/* Passe micro-détails : messages d'erreur */
+
+.erreur {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  animation: entree-erreur var(--duree) var(--ease-out);
+}
+
+.erreur::before {
+  content: "⚠";
+  flex: none;
+}
+
+@keyframes entree-erreur {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+/* Passe micro-détails : fil d'Ariane, pied, sous-comptes */
+
+.fil-ariane li + li::before {
+  content: "›";
+  font-weight: 700;
+}
+
+.pied {
+  border-top: 1px solid var(--bordure);
+}
+
+.sous-compte {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Passe micro-détails : calendrier */
+
+.jour:focus-within {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: -2px;
+}
+
+.puce {
+  transition: border-color 150ms var(--ease-out), background 150ms var(--ease-out),
+    transform var(--duree-rapide) var(--ease-out);
+}
+
+.puce:hover {
+  transform: translateY(-1px);
+}
