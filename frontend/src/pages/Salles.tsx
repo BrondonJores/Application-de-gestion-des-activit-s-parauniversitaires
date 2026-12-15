@@ -10,6 +10,7 @@ import { Confirmer } from '../components/Confirmer';
 import { Modale } from '../components/Modale';
 import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
+import { useDebounce } from '../components/useDebounce';
 import { libelleStatut } from '../components/statuts';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -20,6 +21,7 @@ export function Salles() {
   const { token, user } = useAuth();
   const { notifier } = useNotifications();
   const [search, setSearch] = useState('');
+  const recherche = useDebounce(search);
   const [type, setType] = useState('');
   const [statut, setStatut] = useState('');
   const [page, setPage] = useState(1);
@@ -54,7 +56,7 @@ export function Salles() {
   };
 
   useEffect(() => {
-    listeSalles(token, { search, type, statut, page })
+    listeSalles(token, { search: recherche, type, statut, page })
       .then((data) => {
         setListe(data);
       })
@@ -62,7 +64,7 @@ export function Salles() {
         setEchec(true);
         notifier({ ton: 'erreur', titre: 'Chargement impossible.' });
       });
-  }, [token, search, type, statut, page, notifier]);
+  }, [token, recherche, type, statut, page, notifier]);
 
   const creer = async (event: FormEvent) => {
     event.preventDefault();

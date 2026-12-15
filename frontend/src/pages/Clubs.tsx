@@ -12,6 +12,7 @@ import { Confirmer } from '../components/Confirmer';
 import { Modale } from '../components/Modale';
 import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
+import { useDebounce } from '../components/useDebounce';
 import { useNotifications } from '../notifications/useNotifications';
 
 const STATUTS = ['', 'ACTIF', 'EN_SOMMEIL', 'DISSOUS'];
@@ -20,6 +21,7 @@ export function Clubs() {
   const { token, user } = useAuth();
   const { notifier } = useNotifications();
   const [search, setSearch] = useState('');
+  const recherche = useDebounce(search);
   const [statut, setStatut] = useState('');
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Club> | null>(null);
@@ -40,7 +42,7 @@ export function Clubs() {
   };
 
   useEffect(() => {
-    listeClubs(token, { search, statut, page })
+    listeClubs(token, { search: recherche, statut, page })
       .then((data) => {
         setListe(data);
       })
@@ -48,7 +50,7 @@ export function Clubs() {
         setEchec(true);
         notifier({ ton: 'erreur', titre: e instanceof Error ? e.message : 'Chargement impossible.' });
       });
-  }, [token, search, statut, page, notifier]);
+  }, [token, recherche, statut, page, notifier]);
 
   const creer = async (event: FormEvent) => {
     event.preventDefault();

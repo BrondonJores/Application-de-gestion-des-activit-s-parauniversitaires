@@ -11,6 +11,7 @@ import { Confirmer } from '../components/Confirmer';
 import { Modale } from '../components/Modale';
 import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
+import { useDebounce } from '../components/useDebounce';
 import { libelleStatut } from '../components/statuts';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -20,6 +21,7 @@ export function Parrains() {
   const { token, user } = useAuth();
   const { notifier } = useNotifications();
   const [search, setSearch] = useState('');
+  const recherche = useDebounce(search);
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Parrain> | null>(null);
   const [echec, setEchec] = useState(false);
@@ -47,7 +49,7 @@ export function Parrains() {
   };
 
   useEffect(() => {
-    listeParrains(token, { search, page })
+    listeParrains(token, { search: recherche, page })
       .then((data) => {
         setListe(data);
       })
@@ -55,7 +57,7 @@ export function Parrains() {
         setEchec(true);
         notifier({ ton: 'erreur', titre: 'Chargement impossible.' });
       });
-  }, [token, search, page, notifier]);
+  }, [token, recherche, page, notifier]);
 
   const creer = async (event: FormEvent) => {
     event.preventDefault();

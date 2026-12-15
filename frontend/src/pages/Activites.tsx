@@ -5,6 +5,7 @@ import type { Activite, Club, Paginated } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
+import { useDebounce } from '../components/useDebounce';
 import { SelectClub } from '../components/SelectClub';
 import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
@@ -17,6 +18,7 @@ export function Activites() {
   const { notifier } = useNotifications();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
+  const recherche = useDebounce(search);
   const [club, setClub] = useState<Club | null>(null);
   const [statut, setStatut] = useState('');
   const [page, setPage] = useState(1);
@@ -32,7 +34,7 @@ export function Activites() {
   };
 
   useEffect(() => {
-    listeActivites(token, { search, club_id: club ? String(club.id) : undefined, statut, page })
+    listeActivites(token, { search: recherche, club_id: club ? String(club.id) : undefined, statut, page })
       .then((data) => {
         setListe(data);
       })
@@ -40,7 +42,7 @@ export function Activites() {
         setEchec(true);
         notifier({ ton: 'erreur', titre: 'Chargement impossible.' });
       });
-  }, [token, search, club, statut, page, notifier]);
+  }, [token, recherche, club, statut, page, notifier]);
 
   return (
     <section>
