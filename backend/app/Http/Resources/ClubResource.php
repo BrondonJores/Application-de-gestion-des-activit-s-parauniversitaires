@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class ClubResource extends JsonResource
 {
@@ -19,6 +20,7 @@ class ClubResource extends JsonResource
             'description' => $this->description,
             'date_creation' => $this->date_creation?->format('Y-m-d'),
             'statut' => $this->statut,
+            'image_url' => $this->image_couverture ? Storage::url($this->image_couverture) : null,
         ];
     }
 }

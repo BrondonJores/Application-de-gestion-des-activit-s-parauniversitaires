@@ -27,6 +27,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/users', [UserController::class, 'index']);
 
     Route::apiResource('clubs', ClubController::class);
+    Route::post('clubs/{club}/image', [ClubController::class, 'image']);
+    Route::delete('clubs/{club}/image', [ClubController::class, 'supprimerImage']);
     Route::apiResource('clubs.membres', ClubMembreController::class)->except(['show']);
     Route::get('clubs/{club}/trombinoscope', TrombinoscopeController::class);
     Route::get('clubs/{club}/bureaux', [BureauController::class, 'index']);
