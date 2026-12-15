@@ -84,5 +84,13 @@ vide, chaque action mutante avec toast, chaque commit vert (build+lint).
   mutante avec toast, composant `Erreur` supprimé (orphelin). Seule
   exception volontaire : `Login` garde son erreur inline (contexte
   formulaire, conforme aux règles §4).
-- **P3/P4 : non démarrés.** Pages détail (`/salles/:id`, `/parrains/:id`,
-  `/reservations/:id`), puis notifications persistantes (migration + API).
+- **P3 pages détail : terminé.** `/salles/:id` (infos, créneaux, édition),
+  `/parrains/:id` (coordonnées, clubs suivis, édition), `/reservations/:id`
+  (détails, confirmer/annuler/modifier/refuser). Listes allégées (panneaux
+  inline supprimés, navigation par liens).
+- **P4 notifications persistantes : terminé.** Table `notifications`, API
+  (liste, compteur, marquer, tout-marquer, supprimer), hooks :
+  proposition → RESP_VE, confirmation/refus → demandeur. Cloche dans la
+  barre (compteur, 60 s) + écran `/notifications`. Volontairement exclus :
+  hook `annuler` (acteur ambigu), décision de validation (pas de
+  proposant en base).
