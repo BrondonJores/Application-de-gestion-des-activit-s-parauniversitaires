@@ -10,10 +10,11 @@ type Props = {
   onFermer: () => void;
   actions?: ReactNode;
   taille?: Taille;
+  imageFond?: string;
   children: ReactNode;
 };
 
-export function Modale({ titre, onFermer, actions, taille = 'moyenne', children }: Props) {
+export function Modale({ titre, onFermer, actions, taille = 'moyenne', imageFond, children }: Props) {
   const { dialogueRef, titreRef } = useDialogue<HTMLHeadingElement>(onFermer);
   const titreId = useId();
   return (
@@ -27,7 +28,12 @@ export function Modale({ titre, onFermer, actions, taille = 'moyenne', children 
           role="dialog"
           aria-modal="true"
           aria-labelledby={titreId}
-          className={`modale t-${taille}`}
+          className={`modale t-${taille}${imageFond ? ' avec-fond' : ''}`}
+          style={
+            imageFond
+              ? { backgroundImage: `linear-gradient(rgba(2, 6, 23, 0.78), rgba(2, 6, 23, 0.88)), url(${imageFond})` }
+              : undefined
+          }
         >
           <div className="modale-entete">
             <h3 ref={titreRef} id={titreId} tabIndex={-1}>

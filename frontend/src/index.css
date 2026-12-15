@@ -2704,6 +2704,41 @@ table.liste tbody tr.non-lue td:first-child {
   outline: none;
 }
 
+/* Modale avec image de fond */
+
+.modale.avec-fond {
+  background-size: cover;
+  background-position: center;
+  border-color: transparent;
+  color: #fff;
+}
+
+.modale.avec-fond .modale-entete,
+.modale.avec-fond .modale-pied {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.modale.avec-fond h3 {
+  color: #fff;
+}
+
+.modale.avec-fond a {
+  color: #fff;
+}
+
+.modale.avec-fond .ligne-reglage {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.modale.avec-fond .modale-fermer {
+  color: #fff;
+}
+
+.modale.avec-fond .modale-fermer:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
 .ligne-vide td {
   text-align: center;
   color: var(--muted);

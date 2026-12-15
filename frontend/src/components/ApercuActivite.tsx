@@ -32,6 +32,7 @@ export function ApercuActivite({ id, onFermer }: Props) {
     <Modale
       titre={activite?.titre ?? 'Événement'}
       onFermer={onFermer}
+      imageFond={activite?.image_url ?? undefined}
       actions={
         <>
           <button type="button" className="secondaire" onClick={onFermer}>
@@ -55,7 +56,6 @@ export function ApercuActivite({ id, onFermer }: Props) {
       {echec && <p className="vide">Chargement impossible.</p>}
       {activite && (
         <>
-          {activite.image_url && <img src={activite.image_url} alt="" className="apercu-photo" />}
           <div className="ligne-reglage">
             <span>Statut</span>
             <span className={`badge st-${activite.statut}`}>{libelleStatut(activite.statut)}</span>
