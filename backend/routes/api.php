@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Clubs\ParrainController;
 use App\Http\Controllers\Api\Clubs\PrixController;
 use App\Http\Controllers\Api\Clubs\TrombinoscopeController;
 use App\Http\Controllers\Api\Documents\DocumentController;
+use App\Http\Controllers\Api\Notifications\NotificationController;
 use App\Http\Controllers\Api\Pilotage\DashboardController;
 use App\Http\Controllers\Api\Pilotage\HistoriqueController;
 use App\Http\Controllers\Api\Reservations\ReservationController;
@@ -62,6 +63,12 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     Route::get('historique', [HistoriqueController::class, 'index']);
     Route::get('dashboard', DashboardController::class)->middleware('role:ADMIN,ADE,RESP_VE');
+
+    // 'compteur' et 'lues' avant '{notification}' : sinon captés comme id.
+    Route::get('notifications/compteur', [NotificationController::class, 'compteur']);
+    Route::post('notifications/lues', [NotificationController::class, 'toutMarquer']);
+    Route::post('notifications/{notification}/lue', [NotificationController::class, 'marquer']);
+    Route::apiResource('notifications', NotificationController::class)->only(['index', 'destroy'])->parameters(['notifications' => 'notification']);
     Route::post('activites/{activite}/valider', [ActiviteWorkflowController::class, 'valider']);
     Route::post('activites/{activite}/demarrer', [ActiviteWorkflowController::class, 'demarrer']);
     Route::post('activites/{activite}/terminer', [ActiviteWorkflowController::class, 'terminer']);
