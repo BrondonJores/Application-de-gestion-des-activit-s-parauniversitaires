@@ -107,3 +107,7 @@ vide, chaque action mutante avec toast, chaque commit vert (build+lint).
   et budget (champs API jusqu'ici inexposés). Image de couverture :
   colonne + endpoints + tests (6), aperçu instantané, remplacement avec
   nettoyage, retrait, couverture du détail utilisant l'image.
+- **Visuels étendus aux clubs et salles.** Même pattern (`image_couverture`
+  + `image_url`, endpoints `POST/DELETE …/image`, 6 tests chacun, carte
+  Visuel + couverture). Nettoyage du fichier déplacé après suppression
+  effective (conflits FK 409 préservés).
