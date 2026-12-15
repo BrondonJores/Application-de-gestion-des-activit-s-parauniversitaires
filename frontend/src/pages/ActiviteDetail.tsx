@@ -261,7 +261,7 @@ export function ActiviteDetail() {
               <Link to={`/clubs/${activite.club.id}`}>{activite.club.nom}</Link>
               {' · '}
               <time dateTime={activite.date_debut ?? undefined}>{formaterDate(activite.date_debut)}</time>
-              {' → '}
+              {' - '}
               <time dateTime={activite.date_fin ?? undefined}>{formaterDate(activite.date_fin)}</time>
               {activite.lieu && ` · ${activite.lieu}`}
               {activite.salle && (

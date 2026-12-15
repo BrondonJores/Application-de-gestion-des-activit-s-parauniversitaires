@@ -7,6 +7,7 @@ import { useAuth } from '../../auth/useAuth';
 import { Confirmer } from '../../components/Confirmer';
 import { LigneVide } from '../../components/LigneVide';
 import { Modale } from '../../components/Modale';
+import { formaterJour } from '../../components/dates';
 import { libelleStatut } from '../../components/statuts';
 import { SelectParrain } from '../../components/SelectParrain';
 import { useNotifications } from '../../notifications/useNotifications';
@@ -136,7 +137,7 @@ export function SectionParrainages({ clubId, ecriture }: Props) {
                 <span className="badge">{libelleStatut(l.parrain.type)}</span>
               </td>
               <td>
-                {l.date_debut} → {l.date_fin ?? '…'}
+                {formaterJour(l.date_debut)} - {l.date_fin ? formaterJour(l.date_fin) : '…'}
               </td>
               {ecriture && (
                 <td className="actions">

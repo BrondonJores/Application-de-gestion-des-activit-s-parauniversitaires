@@ -242,7 +242,7 @@ export function Reservations() {
                 <Link to={`/salles/${r.salle.id}`}>{r.salle.nom}</Link>
               </td>
               <td>
-                {formaterDate(r.date_debut)} → {formaterDate(r.date_fin)}
+                {formaterDate(r.date_debut)} - {formaterDate(r.date_fin)}
               </td>
               <td>
                 <span className={`badge st-${r.statut}`}>{libelleStatut(r.statut)}</span>

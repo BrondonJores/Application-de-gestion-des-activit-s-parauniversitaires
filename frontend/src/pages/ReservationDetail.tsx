@@ -121,7 +121,7 @@ export function ReservationDetail() {
               {reservation.salle.nom} <span className={`badge st-${reservation.statut}`}>{libelleStatut(reservation.statut)}</span>
             </h2>
             <p>
-              {formaterDate(reservation.date_debut)} → {formaterDate(reservation.date_fin)}
+              {formaterDate(reservation.date_debut)} - {formaterDate(reservation.date_fin)}
             </p>
           </div>
         </div>
@@ -219,7 +219,7 @@ export function ReservationDetail() {
         <div className="ligne-reglage">
           <span>Créneau</span>
           <strong>
-            {formaterDate(reservation.date_debut)} → {formaterDate(reservation.date_fin)}
+            {formaterDate(reservation.date_debut)} - {formaterDate(reservation.date_fin)}
           </strong>
         </div>
         <div className="ligne-reglage">

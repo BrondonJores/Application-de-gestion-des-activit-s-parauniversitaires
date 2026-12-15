@@ -1441,7 +1441,7 @@ td.details {
 }
 
 .etape.suite::before {
-  content: "→";
+  content: "›";
   margin-right: 0.4rem;
   color: var(--bordure-forte);
 }

@@ -27,7 +27,7 @@ export function Toasts() {
             {toast.message && <p>{toast.message}</p>}
             {toast.action && (
               <Link to={toast.action.lien} className="toast-action" onClick={() => retirer(toast.id)}>
-                {toast.action.etiquette} →
+                {toast.action.etiquette}
               </Link>
             )}
           </div>

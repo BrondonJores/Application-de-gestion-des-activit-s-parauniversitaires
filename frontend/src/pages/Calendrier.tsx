@@ -132,13 +132,13 @@ export function Calendrier() {
       <h2>Calendrier global</h2>
       <div className="barre-outils">
         <button type="button" className="secondaire" onClick={() => decaler(-1)} aria-label="Mois précédent">
-          ←
+          ‹
         </button>
         <strong style={{ textTransform: 'capitalize' }} aria-live="polite">
           {nomMois}
         </strong>
         <button type="button" className="secondaire" onClick={() => decaler(1)} aria-label="Mois suivant">
-          →
+          ›
         </button>
         <button
           type="button"

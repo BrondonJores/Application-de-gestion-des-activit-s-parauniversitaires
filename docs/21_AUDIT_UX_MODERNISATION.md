@@ -55,11 +55,11 @@ Notre backend (Laravel) n'a **aucun système de notification** : à construire.
 
 ## 4. Règles UX retenues
 
-- Erreur de **formulaire** → message inline près du champ (contexte conservé).
-- **Succès** ou erreur d'**action** → toast (jamais de succès silencieux).
-- Action **destructive** → modale de confirmation (jamais `window.confirm`).
-- Création/édition **courte (≤ 5 champs)** → modale.
-- Création/édition **longue (> 5 champs)** → page dédiée en sections
+- Erreur de **formulaire** : message inline près du champ (contexte conservé).
+- **Succès** ou erreur d'**action** : toast (jamais de succès silencieux).
+- Action **destructive** : modale de confirmation (jamais `window.confirm`).
+- Création/édition **courte (≤ 5 champs)** : modale.
+- Création/édition **longue (> 5 champs)** : page dédiée en sections
   (fil d'Ariane, cartes par thème, actions en pied). Référence :
   `/activites/nouvelle`.
 - **Visuel** : cadre photo avec aperçu instantané, JPG/PNG 2 Mo max,
@@ -70,8 +70,8 @@ Notre backend (Laravel) n'a **aucun système de notification** : à construire.
 
 - **P1 — fondations (front seul)** : extraction `Icone`, contexte + viewport
   de toasts + CSS, `Modale` générique + `Confirmer`, 1 page migrée en référence.
-- **P2 — migration** : les 12 pliables → modales/boutons d'action, les 9
-  confirms → `Confirmer`, toasts de succès partout. Page par page, commit par page.
+- **P2 — migration** : les 12 pliables : modales/boutons d'action, les 9
+  confirms : `Confirmer`, toasts de succès partout. Page par page, commit par page.
 - **P3 — pages détail** : `/salles/:id` (créneaux), `/parrains/:id`,
   `/reservations/:id`, allègement des listes.
 - **P4 — notifications persistantes** : migration `notifications`, API
@@ -96,7 +96,7 @@ vide, chaque action mutante avec toast, chaque commit vert (build+lint).
   inline supprimés, navigation par liens).
 - **P4 notifications persistantes : terminé.** Table `notifications`, API
   (liste, compteur, marquer, tout-marquer, supprimer), hooks :
-  proposition → RESP_VE, confirmation/refus → demandeur. Cloche dans la
+  proposition : RESP_VE, confirmation/refus : demandeur. Cloche dans la
   barre (compteur, 60 s) + écran `/notifications`. Volontairement exclus :
   hook `annuler` (acteur ambigu), décision de validation (pas de
   proposant en base).
@@ -111,7 +111,7 @@ vide, chaque action mutante avec toast, chaque commit vert (build+lint).
   + `image_url`, endpoints `POST/DELETE …/image`, 6 tests chacun, carte
   Visuel + couverture). Nettoyage du fichier déplacé après suppression
   effective (conflits FK 409 préservés).
-- **Détails calendriers.** Clic sur une puce ou un événement du panneau →
+- **Détails calendriers.** Clic sur une puce ou un événement du panneau :
   fiche aperçu en modale (visuel, statut, club, dates, lieu, salle,
   description) avec bouton vers la page complète. Les liens `href`
   restent intacts (clic droit, copier le lien).

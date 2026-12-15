@@ -26,7 +26,7 @@ export function Pagination({ page, pages, total, parPage, onPage }: Props) {
         }}
         aria-label="Page précédente"
       >
-        ← Précédent
+        ‹ Précédent
       </button>
       <span>
         Page {page} / {pages} · {(page - 1) * parPage + 1}–{Math.min(page * parPage, total)} sur {total}
@@ -41,7 +41,7 @@ export function Pagination({ page, pages, total, parPage, onPage }: Props) {
         }}
         aria-label="Page suivante"
       >
-        Suivant →
+        Suivant ›
       </button>
     </nav>
   );
