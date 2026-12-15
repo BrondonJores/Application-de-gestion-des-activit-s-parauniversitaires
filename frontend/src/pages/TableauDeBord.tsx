@@ -5,8 +5,8 @@ import type { Dashboard } from '../api/types';
 import { peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { Avatar, MonogrammeClub } from '../components/Avatar';
-import { Erreur } from '../components/Erreur';
 import { Icone } from '../components/Icone';
+import { useNotifications } from '../notifications/useNotifications';
 
 const ORDRE_ACTIVITES = ['PROPOSEE', 'EN_VERIFICATION', 'VALIDEE', 'REJETEE', 'EN_COURS', 'TERMINEE', 'ARCHIVEE'];
 const ORDRE_RESERVATIONS = ['DEMANDEE', 'CONFIRMEE', 'REFUSEE', 'ANNULEE'];
@@ -30,21 +30,26 @@ function Barres({ valeurs, ordre }: { valeurs: Record<string, number>; ordre: st
 
 export function TableauDeBord() {
   const { token, user } = useAuth();
+  const { notifier } = useNotifications();
   const [apercu, setApercu] = useState<Dashboard | null>(null);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const [echec, setEchec] = useState(false);
 
   useEffect(() => {
     apercuDashboard(token)
       .then(setApercu)
-      .catch(() => setErreur('Chargement impossible.'));
-  }, [token]);
+      .catch(() => {
+        setEchec(true);
+        notifier({ ton: 'erreur', titre: 'Chargement impossible.' });
+      });
+  }, [token, notifier]);
 
   if (!apercu) {
     return (
       <section>
         <h2>Tableau de bord</h2>
-        <Erreur message={erreur} />
-        {!erreur && (
+        {echec ? (
+          <p className="vide">Chargement impossible.</p>
+        ) : (
           <div className="squelette" aria-label="Chargement">
             <i />
             <i />
