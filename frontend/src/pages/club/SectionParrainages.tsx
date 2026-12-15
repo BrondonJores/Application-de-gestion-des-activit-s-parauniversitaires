@@ -4,8 +4,10 @@ import { attacherParrainage, detacherParrainage, listeParrainages } from '../../
 import { ApiError } from '../../api/client';
 import type { Parrain, Parrainage } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
-import { Erreur } from '../../components/Erreur';
+import { Confirmer } from '../../components/Confirmer';
+import { Modale } from '../../components/Modale';
 import { SelectParrain } from '../../components/SelectParrain';
+import { useNotifications } from '../../notifications/useNotifications';
 
 type Props = {
   clubId: string;
@@ -14,10 +16,14 @@ type Props = {
 
 export function SectionParrainages({ clubId, ecriture }: Props) {
   const { token } = useAuth();
+  const { notifier } = useNotifications();
   const [liens, setLiens] = useState<Parrainage[]>([]);
-  const [erreur, setErreur] = useState<string | null>(null);
   const [choix, setChoix] = useState<Parrain | null>(null);
   const [debut, setDebut] = useState('');
+  const [attachement, setAttachement] = useState(false);
+  const [attachementCours, setAttachementCours] = useState(false);
+  const [detachement, setDetachement] = useState<Parrainage | null>(null);
+  const [detachementCours, setDetachementCours] = useState(false);
 
   const excluIds = useMemo(() => liens.map((l) => l.parrain.id), [liens]);
 
@@ -25,53 +31,79 @@ export function SectionParrainages({ clubId, ecriture }: Props) {
     try {
       setLiens(await listeParrainages(token, clubId));
     } catch {
-      setErreur('Chargement des parrainages impossible.');
+      notifier({ ton: 'erreur', titre: 'Chargement des parrainages impossible.' });
     }
   };
 
   useEffect(() => {
     listeParrainages(token, clubId)
       .then(setLiens)
-      .catch(() => setErreur('Chargement des parrainages impossible.'));
-  }, [token, clubId]);
+      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement des parrainages impossible.' }));
+  }, [token, clubId, notifier]);
 
   const attacher = async (event: FormEvent) => {
     event.preventDefault();
     if (!choix) {
-      setErreur('Choisissez un parrain.');
+      notifier({ ton: 'alerte', titre: 'Choisissez un parrain.' });
       return;
     }
+    setAttachementCours(true);
     try {
-      await attacherParrainage(token, clubId, { parrain_id: choix.id, date_debut: debut });
+      const parrain = choix;
+      await attacherParrainage(token, clubId, { parrain_id: parrain.id, date_debut: debut });
       setChoix(null);
       setDebut('');
-      setErreur(null);
+      setAttachement(false);
       await charger();
+      notifier({ ton: 'succes', titre: `« ${parrain.prenom} ${parrain.nom} » attaché au club.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Attachement impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Attachement impossible.' });
+    } finally {
+      setAttachementCours(false);
     }
   };
 
   const detacher = async (lien: Parrainage) => {
-    if (!window.confirm(`Détacher ${lien.parrain.prenom} ${lien.parrain.nom} ?`)) {
-      return;
-    }
+    setDetachementCours(true);
     try {
       await detacherParrainage(token, lien.id);
+      setDetachement(null);
       await charger();
+      notifier({ ton: 'succes', titre: `« ${lien.parrain.prenom} ${lien.parrain.nom} » détaché.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Détachement impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Détachement impossible.' });
+    } finally {
+      setDetachementCours(false);
     }
   };
 
   return (
     <section>
       <h3>Parrainages ({liens.length})</h3>
-      <Erreur message={erreur} />
       {ecriture && (
-        <details className="pliable">
-          <summary>Attacher un parrain / une marraine</summary>
-          <form onSubmit={attacher} className="formulaire">
+        <div className="actions actions-entete">
+          <button type="button" onClick={() => setAttachement(true)}>
+            Attacher un parrain
+          </button>
+        </div>
+      )}
+
+      {attachement && (
+        <Modale
+          titre="Attacher un parrain / une marraine"
+          onFermer={() => setAttachement(false)}
+          actions={
+            <>
+              <button type="button" className="secondaire" onClick={() => setAttachement(false)} disabled={attachementCours}>
+                Annuler
+              </button>
+              <button type="submit" form="attacher-parrain" disabled={attachementCours} aria-busy={attachementCours}>
+                Attacher
+              </button>
+            </>
+          }
+        >
+          <form id="attacher-parrain" onSubmit={attacher} className="formulaire">
             <label>
               Parrain
               <SelectParrain excluIds={excluIds} choix={choix} onChoisir={setChoix} />
@@ -80,9 +112,8 @@ export function SectionParrainages({ clubId, ecriture }: Props) {
               Début *
               <input type="date" value={debut} onChange={(e) => setDebut(e.target.value)} required />
             </label>
-            <button type="submit">Attacher</button>
           </form>
-        </details>
+        </Modale>
       )}
       <table className="liste">
         <thead>
@@ -107,7 +138,7 @@ export function SectionParrainages({ clubId, ecriture }: Props) {
               </td>
               {ecriture && (
                 <td className="actions">
-                  <button type="button" className="secondaire" onClick={() => detacher(l)}>
+                  <button type="button" className="secondaire" onClick={() => setDetachement(l)}>
                     Détacher
                   </button>
                 </td>
@@ -116,6 +147,17 @@ export function SectionParrainages({ clubId, ecriture }: Props) {
           ))}
         </tbody>
       </table>
+
+      {detachement && (
+        <Confirmer
+          titre="Détacher ce parrain ?"
+          message={`« ${detachement.parrain.prenom} ${detachement.parrain.nom} » ne parrainera plus le club.`}
+          confirmer="Détacher"
+          enCours={detachementCours}
+          onConfirmer={() => detacher(detachement)}
+          onFermer={() => setDetachement(null)}
+        />
+      )}
     </section>
   );
-}
+}
