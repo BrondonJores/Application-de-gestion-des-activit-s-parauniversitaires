@@ -79,9 +79,10 @@ vide, chaque action mutante avec toast, chaque commit vert (build+lint).
 - **P1 fondations : terminé.** `useDialogue` (focus, `Escape`, piège Tab,
   verrou scroll, restauration focus), `Modale` (3 tailles), `Confirmer`,
   toasts. `PanneauJour` migré sur le crochet partagé.
-- **P2 migration : 2 pages / 12.** Salles et Parrains migrées (toasts +
-  création en modale + suppression confirmée). Reste : 7 `window.confirm`,
-  10 `<details>` formulaires, 1 accordéon (`Validations`, cas à part :
-  décisions par activité, à convertir en modales ou liens détail).
+- **P2 migration : terminé (12 pages / 12).** `window.confirm` et
+  `<details>` éradiqués des pages (vérifié par `grep`), chaque action
+  mutante avec toast, composant `Erreur` supprimé (orphelin). Seule
+  exception volontaire : `Login` garde son erreur inline (contexte
+  formulaire, conforme aux règles §4).
 - **P3/P4 : non démarrés.** Pages détail (`/salles/:id`, `/parrains/:id`,
   `/reservations/:id`), puis notifications persistantes (migration + API).
