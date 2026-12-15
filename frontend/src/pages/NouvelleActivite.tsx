@@ -31,14 +31,12 @@ export function NouvelleActivite() {
   const [envoi, setEnvoi] = useState(false);
 
   useEffect(() => {
-    if (!photo) {
-      setApercu(null);
-      return;
-    }
-    const url = URL.createObjectURL(photo);
-    setApercu(url);
-    return () => URL.revokeObjectURL(url);
-  }, [photo]);
+    return () => {
+      if (apercu) {
+        URL.revokeObjectURL(apercu);
+      }
+    };
+  }, [apercu]);
 
   const choisirPhoto = (event: ChangeEvent<HTMLInputElement>) => {
     const fichier = event.target.files?.[0] ?? null;
@@ -53,7 +51,19 @@ export function NouvelleActivite() {
       notifier({ ton: 'alerte', titre: 'Image trop lourde (2 Mo maximum).' });
       return;
     }
+    if (apercu) {
+      URL.revokeObjectURL(apercu);
+    }
+    setApercu(URL.createObjectURL(fichier));
     setPhoto(fichier);
+  };
+
+  const retirerPhoto = () => {
+    if (apercu) {
+      URL.revokeObjectURL(apercu);
+    }
+    setApercu(null);
+    setPhoto(null);
   };
 
   const proposer = async (event: FormEvent) => {
@@ -187,7 +197,7 @@ export function NouvelleActivite() {
               Choisir une image
             </label>
             {photo && (
-              <button type="button" className="secondaire" onClick={() => setPhoto(null)}>
+              <button type="button" className="secondaire" onClick={retirerPhoto}>
                 Retirer
               </button>
             )}

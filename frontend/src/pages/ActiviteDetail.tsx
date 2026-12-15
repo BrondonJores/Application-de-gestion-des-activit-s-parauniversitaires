@@ -74,14 +74,12 @@ export function ActiviteDetail() {
   }, [token, id, notifier]);
 
   useEffect(() => {
-    if (!photo) {
-      setApercu(null);
-      return;
-    }
-    const url = URL.createObjectURL(photo);
-    setApercu(url);
-    return () => URL.revokeObjectURL(url);
-  }, [photo]);
+    return () => {
+      if (apercu) {
+        URL.revokeObjectURL(apercu);
+      }
+    };
+  }, [apercu]);
 
   if (!activite) {
     return (
@@ -185,6 +183,10 @@ export function ActiviteDetail() {
       notifier({ ton: 'alerte', titre: 'Image trop lourde (2 Mo maximum).' });
       return;
     }
+    if (apercu) {
+      URL.revokeObjectURL(apercu);
+    }
+    setApercu(URL.createObjectURL(fichier));
     setPhoto(fichier);
   };
 
@@ -195,6 +197,10 @@ export function ActiviteDetail() {
     setVisuelCours(true);
     try {
       setActivite(await envoyerImageActivite(token, activite.id, photo));
+      if (apercu) {
+        URL.revokeObjectURL(apercu);
+      }
+      setApercu(null);
       setPhoto(null);
       notifier({ ton: 'succes', titre: 'Visuel mis à jour.' });
     } catch (e) {
