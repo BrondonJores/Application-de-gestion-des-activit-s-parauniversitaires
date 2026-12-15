@@ -5,8 +5,10 @@ import { ApiError } from '../../api/client';
 import type { ClubMembre, User } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
 import { Avatar } from '../../components/Avatar';
-import { Erreur } from '../../components/Erreur';
+import { Confirmer } from '../../components/Confirmer';
+import { Modale } from '../../components/Modale';
 import { SelectUtilisateur } from '../../components/SelectUtilisateur';
+import { useNotifications } from '../../notifications/useNotifications';
 
 type Props = {
   clubId: string;
@@ -15,11 +17,15 @@ type Props = {
 
 export function SectionMembres({ clubId, ecriture }: Props) {
   const { token } = useAuth();
+  const { notifier } = useNotifications();
   const [membres, setMembres] = useState<ClubMembre[]>([]);
-  const [erreur, setErreur] = useState<string | null>(null);
   const [choix, setChoix] = useState<User | null>(null);
   const [fonction, setFonction] = useState('Membre');
   const [adhesion, setAdhesion] = useState(() => new Date().toISOString().slice(0, 10));
+  const [ajout, setAjout] = useState(false);
+  const [ajoutCours, setAjoutCours] = useState(false);
+  const [retrait, setRetrait] = useState<ClubMembre | null>(null);
+  const [retraitCours, setRetraitCours] = useState(false);
 
   const excluIds = useMemo(() => membres.map((m) => m.user.id), [membres]);
 
@@ -27,64 +33,96 @@ export function SectionMembres({ clubId, ecriture }: Props) {
     try {
       setMembres(await listeMembres(token, clubId));
     } catch {
-      setErreur('Chargement des membres impossible.');
+      notifier({ ton: 'erreur', titre: 'Chargement des membres impossible.' });
     }
   };
 
   useEffect(() => {
     listeMembres(token, clubId)
       .then(setMembres)
-      .catch(() => setErreur('Chargement des membres impossible.'));
-  }, [token, clubId]);
+      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement des membres impossible.' }));
+  }, [token, clubId, notifier]);
 
   const ajouter = async (event: FormEvent) => {
     event.preventDefault();
     if (!choix) {
-      setErreur('Choisissez un compte.');
+      notifier({ ton: 'alerte', titre: 'Choisissez un compte.' });
       return;
     }
+    setAjoutCours(true);
     try {
-      await ajouterMembre(token, clubId, { user_id: choix.id, fonction, date_adhesion: adhesion });
+      const compte = choix;
+      await ajouterMembre(token, clubId, { user_id: compte.id, fonction, date_adhesion: adhesion });
       setChoix(null);
       setFonction('Membre');
-      setErreur(null);
+      setAjout(false);
       await charger();
+      notifier({ ton: 'succes', titre: `« ${compte.prenom} ${compte.nom} » ajouté au club.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Ajout impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Ajout impossible.' });
+    } finally {
+      setAjoutCours(false);
     }
   };
 
   const basculer = async (membre: ClubMembre) => {
+    const statutSuivant = membre.statut === 'ACTIF' ? 'INACTIF' : 'ACTIF';
     try {
-      await modifierMembre(token, clubId, membre.id, {
-        statut: membre.statut === 'ACTIF' ? 'INACTIF' : 'ACTIF',
-      });
+      await modifierMembre(token, clubId, membre.id, { statut: statutSuivant });
       await charger();
+      notifier({
+        ton: 'succes',
+        titre:
+          statutSuivant === 'ACTIF'
+            ? `« ${membre.user.prenom} ${membre.user.nom} » réactivé.`
+            : `« ${membre.user.prenom} ${membre.user.nom} » désactivé.`,
+      });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Modification impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Modification impossible.' });
     }
   };
 
   const retirer = async (membre: ClubMembre) => {
-    if (!window.confirm(`Retirer ${membre.user.prenom} ${membre.user.nom} ?`)) {
-      return;
-    }
+    setRetraitCours(true);
     try {
       await retirerMembre(token, clubId, membre.id);
+      setRetrait(null);
       await charger();
+      notifier({ ton: 'succes', titre: `« ${membre.user.prenom} ${membre.user.nom} » retiré du club.` });
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'Retrait impossible.');
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Retrait impossible.' });
+    } finally {
+      setRetraitCours(false);
     }
   };
 
   return (
     <section>
       <h3>Membres ({membres.length})</h3>
-      <Erreur message={erreur} />
       {ecriture && (
-        <details className="pliable">
-          <summary>Ajouter un membre</summary>
-          <form onSubmit={ajouter} className="formulaire">
+        <div className="actions actions-entete">
+          <button type="button" onClick={() => setAjout(true)}>
+            Ajouter un membre
+          </button>
+        </div>
+      )}
+
+      {ajout && (
+        <Modale
+          titre="Ajouter un membre"
+          onFermer={() => setAjout(false)}
+          actions={
+            <>
+              <button type="button" className="secondaire" onClick={() => setAjout(false)} disabled={ajoutCours}>
+                Annuler
+              </button>
+              <button type="submit" form="ajouter-membre" disabled={ajoutCours} aria-busy={ajoutCours}>
+                Ajouter
+              </button>
+            </>
+          }
+        >
+          <form id="ajouter-membre" onSubmit={ajouter} className="formulaire">
             <label>
               Compte
               <SelectUtilisateur excluIds={excluIds} choix={choix} onChoisir={setChoix} />
@@ -97,9 +135,8 @@ export function SectionMembres({ clubId, ecriture }: Props) {
               Adhésion
               <input type="date" value={adhesion} onChange={(e) => setAdhesion(e.target.value)} required />
             </label>
-            <button type="submit">Ajouter</button>
           </form>
-        </details>
+        </Modale>
       )}
       <table className="liste">
         <thead>
@@ -135,7 +172,7 @@ export function SectionMembres({ clubId, ecriture }: Props) {
                   <button type="button" className="secondaire" onClick={() => basculer(m)}>
                     {m.statut === 'ACTIF' ? 'Désactiver' : 'Réactiver'}
                   </button>
-                  <button type="button" className="secondaire" onClick={() => retirer(m)}>
+                  <button type="button" className="secondaire" onClick={() => setRetrait(m)}>
                     Retirer
                   </button>
                 </td>
@@ -144,6 +181,17 @@ export function SectionMembres({ clubId, ecriture }: Props) {
           ))}
         </tbody>
       </table>
+
+      {retrait && (
+        <Confirmer
+          titre="Retirer ce membre ?"
+          message={`« ${retrait.user.prenom} ${retrait.user.nom} » ne fera plus partie du club.`}
+          confirmer="Retirer"
+          enCours={retraitCours}
+          onConfirmer={() => retirer(retrait)}
+          onFermer={() => setRetrait(null)}
+        />
+      )}
     </section>
   );
-}
+}
