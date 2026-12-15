@@ -121,3 +121,12 @@ vide, chaque action mutante avec toast, chaque commit vert (build+lint).
   remonte, états vides avec réinitialisation des filtres, page 404,
   mot de passe visible, session de chargement brandée, toasts avec
   action (« Voir… »).
+- **Finitions vague 2.** Squelettes + erreurs dans les listes, recherche
+  avec délai (350 ms), compteur notifications partagé temps réel,
+  déconnexion propre sur session expirée, toasts hors-ligne/en-ligne,
+  pagination avec plage (`1–15 sur 42`), autofocus login, contrôles
+  fin ≥ début, raccourci `/` vers la recherche, tableaux défilants sur
+  mobile, garde anti-perte sur la proposition.
+- **Personnalisation visuelle.** Aperçu calendrier sur fond d'image de
+  l'activité, bannière « club à l'honneur » (tirage quotidien parmi les
+  clubs avec visuel). Voir `22_PLAN_IA_LOCALE.md` pour l'assistant IA.
