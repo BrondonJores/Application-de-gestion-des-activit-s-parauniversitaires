@@ -19,7 +19,10 @@ export function Pagination({ page, pages, total, onPage }: Props) {
         type="button"
         className="secondaire"
         disabled={page <= 1}
-        onClick={() => onPage(page - 1)}
+        onClick={() => {
+          onPage(page - 1);
+          window.scrollTo({ top: 0 });
+        }}
         aria-label="Page précédente"
       >
         ← Précédent
@@ -31,7 +34,10 @@ export function Pagination({ page, pages, total, onPage }: Props) {
         type="button"
         className="secondaire"
         disabled={page >= pages}
-        onClick={() => onPage(page + 1)}
+        onClick={() => {
+          onPage(page + 1);
+          window.scrollTo({ top: 0 });
+        }}
         aria-label="Page suivante"
       >
         Suivant →

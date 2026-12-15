@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
@@ -11,6 +11,10 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+
+  useEffect(() => {
+    document.title = 'Connexion · Parauniversitaire';
+  }, []);
 
   const soumettre = async (event: FormEvent) => {
     event.preventDefault();

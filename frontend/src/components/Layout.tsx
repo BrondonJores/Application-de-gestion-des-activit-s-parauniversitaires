@@ -30,6 +30,29 @@ function Section({ titre, children }: { titre: string; children: ReactNode }) {
   );
 }
 
+const TITRES: [RegExp, string][] = [
+  [/^\/$/, 'Accueil'],
+  [/^\/login$/, 'Connexion'],
+  [/^\/clubs\/[^/]+$/, 'Détail club'],
+  [/^\/clubs$/, 'Clubs'],
+  [/^\/parrains\/[^/]+$/, 'Détail parrain'],
+  [/^\/parrains$/, 'Parrains'],
+  [/^\/activites\/nouvelle$/, 'Proposer une activité'],
+  [/^\/activites\/[^/]+$/, "Détail activité"],
+  [/^\/activites$/, 'Activités'],
+  [/^\/calendrier$/, 'Calendrier'],
+  [/^\/salles\/[^/]+$/, 'Détail salle'],
+  [/^\/salles$/, 'Salles'],
+  [/^\/reservations\/[^/]+$/, 'Détail réservation'],
+  [/^\/reservations$/, 'Réservations'],
+  [/^\/documents$/, 'Documents'],
+  [/^\/validations$/, 'Validations'],
+  [/^\/dashboard$/, 'Tableau de bord'],
+  [/^\/historique$/, 'Journal'],
+  [/^\/notifications$/, 'Notifications'],
+  [/^\/parametres$/, 'Paramètres'],
+];
+
 export function Layout() {
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
@@ -44,6 +67,12 @@ export function Layout() {
     window.addEventListener('scroll', lire, { passive: true });
     return () => window.removeEventListener('scroll', lire);
   }, []);
+
+  useEffect(() => {
+    const titre = TITRES.find(([motif]) => motif.test(pathname))?.[1] ?? 'Page';
+    document.title = `${titre} · Parauniversitaire`;
+    document.getElementById('contenu')?.focus({ preventScroll: true });
+  }, [pathname]);
   const initiales = `${user?.prenom?.[0] ?? ''}${user?.nom?.[0] ?? ''}`.toUpperCase() || '?';
 
   const quitter = async () => {
@@ -144,7 +173,7 @@ export function Layout() {
             </button>
           </div>
         </header>
-        <main id="contenu" className="contenu entree-route" key={pathname}>
+        <main id="contenu" className="contenu entree-route" key={pathname} tabIndex={-1}>
           <Outlet />
         </main>
         <footer className="pied">Plateforme de gestion des activités parauniversitaires</footer>

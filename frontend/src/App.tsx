@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { RequireAuth, RequireRole } from './auth/RequireAuth';
 import { Layout } from './components/Layout';
@@ -26,11 +27,22 @@ import { SalleDetail } from './pages/SalleDetail';
 import { Salles } from './pages/Salles';
 import { Validations } from './pages/Validations';
 
+function RemonterHaut() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
+
 function App() {
   return (
     <NotificationsProvider>
       <PreferencesProvider>
         <BrowserRouter>
+          <RemonterHaut />
           <AuthProvider>
             <Routes>
               <Route path="/login" element={<Login />} />

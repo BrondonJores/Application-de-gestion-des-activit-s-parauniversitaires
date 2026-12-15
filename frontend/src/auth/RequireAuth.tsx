@@ -6,7 +6,23 @@ export function RequireAuth() {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <p className="centre">Chargement de la session…</p>;
+    return (
+      <main className="connexion">
+        <div className="bloc-connexion">
+          <div className="bloc-marque">
+            <span className="monogramme" aria-hidden="true">
+              P
+            </span>
+            <strong>Parauniversitaire</strong>
+          </div>
+          <div className="squelette" aria-label="Chargement de la session">
+            <i />
+            <i />
+            <i />
+          </div>
+        </div>
+      </main>
+    );
   }
 
   if (!user) {
