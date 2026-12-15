@@ -71,9 +71,14 @@ export function Validations() {
         decision: decisionChoisie,
         commentaire: commentaire || undefined,
       });
+      const cibleId = cible.id;
       setCible(null);
       await charger();
-      notifier({ ton: 'succes', titre: `« ${cible.titre} » : ${decisionChoisie}.` });
+      notifier({
+        ton: 'succes',
+        titre: `« ${cible.titre} » : ${libelleStatut(decisionChoisie)}.`,
+        action: { etiquette: "Voir l'activité", lien: `/activites/${cibleId}` },
+      });
     } catch (e) {
       notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Décision impossible.' });
     } finally {

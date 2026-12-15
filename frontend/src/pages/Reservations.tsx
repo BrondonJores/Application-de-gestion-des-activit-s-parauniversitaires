@@ -84,7 +84,7 @@ export function Reservations() {
     setDemandeCours(true);
     try {
       const salleNom = salle.nom;
-      await creerReservation(token, {
+      const creee = await creerReservation(token, {
         salle_id: salle.id,
         activite_id: activite?.id ?? undefined,
         date_debut: debut,
@@ -97,7 +97,11 @@ export function Reservations() {
       setDemande(false);
       setPage(1);
       await charger(1);
-      notifier({ ton: 'succes', titre: `Demande envoyée pour « ${salleNom} ».` });
+      notifier({
+        ton: 'succes',
+        titre: `Demande envoyée pour « ${salleNom} ».`,
+        action: { etiquette: 'Voir la demande', lien: `/reservations/${creee.id}` },
+      });
     } catch (e) {
       notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Demande impossible.' });
     } finally {

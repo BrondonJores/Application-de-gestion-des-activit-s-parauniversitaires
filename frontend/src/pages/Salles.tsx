@@ -65,7 +65,7 @@ export function Salles() {
     setCreationCours(true);
     try {
       const nomCree = nom;
-      await creerSalle(token, {
+      const creee = await creerSalle(token, {
         nom: nomCree,
         type: typeNouveau,
         capacite: capacite === '' ? undefined : Number(capacite),
@@ -75,7 +75,11 @@ export function Salles() {
       setCreation(false);
       setPage(1);
       await charger(1);
-      notifier({ ton: 'succes', titre: `Salle « ${nomCree} » créée.` });
+      notifier({
+        ton: 'succes',
+        titre: `Salle « ${nomCree} » créée.`,
+        action: { etiquette: 'Voir la salle', lien: `/salles/${creee.id}` },
+      });
     } catch (e) {
       notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Création impossible.' });
     } finally {

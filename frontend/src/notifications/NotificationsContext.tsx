@@ -25,7 +25,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     (toast: NouveauToast) => {
       compteur.current += 1;
       const id = compteur.current;
-      const entree: ToastEntree = { id, ton: toast.ton, titre: toast.titre, message: toast.message };
+      const entree: ToastEntree = { id, ton: toast.ton, titre: toast.titre, message: toast.message, action: toast.action };
       setToasts((actuels) => [...actuels, entree].slice(-MAX_TOASTS));
       const duree = toast.duree === undefined ? (toast.ton === 'erreur' ? DUREE_ERREUR : DUREE_DEFAUT) : toast.duree;
       if (duree !== null) {

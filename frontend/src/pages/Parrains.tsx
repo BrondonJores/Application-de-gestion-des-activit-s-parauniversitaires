@@ -60,7 +60,7 @@ export function Parrains() {
       const nomCree = nom;
       const prenomCree = prenom;
       const typeCree = type;
-      await creerParrain(token, { nom: nomCree, prenom: prenomCree, type: typeCree });
+      const cree = await creerParrain(token, { nom: nomCree, prenom: prenomCree, type: typeCree });
       setNom('');
       setPrenom('');
       setCreation(false);
@@ -72,7 +72,11 @@ export function Parrains() {
           : typeCree === 'PARRAIN'
             ? `Parrain « ${prenomCree} ${nomCree} » ajouté.`
             : `Contact « ${prenomCree} ${nomCree} » ajouté.`;
-      notifier({ ton: 'succes', titre: etiquette });
+      notifier({
+        ton: 'succes',
+        titre: etiquette,
+        action: { etiquette: 'Voir la fiche', lien: `/parrains/${cree.id}` },
+      });
     } catch (e) {
       notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Création impossible.' });
     } finally {

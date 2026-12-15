@@ -51,13 +51,17 @@ export function Clubs() {
     setCreationCours(true);
     try {
       const nomCree = nom;
-      await creerClub(token, { nom: nomCree, sigle: sigle || undefined });
+      const cree = await creerClub(token, { nom: nomCree, sigle: sigle || undefined });
       setNom('');
       setSigle('');
       setCreation(false);
       setPage(1);
       setListe(await listeClubs(token, { search, statut, page: 1 }));
-      notifier({ ton: 'succes', titre: `Club « ${nomCree} » créé.` });
+      notifier({
+        ton: 'succes',
+        titre: `Club « ${nomCree} » créé.`,
+        action: { etiquette: 'Voir le club', lien: `/clubs/${cree.id}` },
+      });
     } catch (e) {
       notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Création impossible.' });
     } finally {

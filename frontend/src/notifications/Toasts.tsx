@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Icone } from '../components/Icone';
 import type { TonToast } from './notificationsState';
 import { useNotifications } from './useNotifications';
@@ -24,6 +25,11 @@ export function Toasts() {
           <div className="toast-texte">
             <strong>{toast.titre}</strong>
             {toast.message && <p>{toast.message}</p>}
+            {toast.action && (
+              <Link to={toast.action.lien} className="toast-action" onClick={() => retirer(toast.id)}>
+                {toast.action.etiquette} →
+              </Link>
+            )}
           </div>
           <button type="button" className="toast-fermer" onClick={() => retirer(toast.id)} aria-label="Fermer la notification">
             <Icone nom="fermer" />

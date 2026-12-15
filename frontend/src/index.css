@@ -2382,6 +2382,13 @@ a.stat {
   color: var(--muted);
 }
 
+.toast-action {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
 .toast-fermer,
 .modale-fermer {
   flex: none;
