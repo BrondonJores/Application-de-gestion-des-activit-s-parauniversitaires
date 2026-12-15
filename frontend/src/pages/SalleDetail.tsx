@@ -10,6 +10,7 @@ import { MonogrammeClub } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
 import { Confirmer } from '../components/Confirmer';
 import { Icone } from '../components/Icone';
+import { formaterDate } from '../components/dates';
 import { Modale } from '../components/Modale';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -354,8 +355,8 @@ export function SalleDetail() {
             <tbody>
               {creneaux.map((c) => (
                 <tr key={c.id}>
-                  <td>{c.date_debut}</td>
-                  <td>{c.date_fin}</td>
+                  <td>{formaterDate(c.date_debut)}</td>
+                  <td>{formaterDate(c.date_fin)}</td>
                   <td>
                     <span className={`badge st-${c.statut}`}>{c.statut}</span>
                   </td>

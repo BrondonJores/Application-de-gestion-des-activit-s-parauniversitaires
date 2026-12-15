@@ -3,6 +3,7 @@ import { trombinoscope } from '../../api/clubs';
 import type { Trombinoscope } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
 import { Avatar } from '../../components/Avatar';
+import { formaterJour } from '../../components/dates';
 import { useNotifications } from '../../notifications/useNotifications';
 
 export function SectionTrombinoscope({ clubId }: { clubId: string }) {
@@ -53,7 +54,7 @@ export function SectionTrombinoscope({ clubId }: { clubId: string }) {
                     </span>
                   </td>
                   <td>{m.fonction}</td>
-                  <td>{m.date_adhesion}</td>
+                  <td>{formaterJour(m.date_adhesion)}</td>
                 </tr>
               ))}
             </tbody>

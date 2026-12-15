@@ -15,6 +15,7 @@ import { useAuth } from '../auth/useAuth';
 import { Avatar, MonogrammeClub } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
 import { Modale } from '../components/Modale';
+import { formaterDate } from '../components/dates';
 import { useNotifications } from '../notifications/useNotifications';
 
 export function ReservationDetail() {
@@ -119,7 +120,7 @@ export function ReservationDetail() {
               {reservation.salle.nom} <span className={`badge st-${reservation.statut}`}>{reservation.statut}</span>
             </h2>
             <p>
-              {reservation.date_debut} → {reservation.date_fin}
+              {formaterDate(reservation.date_debut)} → {formaterDate(reservation.date_fin)}
             </p>
           </div>
         </div>
@@ -217,7 +218,7 @@ export function ReservationDetail() {
         <div className="ligne-reglage">
           <span>Créneau</span>
           <strong>
-            {reservation.date_debut} → {reservation.date_fin}
+            {formaterDate(reservation.date_debut)} → {formaterDate(reservation.date_fin)}
           </strong>
         </div>
         <div className="ligne-reglage">

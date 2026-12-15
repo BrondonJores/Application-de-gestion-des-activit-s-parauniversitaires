@@ -10,6 +10,7 @@ import { ApiError } from '../api/client';
 import type { NotificationRecue, Paginated } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { Confirmer } from '../components/Confirmer';
+import { DateRelative } from '../components/DateRelative';
 import { Icone } from '../components/Icone';
 import { Pagination } from '../components/Pagination';
 import { useNotifications } from '../notifications/useNotifications';
@@ -149,7 +150,9 @@ export function Notifications() {
                     </span>
                   </span>
                 </td>
-                <td>{n.created_at}</td>
+                <td>
+                  <DateRelative valeur={n.created_at} />
+                </td>
                 <td className="actions">
                   {n.lien && <Link to={n.lien}>Ouvrir</Link>}
                   {!n.lue && (

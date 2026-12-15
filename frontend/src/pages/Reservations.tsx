@@ -17,6 +17,7 @@ import { Modale } from '../components/Modale';
 import { Pagination } from '../components/Pagination';
 import { SelectActivite } from '../components/SelectActivite';
 import { SelectSalle } from '../components/SelectSalle';
+import { formaterDate } from '../components/dates';
 import { useNotifications } from '../notifications/useNotifications';
 
 const STATUTS = ['', 'DEMANDEE', 'CONFIRMEE', 'REFUSEE', 'ANNULEE'];
@@ -220,7 +221,7 @@ export function Reservations() {
                 <Link to={`/salles/${r.salle.id}`}>{r.salle.nom}</Link>
               </td>
               <td>
-                {r.date_debut} → {r.date_fin}
+                {formaterDate(r.date_debut)} → {formaterDate(r.date_fin)}
               </td>
               <td>
                 <span className={`badge st-${r.statut}`}>{r.statut}</span>

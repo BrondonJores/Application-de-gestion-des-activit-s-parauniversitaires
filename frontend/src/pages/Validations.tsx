@@ -6,6 +6,7 @@ import { ApiError } from '../api/client';
 import type { Activite } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { Modale } from '../components/Modale';
+import { formaterDate } from '../components/dates';
 import { useNotifications } from '../notifications/useNotifications';
 
 const DECISIONS = ['VALIDEE', 'REJETEE', 'MISE_EN_VERIFICATION'];
@@ -103,7 +104,7 @@ export function Validations() {
                   <Link to={`/activites/${a.id}`}>{a.titre}</Link>
                 </td>
                 <td>{a.club.nom}</td>
-                <td>{a.date_debut}</td>
+                <td>{formaterDate(a.date_debut)}</td>
                 <td className="actions">
                   <button type="button" onClick={() => ouvrir(a)}>
                     Décider

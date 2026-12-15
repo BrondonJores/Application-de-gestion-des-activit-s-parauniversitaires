@@ -5,7 +5,9 @@ import type { Dashboard } from '../api/types';
 import { peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { Avatar, MonogrammeClub } from '../components/Avatar';
+import { DateRelative } from '../components/DateRelative';
 import { Icone } from '../components/Icone';
+import { formaterDate } from '../components/dates';
 import { useNotifications } from '../notifications/useNotifications';
 
 const ORDRE_ACTIVITES = ['PROPOSEE', 'EN_VERIFICATION', 'VALIDEE', 'REJETEE', 'EN_COURS', 'TERMINEE', 'ARCHIVEE'];
@@ -173,7 +175,7 @@ export function TableauDeBord() {
                         <span>{a.club.nom}</span>
                       </span>
                     </td>
-                    <td>{a.date_debut}</td>
+                    <td>{formaterDate(a.date_debut)}</td>
                     <td>
                       <span className={`badge st-${a.statut}`}>{a.statut}</span>
                     </td>
@@ -238,7 +240,9 @@ export function TableauDeBord() {
               <tbody>
                 {apercu.dernier_historique.map((h) => (
                   <tr key={h.id}>
-                    <td>{h.created_at}</td>
+                    <td>
+                      <DateRelative valeur={h.created_at} />
+                    </td>
                     <td>
                       {h.entite} #{h.entite_id}
                     </td>

@@ -5,6 +5,7 @@ import type { Activite, Club, Paginated } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { Pagination } from '../components/Pagination';
 import { SelectClub } from '../components/SelectClub';
+import { formaterDate } from '../components/dates';
 import { useNotifications } from '../notifications/useNotifications';
 
 const STATUTS = ['', 'PROPOSEE', 'EN_VERIFICATION', 'VALIDEE', 'REJETEE', 'EN_COURS', 'TERMINEE', 'ARCHIVEE'];
@@ -90,7 +91,7 @@ export function Activites() {
                 <Link to={`/activites/${a.id}`}>{a.titre}</Link>
               </td>
               <td>{a.club.nom}</td>
-              <td>{a.date_debut}</td>
+              <td>{formaterDate(a.date_debut)}</td>
               <td>
                 <span className={`badge st-${a.statut}`}>{a.statut}</span>
               </td>

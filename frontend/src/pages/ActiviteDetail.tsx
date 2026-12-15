@@ -20,6 +20,7 @@ import { Avatar, MonogrammeClub } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
 import { Confirmer } from '../components/Confirmer';
 import { Icone } from '../components/Icone';
+import { formaterDate } from '../components/dates';
 import { Modale } from '../components/Modale';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -253,9 +254,9 @@ export function ActiviteDetail() {
             <p className="sous-titre">
               <Link to={`/clubs/${activite.club.id}`}>{activite.club.nom}</Link>
               {' · '}
-              <time dateTime={activite.date_debut ?? undefined}>{activite.date_debut}</time>
+              <time dateTime={activite.date_debut ?? undefined}>{formaterDate(activite.date_debut)}</time>
               {' → '}
-              <time dateTime={activite.date_fin ?? undefined}>{activite.date_fin}</time>
+              <time dateTime={activite.date_fin ?? undefined}>{formaterDate(activite.date_fin)}</time>
               {activite.lieu && ` · ${activite.lieu}`}
               {activite.salle && (
                 <>
@@ -470,7 +471,7 @@ export function ActiviteDetail() {
           <tbody>
             {(activite.validations ?? []).map((v) => (
               <tr key={v.id}>
-                <td>{v.date_decision}</td>
+                <td>{formaterDate(v.date_decision)}</td>
                 <td>
                   <span className={`badge st-${v.decision}`}>{v.decision}</span>
                 </td>

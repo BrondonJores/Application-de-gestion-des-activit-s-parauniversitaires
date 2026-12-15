@@ -3,6 +3,7 @@ import { listeHistorique } from '../api/pilotage';
 import type { HistoriqueEntree, Paginated } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { Avatar } from '../components/Avatar';
+import { DateRelative } from '../components/DateRelative';
 import { Pagination } from '../components/Pagination';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -57,7 +58,9 @@ export function Historique() {
         <tbody>
           {(liste?.data ?? []).map((h) => (
             <tr key={h.id}>
-              <td>{h.created_at}</td>
+              <td>
+                <DateRelative valeur={h.created_at} />
+              </td>
               <td>
                 {h.entite} #{h.entite_id}
               </td>
