@@ -1,0 +1,75 @@
+# Audit UX — modernisation (toasts, modales, pages détail)
+
+Date : 2026-12-15. Périmètre : `frontend/` React + comparaison avec
+`think-tank-backend` (Filament 4.2). Méthode : lecture du code et relevés
+`grep` (preuves entre parenthèses).
+
+## 1. Constats chiffrés
+
+- **12 formulaires inline dans des `<details className="pliable">`** : création et
+  édition mélangées aux listes (`Clubs`, `Salles`, `Reservations`, `Parrains`,
+  `Activites`, `Documents`, `Validations`, `ActiviteDetail`, `ClubDetail`,
+  `SectionMembres`, `SectionBureaux`, `SectionParrainages`, `SectionPrix`).
+  Conséquences : pages « fourre-tout » (jusqu'à ~300 lignes), pas de focus
+  géré, fermeture en cliquant ailleurs impossible, historique navigateur muet.
+- **9 `window.confirm()` natifs** pour les suppressions/retraits. Bloquants,
+  non stylés, inaccessibles au clavier avancé, pas de contexte.
+- **2 routes détail sur 7 entités** : seuls `/clubs/:id` et `/activites/:id`
+  existent. Salles, parrains, réservations, documents, historique : listes
+  + panneaux inline, pas d'URL partageable, pas de vue focalisée.
+- **0 toast, 0 modale générique**. Succès = silence (simple re-fetch),
+  erreurs = bloc `.erreur` inline uniquement (`Erreur` dans 17 fichiers).
+  L'utilisateur n'a aucune confirmation visible de ses actions.
+- **1 seul dialogue accessible** : `PanneauJour` (focus, `Escape`, restauration
+  du focus, `role="dialog"`). C'est la base saine pour généraliser.
+
+## 2. Ce qu'on récupère du think tank (Filament 4.2)
+
+Relevé dans `think-tank-backend/app` :
+
+1. **Toast systématique après chaque action** :
+   `Notification::make()->success()->title()->body()->send()` (13 usages).
+   Jamais de succès silencieux.
+2. **Actions en modales** : `ViewAction` / `EditAction` / `DeleteAction` par
+   ligne, formulaires custom (`->form([...])`), `->modalWidth()`,
+   `->requiresConfirmation()` pour les destructives.
+3. **Notifications persistantes** : modèle (`user`, `type`, `title`,
+   `is_read`, `created_at`) + services (`markAsRead`, `markAllAsRead`,
+   `delete`) + écran de gestion. Double étage : toast éphémère + centre persistant.
+4. **Navigation groupée et widgets** : déjà partiellement en place chez nous
+   (sections sidebar, stats d'accueil).
+
+Notre backend (Laravel) n'a **aucun système de notification** : à construire.
+
+## 3. Cible
+
+- `notifier({ ton, titre, message })` utilisable depuis n'importe quelle page ;
+  tons `succes/erreur/info/alerte`, auto-fermeture, `aria-live`, réduit si
+  `prefers-reduced-motion`.
+- Composant `Modale` générique (partant de `PanneauJour`) : tailles,
+  `Escape`, restauration du focus, `aria-modal`.
+- `Confirmer` remplaçant les 9 `window.confirm`.
+- Formulaires de création/édition migrés des pliables vers modales.
+- Pages détail : salles, parrains, réservations (+ documents/historique à cadrer).
+- Centre de notifications persistantes (migration + API + cloche header).
+
+## 4. Règles UX retenues
+
+- Erreur de **formulaire** → message inline près du champ (contexte conservé).
+- **Succès** ou erreur d'**action** → toast (jamais de succès silencieux).
+- Action **destructive** → modale de confirmation (jamais `window.confirm`).
+- Création/édition → modale, sauf écrans dédiés complexes (détail activité).
+
+## 5. Plan par phases (1 commit par micro-étape, build+lint par commit)
+
+- **P1 — fondations (front seul)** : extraction `Icone`, contexte + viewport
+  de toasts + CSS, `Modale` générique + `Confirmer`, 1 page migrée en référence.
+- **P2 — migration** : les 12 pliables → modales/boutons d'action, les 9
+  confirms → `Confirmer`, toasts de succès partout. Page par page, commit par page.
+- **P3 — pages détail** : `/salles/:id` (créneaux), `/parrains/:id`,
+  `/reservations/:id`, allègement des listes.
+- **P4 — notifications persistantes** : migration `notifications`, API
+  (liste, tout-marquer-lu, supprimer), cloche dans la barre, écran de gestion.
+
+Critère d'acceptation global : `grep -rn "window.confirm\|<details" pages/`
+vide, chaque action mutante avec toast, chaque commit vert (build+lint).
