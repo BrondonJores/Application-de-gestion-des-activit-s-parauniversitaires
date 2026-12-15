@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import type { CSSProperties, FormEvent } from 'react';
+import type { ChangeEvent, CSSProperties, FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   archiverActivite,
   demarrerActivite,
   detailActivite,
+  envoyerImageActivite,
   modifierActivite,
+  retirerImageActivite,
   supprimerActivite,
   terminerActivite,
   validerActivite,
@@ -17,12 +19,15 @@ import { useAuth } from '../auth/useAuth';
 import { Avatar, MonogrammeClub } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
 import { Confirmer } from '../components/Confirmer';
+import { Icone } from '../components/Icone';
 import { Modale } from '../components/Modale';
 import { useNotifications } from '../notifications/useNotifications';
 
 const DECISIONS = ['VALIDEE', 'REJETEE', 'MISE_EN_VERIFICATION'];
 
 const ETAPES = ['PROPOSEE', 'EN_VERIFICATION', 'VALIDEE', 'EN_COURS', 'TERMINEE', 'ARCHIVEE'];
+
+const POIDS_MAX = 2 * 1024 * 1024;
 
 const pourSaisie = (d: string | null) => (d ?? '').replace(' ', 'T');
 
@@ -36,6 +41,8 @@ export function ActiviteDetail() {
 
   const [titre, setTitre] = useState('');
   const [lieu, setLieu] = useState('');
+  const [description, setDescription] = useState('');
+  const [budget, setBudget] = useState('');
   const [debut, setDebut] = useState('');
   const [fin, setFin] = useState('');
   const [decision, setDecision] = useState('VALIDEE');
@@ -45,6 +52,9 @@ export function ActiviteDetail() {
   const [editionCours, setEditionCours] = useState(false);
   const [suppression, setSuppression] = useState(false);
   const [suppressionCours, setSuppressionCours] = useState(false);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [apercu, setApercu] = useState<string | null>(null);
+  const [visuelCours, setVisuelCours] = useState(false);
 
   useEffect(() => {
     detailActivite(token, id)
@@ -52,6 +62,8 @@ export function ActiviteDetail() {
         setActivite(a);
         setTitre(a.titre);
         setLieu(a.lieu ?? '');
+        setDescription(a.description ?? '');
+        setBudget(a.budget_previsionnel ?? '');
         setDebut(pourSaisie(a.date_debut));
         setFin(pourSaisie(a.date_fin));
       })
@@ -60,6 +72,16 @@ export function ActiviteDetail() {
         notifier({ ton: 'erreur', titre: 'Activité introuvable.' });
       });
   }, [token, id, notifier]);
+
+  useEffect(() => {
+    if (!photo) {
+      setApercu(null);
+      return;
+    }
+    const url = URL.createObjectURL(photo);
+    setApercu(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
 
   if (!activite) {
     return (
@@ -100,7 +122,15 @@ export function ActiviteDetail() {
     event.preventDefault();
     setEditionCours(true);
     const ok = await agir(
-      () => modifierActivite(token, activite.id, { titre, lieu, date_debut: debut, date_fin: fin }),
+      () =>
+        modifierActivite(token, activite.id, {
+          titre,
+          lieu,
+          description,
+          budget_previsionnel: budget === '' ? undefined : Number(budget),
+          date_debut: debut,
+          date_fin: fin,
+        }),
       'Activité mise à jour.',
     );
     setEditionCours(false);
@@ -142,6 +172,50 @@ export function ActiviteDetail() {
     }
   };
 
+  const choisirPhoto = (event: ChangeEvent<HTMLInputElement>) => {
+    const fichier = event.target.files?.[0] ?? null;
+    if (!fichier) {
+      return;
+    }
+    if (!fichier.type.startsWith('image/')) {
+      notifier({ ton: 'alerte', titre: 'Choisissez un fichier image.' });
+      return;
+    }
+    if (fichier.size > POIDS_MAX) {
+      notifier({ ton: 'alerte', titre: 'Image trop lourde (2 Mo maximum).' });
+      return;
+    }
+    setPhoto(fichier);
+  };
+
+  const enregistrerVisuel = async () => {
+    if (!photo) {
+      return;
+    }
+    setVisuelCours(true);
+    try {
+      setActivite(await envoyerImageActivite(token, activite.id, photo));
+      setPhoto(null);
+      notifier({ ton: 'succes', titre: 'Visuel mis à jour.' });
+    } catch (e) {
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Envoi impossible.' });
+    } finally {
+      setVisuelCours(false);
+    }
+  };
+
+  const retirerVisuel = async () => {
+    setVisuelCours(true);
+    try {
+      setActivite(await retirerImageActivite(token, activite.id));
+      notifier({ ton: 'succes', titre: 'Visuel retiré.' });
+    } catch (e) {
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Action impossible.' });
+    } finally {
+      setVisuelCours(false);
+    }
+  };
+
   return (
     <>
       <section>
@@ -156,7 +230,15 @@ export function ActiviteDetail() {
             <li aria-current="page">{activite.titre}</li>
           </ol>
         </nav>
-        <div className="couverture-club" style={{ '--teinte': teinteDepuis(activite.club.nom) } as CSSProperties}>
+        <div
+          className={`couverture-club${activite.image_url ? ' avec-image' : ''}`}
+          style={
+            {
+              '--teinte': teinteDepuis(activite.club.nom),
+              ...(activite.image_url ? { backgroundImage: `url(${activite.image_url})` } : {}),
+            } as CSSProperties
+          }
+        >
           <MonogrammeClub nom={activite.club.nom} />
           <div>
             <h2>
@@ -261,6 +343,14 @@ export function ActiviteDetail() {
                 <input value={lieu} onChange={(e) => setLieu(e.target.value)} maxLength={255} />
               </label>
               <label>
+                Description
+                <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+              </label>
+              <label>
+                Budget prévisionnel
+                <input type="number" min={0} step="0.01" value={budget} onChange={(e) => setBudget(e.target.value)} />
+              </label>
+              <label>
                 Début
                 <input type="datetime-local" value={debut} onChange={(e) => setDebut(e.target.value)} />
               </label>
@@ -284,6 +374,39 @@ export function ActiviteDetail() {
           />
         )}
       </section>
+
+      {modifiable && (
+        <section className="carte" aria-label="Visuel">
+          <h3>Visuel</h3>
+          <div className="cadre-photo">
+            {apercu || activite.image_url ? (
+              <img src={apercu ?? activite.image_url ?? ''} alt="Visuel de l'activité" className="apercu-photo" />
+            ) : (
+              <div className="photo-vide" aria-hidden="true">
+                <Icone nom="image" />
+                <span>Aucun visuel</span>
+              </div>
+            )}
+            <div className="actions-photo">
+              <label className="bouton-fichier">
+                <input type="file" accept="image/*" onChange={choisirPhoto} />
+                {activite.image_url || photo ? 'Remplacer' : 'Choisir une image'}
+              </label>
+              {photo && (
+                <button type="button" onClick={enregistrerVisuel} disabled={visuelCours} aria-busy={visuelCours}>
+                  Enregistrer
+                </button>
+              )}
+              {!photo && activite.image_url && (
+                <button type="button" className="secondaire" onClick={retirerVisuel} disabled={visuelCours}>
+                  Retirer
+                </button>
+              )}
+            </div>
+            <p className="sous-titre">JPG ou PNG, 2 Mo maximum.</p>
+          </div>
+        </section>
+      )}
 
       <section>
         <h3>Pilotage</h3>
