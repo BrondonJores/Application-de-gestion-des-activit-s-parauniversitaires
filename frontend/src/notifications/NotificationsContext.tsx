@@ -44,7 +44,6 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
   const rafraichirCompteur = useCallback(() => {
     if (!token) {
-      setNonLues(0);
       return;
     }
     compteurNotifications(token)
@@ -53,10 +52,26 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   }, [token]);
 
   useEffect(() => {
-    rafraichirCompteur();
-    const minuteur = setInterval(rafraichirCompteur, RAFRAICHIR_COMPTEUR_MS);
-    return () => clearInterval(minuteur);
-  }, [rafraichirCompteur, pathname]);
+    if (!token) {
+      return;
+    }
+    let actif = true;
+    const lire = () => {
+      compteurNotifications(token)
+        .then((compte) => {
+          if (actif) {
+            setNonLues(compte.non_lues);
+          }
+        })
+        .catch(() => {});
+    };
+    lire();
+    const minuteur = setInterval(lire, RAFRAICHIR_COMPTEUR_MS);
+    return () => {
+      actif = false;
+      clearInterval(minuteur);
+    };
+  }, [token, pathname]);
 
   useEffect(() => {
     const registres = minuteurs.current;
