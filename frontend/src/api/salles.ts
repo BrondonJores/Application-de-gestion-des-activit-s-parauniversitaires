@@ -36,6 +36,16 @@ export function supprimerSalle(token: string | null, id: number): Promise<void> 
   return apiFetch(`/salles/${id}`, { method: 'DELETE', token });
 }
 
+export function envoyerImageSalle(token: string | null, id: number, image: File): Promise<Salle> {
+  const donnees = new FormData();
+  donnees.append('image', image);
+  return apiFetch(`/salles/${id}/image`, { method: 'POST', body: donnees, token });
+}
+
+export function retirerImageSalle(token: string | null, id: number): Promise<Salle> {
+  return apiFetch(`/salles/${id}/image`, { method: 'DELETE', token });
+}
+
 export function disponibilites(
   token: string | null,
   salleId: number,

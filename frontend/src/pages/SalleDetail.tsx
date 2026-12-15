@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { CSSProperties, FormEvent } from 'react';
+import type { ChangeEvent, CSSProperties, FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { detailSalle, disponibilites, modifierSalle, supprimerSalle } from '../api/salles';
+import { detailSalle, disponibilites, envoyerImageSalle, modifierSalle, retirerImageSalle, supprimerSalle } from '../api/salles';
 import { ApiError } from '../api/client';
 import type { Reservation, Salle } from '../api/types';
 import { peutGererSalles } from '../auth/droits';
@@ -9,10 +9,13 @@ import { useAuth } from '../auth/useAuth';
 import { MonogrammeClub } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
 import { Confirmer } from '../components/Confirmer';
+import { Icone } from '../components/Icone';
 import { Modale } from '../components/Modale';
 import { useNotifications } from '../notifications/useNotifications';
 
 const TYPES = ['SALLE', 'AMPHI', 'ESPACE_EXTERIEUR', 'AUTRE'];
+
+const POIDS_MAX = 2 * 1024 * 1024;
 
 export function SalleDetail() {
   const { id = '' } = useParams();
@@ -31,6 +34,9 @@ export function SalleDetail() {
   const [editionCours, setEditionCours] = useState(false);
   const [suppression, setSuppression] = useState(false);
   const [suppressionCours, setSuppressionCours] = useState(false);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [apercu, setApercu] = useState<string | null>(null);
+  const [visuelCours, setVisuelCours] = useState(false);
 
   const ecriture = peutGererSalles(user);
   const salleId = Number(id);
@@ -52,6 +58,14 @@ export function SalleDetail() {
       .then(setCreneaux)
       .catch(() => notifier({ ton: 'erreur', titre: 'Chargement des créneaux impossible.' }));
   }, [token, salleId, notifier]);
+
+  useEffect(() => {
+    return () => {
+      if (apercu) {
+        URL.revokeObjectURL(apercu);
+      }
+    };
+  }, [apercu]);
 
   if (!salle) {
     return (
@@ -115,6 +129,58 @@ export function SalleDetail() {
     }
   };
 
+  const choisirPhoto = (event: ChangeEvent<HTMLInputElement>) => {
+    const fichier = event.target.files?.[0] ?? null;
+    if (!fichier) {
+      return;
+    }
+    if (!fichier.type.startsWith('image/')) {
+      notifier({ ton: 'alerte', titre: 'Choisissez un fichier image.' });
+      return;
+    }
+    if (fichier.size > POIDS_MAX) {
+      notifier({ ton: 'alerte', titre: 'Image trop lourde (2 Mo maximum).' });
+      return;
+    }
+    if (apercu) {
+      URL.revokeObjectURL(apercu);
+    }
+    setApercu(URL.createObjectURL(fichier));
+    setPhoto(fichier);
+  };
+
+  const enregistrerVisuel = async () => {
+    if (!photo) {
+      return;
+    }
+    setVisuelCours(true);
+    try {
+      setSalle(await envoyerImageSalle(token, salle.id, photo));
+      if (apercu) {
+        URL.revokeObjectURL(apercu);
+      }
+      setApercu(null);
+      setPhoto(null);
+      notifier({ ton: 'succes', titre: 'Visuel mis à jour.' });
+    } catch (e) {
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Envoi impossible.' });
+    } finally {
+      setVisuelCours(false);
+    }
+  };
+
+  const retirerVisuel = async () => {
+    setVisuelCours(true);
+    try {
+      setSalle(await retirerImageSalle(token, salle.id));
+      notifier({ ton: 'succes', titre: 'Visuel retiré.' });
+    } catch (e) {
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Action impossible.' });
+    } finally {
+      setVisuelCours(false);
+    }
+  };
+
   return (
     <>
       <section>
@@ -129,7 +195,15 @@ export function SalleDetail() {
             <li aria-current="page">{salle.nom}</li>
           </ol>
         </nav>
-        <div className="couverture-club" style={{ '--teinte': teinteDepuis(salle.nom) } as CSSProperties}>
+        <div
+          className={`couverture-club${salle.image_url ? ' avec-image' : ''}`}
+          style={
+            {
+              '--teinte': teinteDepuis(salle.nom),
+              ...(salle.image_url ? { backgroundImage: `url(${salle.image_url})` } : {}),
+            } as CSSProperties
+          }
+        >
           <MonogrammeClub nom={salle.nom} />
           <div>
             <h2>
@@ -209,6 +283,39 @@ export function SalleDetail() {
           />
         )}
       </section>
+
+      {ecriture && (
+        <section className="carte" aria-label="Visuel">
+          <h3>Visuel</h3>
+          <div className="cadre-photo">
+            {apercu || salle.image_url ? (
+              <img src={apercu ?? salle.image_url ?? ''} alt="Visuel de la salle" className="apercu-photo" />
+            ) : (
+              <div className="photo-vide" aria-hidden="true">
+                <Icone nom="image" />
+                <span>Aucun visuel</span>
+              </div>
+            )}
+            <div className="actions-photo">
+              <label className="bouton-fichier">
+                <input type="file" accept="image/*" onChange={choisirPhoto} />
+                {salle.image_url || photo ? 'Remplacer' : 'Choisir une image'}
+              </label>
+              {photo && (
+                <button type="button" onClick={enregistrerVisuel} disabled={visuelCours} aria-busy={visuelCours}>
+                  Enregistrer
+                </button>
+              )}
+              {!photo && salle.image_url && (
+                <button type="button" className="secondaire" onClick={retirerVisuel} disabled={visuelCours}>
+                  Retirer
+                </button>
+              )}
+            </div>
+            <p className="sous-titre">JPG ou PNG, 2 Mo maximum.</p>
+          </div>
+        </section>
+      )}
 
       <section className="carte" aria-label="Informations">
         <h3>Informations</h3>
