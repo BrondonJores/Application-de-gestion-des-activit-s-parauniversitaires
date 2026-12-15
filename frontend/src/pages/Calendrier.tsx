@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom';
 import { listeActivites } from '../api/activites';
 import type { Activite } from '../api/types';
 import { useAuth } from '../auth/useAuth';
-import { Erreur } from '../components/Erreur';
 import { PanneauJour } from '../components/PanneauJour';
 import { teinteDepuis } from '../components/teinte';
+import { useNotifications } from '../notifications/useNotifications';
 
 const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const STATUTS = ['', 'PROPOSEE', 'EN_VERIFICATION', 'VALIDEE', 'REJETEE', 'EN_COURS', 'TERMINEE', 'ARCHIVEE'];
@@ -21,11 +21,11 @@ function heure(dateDebut: string | null): string {
 
 export function Calendrier() {
   const { token } = useAuth();
+  const { notifier } = useNotifications();
   const [annee, setAnnee] = useState(() => new Date().getFullYear());
   const [mois, setMois] = useState(() => new Date().getMonth());
   const [statut, setStatut] = useState('');
   const [activites, setActivites] = useState<Activite[]>([]);
-  const [erreur, setErreur] = useState<string | null>(null);
   const [selectionne, setSelectionne] = useState<string | null>(null);
   const [panneau, setPanneau] = useState<string | null>(null);
   const [aujourdhui] = useState(() => cleJour(new Date()));
@@ -50,10 +50,9 @@ export function Calendrier() {
     charger()
       .then((data) => {
         setActivites(data);
-        setErreur(null);
       })
-      .catch(() => setErreur('Chargement impossible.'));
-  }, [token, annee, mois, statut]);
+      .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
+  }, [token, annee, mois, statut, notifier]);
 
   const decaler = (delta: number) => {
     const d = new Date(annee, mois + delta, 1);
@@ -111,7 +110,6 @@ export function Calendrier() {
   return (
     <section onKeyDown={touchesMois}>
       <h2>Calendrier global</h2>
-      <Erreur message={erreur} />
       <div className="barre-outils">
         <button type="button" className="secondaire" onClick={() => decaler(-1)} aria-label="Mois précédent">
           ←
