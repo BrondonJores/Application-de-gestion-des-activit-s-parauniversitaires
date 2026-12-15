@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import type { Paginated, Reservation, Salle } from '../api/types';
 import { peutGererSalles } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
+import { Confirmer } from '../components/Confirmer';
 import { Pagination } from '../components/Pagination';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -26,6 +27,8 @@ export function Salles() {
 
   const [choisie, setChoisie] = useState<Salle | null>(null);
   const [creneaux, setCreneaux] = useState<Reservation[]>([]);
+  const [suppression, setSuppression] = useState<Salle | null>(null);
+  const [suppressionCours, setSuppressionCours] = useState(false);
 
   const ecriture = peutGererSalles(user);
 
@@ -91,16 +94,17 @@ export function Salles() {
   };
 
   const supprimer = async (salle: Salle) => {
-    if (!window.confirm(`Supprimer « ${salle.nom} » ?`)) {
-      return;
-    }
+    setSuppressionCours(true);
     try {
       await supprimerSalle(token, salle.id);
       setChoisie(null);
+      setSuppression(null);
       await charger();
       notifier({ ton: 'succes', titre: `Salle « ${salle.nom} » supprimée.` });
     } catch (e) {
       notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Suppression impossible.' });
+    } finally {
+      setSuppressionCours(false);
     }
   };
 
@@ -215,7 +219,7 @@ export function Salles() {
                     <button type="button" className="secondaire" onClick={() => basculer(s)}>
                       {s.statut === 'DISPONIBLE' ? 'Fermer' : 'Rouvrir'}
                     </button>
-                    <button type="button" className="secondaire" onClick={() => supprimer(s)}>
+                    <button type="button" className="secondaire" onClick={() => setSuppression(s)}>
                       Supprimer
                     </button>
                   </>
@@ -259,6 +263,18 @@ export function Salles() {
             </table>
           )}
         </article>
+      )}
+
+      {suppression && (
+        <Confirmer
+          titre="Supprimer la salle ?"
+          message={`« ${suppression.nom} » sera définitivement supprimée. Cette action est irréversible.`}
+          confirmer="Supprimer"
+          danger
+          enCours={suppressionCours}
+          onConfirmer={() => supprimer(suppression)}
+          onFermer={() => setSuppression(null)}
+        />
       )}
     </section>
   );
