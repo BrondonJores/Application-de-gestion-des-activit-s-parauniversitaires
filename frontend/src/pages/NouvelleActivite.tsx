@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useBlocker, useNavigate } from 'react-router-dom';
 import { creerActivite, envoyerImageActivite } from '../api/activites';
 import { ApiError } from '../api/client';
 import type { Club, Salle } from '../api/types';
 import { useAuth } from '../auth/useAuth';
+import { Confirmer } from '../components/Confirmer';
 import { Icone } from '../components/Icone';
 import { SelectClub } from '../components/SelectClub';
 import { SelectSalle } from '../components/SelectSalle';
@@ -29,6 +30,19 @@ export function NouvelleActivite() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [apercu, setApercu] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  const envoye = useRef(false);
+  const sale =
+    club !== null ||
+    titre !== '' ||
+    type !== '' ||
+    description !== '' ||
+    budget !== '' ||
+    debut !== '' ||
+    fin !== '' ||
+    lieu !== '' ||
+    salle !== null ||
+    photo !== null;
+  const bloqueur = useBlocker(() => sale && !envoye.current);
 
   useEffect(() => {
     return () => {
@@ -100,6 +114,7 @@ export function NouvelleActivite() {
         }
       }
       notifier({ ton: 'succes', titre: `Activité « ${creee.titre} » proposée.` });
+      envoye.current = true;
       navigate(`/activites/${creee.id}`);
     } catch (e) {
       notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Proposition impossible.' });
@@ -214,6 +229,24 @@ export function NouvelleActivite() {
           {envoi ? 'Envoi…' : 'Proposer'}
         </button>
       </div>
+
+      {bloqueur.state === 'blocked' && (
+        <Confirmer
+          titre="Quitter sans enregistrer ?"
+          message="Votre proposition sera perdue."
+          confirmer="Quitter"
+          onConfirmer={() => {
+            if (bloqueur.state === 'blocked') {
+              bloqueur.proceed();
+            }
+          }}
+          onFermer={() => {
+            if (bloqueur.state === 'blocked') {
+              bloqueur.reset();
+            }
+          }}
+        />
+      )}
     </form>
   );
 }
