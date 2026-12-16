@@ -58,8 +58,10 @@ côté utilisateur (`ollama-local`) et le think-tank fournit des patterns
    historique club), composant `AnalyseValidation` sur `/validations`
    et le pilotage du détail. Async (jobs + notifications) reporté :
    inutile à ce volume, à réévaluer si > 30 s réguliers.
-5. **Durcissement (M)** : golden set, rate-limit, métriques
-   (latence, refus, satisfaction), documentation utilisateur.
+5. **Durcissement (M) : FAIT.** Quota 20/min partagé (`throttle:ia`),
+   table `ia_requetes` (route, statut, durée), jeu doré manuel
+   (`IA_EVAL=1`), guide `23_IA_UTILISATEUR.md`. Satisfaction (pouces)
+   reportée : décision produit.
 
 Critère d'acceptation global : suite verte sans Ollama lancé,
 désactivable par une variable, chaque suggestion tracée et réversible.
