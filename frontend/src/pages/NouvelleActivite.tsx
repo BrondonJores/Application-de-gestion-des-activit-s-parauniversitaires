@@ -3,6 +3,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { Link, useBlocker, useNavigate } from 'react-router-dom';
 import { creerActivite, envoyerImageActivite } from '../api/activites';
 import { ApiError } from '../api/client';
+import { ameliorerTexte } from '../api/ia';
 import type { Club, Salle } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { Confirmer } from '../components/Confirmer';
@@ -30,6 +31,7 @@ export function NouvelleActivite() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [apercu, setApercu] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  const [amelioration, setAmelioration] = useState<'titre' | 'description' | null>(null);
   const envoye = useRef(false);
   const sale =
     club !== null ||
@@ -78,6 +80,28 @@ export function NouvelleActivite() {
     }
     setApercu(null);
     setPhoto(null);
+  };
+
+  const ameliorer = async (champ: 'titre' | 'description') => {
+    const source = champ === 'titre' ? titre : description;
+    if (source.trim() === '') {
+      notifier({ ton: 'alerte', titre: 'Écrivez d’abord quelques mots.' });
+      return;
+    }
+    setAmelioration(champ);
+    try {
+      const { texte } = await ameliorerTexte(token, { texte: source, contexte: champ });
+      if (champ === 'titre') {
+        setTitre(texte);
+      } else {
+        setDescription(texte);
+      }
+      notifier({ ton: 'succes', titre: 'Texte amélioré.' });
+    } catch (e) {
+      notifier({ ton: 'erreur', titre: e instanceof ApiError ? e.message : 'Amélioration impossible.' });
+    } finally {
+      setAmelioration(null);
+    }
   };
 
   const proposer = async (event: FormEvent) => {
@@ -149,7 +173,18 @@ export function NouvelleActivite() {
             <SelectClub choix={club} onChoisir={setClub} />
           </label>
           <label>
-            Titre *
+            <span className="etiquette-champ">
+              <span>Titre *</span>
+              <button
+                type="button"
+                className="bouton-mini"
+                onClick={() => ameliorer('titre')}
+                disabled={amelioration !== null}
+                aria-busy={amelioration === 'titre'}
+              >
+                Améliorer
+              </button>
+            </span>
             <input value={titre} onChange={(e) => setTitre(e.target.value)} required maxLength={200} />
           </label>
           <label>
@@ -163,7 +198,18 @@ export function NouvelleActivite() {
         <h3>2 · Contenu</h3>
         <div className="formulaire">
           <label>
-            Description
+            <span className="etiquette-champ">
+              <span>Description</span>
+              <button
+                type="button"
+                className="bouton-mini"
+                onClick={() => ameliorer('description')}
+                disabled={amelioration !== null}
+                aria-busy={amelioration === 'description'}
+              >
+                Améliorer
+              </button>
+            </span>
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} />
           </label>
           <label>

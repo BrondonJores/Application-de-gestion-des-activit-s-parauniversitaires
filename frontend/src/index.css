@@ -2681,6 +2681,18 @@ table.liste tbody tr.non-lue td:first-child {
   margin-right: auto;
 }
 
+.etiquette-champ {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.bouton-mini {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.78rem;
+}
+
 .couverture-club.avec-image {
   background-size: cover;
   background-position: center;
