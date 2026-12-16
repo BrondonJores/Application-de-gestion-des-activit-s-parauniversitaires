@@ -46,10 +46,10 @@ côté utilisateur (`ollama-local`) et le think-tank fournit des patterns
 
 ## 4. Phases
 
-1. **Socle (M)** : contrat + client Ollama + faux client + flag +
-   premier endpoint `/api/ia/ameliorer` + tests (faux client).
-2. **Proposition assistée (S)** : bouton « Améliorer » sur la page
-   riche + aide contextuelle (2 contenus initiaux).
+1. **Socle (M) : FAIT.** Contrat + client Ollama + faux client + flag +
+   endpoint `/api/ia/ameliorer` + 6 tests (faux, simulé, indisponible).
+2. **Proposition assistée (S) : FAIT (bouton).** Bouton « Améliorer »
+   sur titre et description. Reste : aide contextuelle.
 3. **Validation assistée (M)** : pré-analyse sur `/validations` et
    détail activité, jobs + notifications.
 4. **Durcissement (M)** : golden set, rate-limit, métriques
@@ -57,3 +57,10 @@ côté utilisateur (`ollama-local`) et le think-tank fournit des patterns
 
 Critère d'acceptation global : suite verte sans Ollama lancé,
 désactivable par une variable, chaque suggestion tracée et réversible.
+
+## 5. Mise en route locale
+
+```bash
+OLLAMA_MODELS=/home/haro/projects/ollama-local/models ollama serve
+# .env : IA_ACTIVE=true (modèles dispo : llama3.2:3b, phi3:mini, …)
+```
