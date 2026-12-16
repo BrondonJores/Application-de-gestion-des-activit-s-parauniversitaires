@@ -53,12 +53,12 @@ function VeilleurReseau() {
 
 function Racine() {
   return (
-    <>
+    <NotificationsProvider>
       <ScrollRestoration />
       <VeilleurReseau />
       <Outlet />
       <Toasts />
-    </>
+    </NotificationsProvider>
   );
 }
 
@@ -126,9 +126,7 @@ function App() {
   return (
     <PreferencesProvider>
       <AuthProvider>
-        <NotificationsProvider>
-          <RouterProvider router={routeur} />
-        </NotificationsProvider>
+        <RouterProvider router={routeur} />
       </AuthProvider>
     </PreferencesProvider>
   );
