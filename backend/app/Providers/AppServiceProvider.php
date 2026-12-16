@@ -30,6 +30,9 @@ use App\Repositories\Eloquent\EloquentReservationRepository;
 use App\Repositories\Eloquent\EloquentSalleRepository;
 use App\Repositories\Eloquent\EloquentUserRepository;
 use App\Repositories\Eloquent\EloquentValidationRepository;
+use App\Services\IA\AssistantIA;
+use App\Services\IA\FauxAssistant;
+use App\Services\IA\OllamaAssistant;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -52,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ReservationRepository::class, EloquentReservationRepository::class);
         $this->app->bind(PrixRepository::class, EloquentPrixRepository::class);
         $this->app->bind(DocumentRepository::class, EloquentDocumentRepository::class);
+        $this->app->bind(AssistantIA::class, fn () => config('ia.pilote') === 'faux' ? new FauxAssistant() : new OllamaAssistant());
         $this->app->bind(UserRepository::class, EloquentUserRepository::class);
         $this->app->bind(HistoriqueRepository::class, EloquentHistoriqueRepository::class);
     }

@@ -1,0 +1,59 @@
+<?php
+
+namespace Tests\Feature\Ia;
+
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AssistantTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function user(string $code = 'MEMBRE'): User
+    {
+        $role = Role::firstOrCreate(['code' => $code], ['libelle' => $code]);
+
+        return User::factory()->create(['role_id' => $role->id]);
+    }
+
+    public function test_ameliorer_exige_une_authentification(): void
+    {
+        $this->postJson('/api/ia/ameliorer', ['texte' => 'Salut', 'contexte' => 'titre'])
+            ->assertUnauthorized();
+    }
+
+    public function test_ameliorer_valide_ses_entrees(): void
+    {
+        $base = $this->actingAs($this->user(), 'sanctum');
+
+        $base->postJson('/api/ia/ameliorer', ['contexte' => 'titre'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['texte']);
+
+        $base->postJson('/api/ia/ameliorer', ['texte' => 'Salut', 'contexte' => 'slogan'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['contexte']);
+
+        $base->postJson('/api/ia/ameliorer', ['texte' => str_repeat('a', 2001), 'contexte' => 'titre'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['texte']);
+    }
+
+    public function test_ameliorer_renvoie_503_si_desactive(): void
+    {
+        config(['ia.active' => false]);
+
+        $this->actingAs($this->user(), 'sanctum')
+            ->postJson('/api/ia/ameliorer', ['texte' => 'Salut', 'contexte' => 'titre'])
+            ->assertServiceUnavailable();
+    }
+
+    public function test_ameliorer_avec_pilote_factice(): void
+    {
+        config(['ia.active' => true, 'ia.pilote' => 'faux']);
+
+        $this->actingAs($this->user(), 'sanctum')
+            ->postJson('/api/ia/ameliorer', ['texte' => 'tournoi foot', 'contexte' => 'titre'])
+            ->assertOk()
+            ->assertJsonPath('texte', '[Suggestion IA] tournoi foot');
+    }
+}
