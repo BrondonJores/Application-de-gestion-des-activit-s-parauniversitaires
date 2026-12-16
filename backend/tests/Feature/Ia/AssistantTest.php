@@ -69,6 +69,17 @@ class AssistantTest extends TestCase
             ->assertJsonPath('texte', 'Tournoi de foot inter-clubs');
     }
 
+    public function test_pilote_ollama_nettoie_guillemets_et_bavardage(): void
+    {
+        config(['ia.active' => true, 'ia.pilote' => 'ollama']);
+        Http::fake(['*/api/generate' => Http::response(['response' => '"Ma soirée créative"'."\nVoilà !"], 200)]);
+
+        $this->actingAs($this->user(), 'sanctum')
+            ->postJson('/api/ia/ameliorer', ['texte' => 'sortie artistique', 'contexte' => 'titre'])
+            ->assertOk()
+            ->assertJsonPath('texte', 'Ma soirée créative');
+    }
+
     public function test_ollama_injoignable_renvoie_422_claire(): void
     {
         config(['ia.active' => true, 'ia.pilote' => 'ollama', 'ia.url' => 'http://localhost:9']);

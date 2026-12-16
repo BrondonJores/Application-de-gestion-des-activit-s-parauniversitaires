@@ -11,14 +11,15 @@ class OllamaAssistant implements AssistantIA
     public function ameliorer(string $texte, string $contexte): string
     {
         $consigne = $contexte === 'titre'
-            ? "Améliore ce titre d'activité étudiante : formulation courte et accrocheuse, en français."
-            : "Améliore cette description d'activité étudiante : claire et bien structurée, en français.";
+            ? "Réécris ce titre d'activité étudiante en français : une seule ligne, percutante, sans changer le sens."
+            : "Améliore cette description d'activité étudiante en français : claire et bien structurée, sans changer le sens.";
 
         try {
             $reponse = Http::timeout(config('ia.delai'))->post(config('ia.url').'/api/generate', [
                 'model' => config('ia.modele'),
-                'prompt' => "{$consigne}\n\nTexte : \"\"\"{$texte}\"\"\"\n\nRéponds uniquement avec le texte amélioré, sans guillemets ni commentaires.",
+                'prompt' => "{$consigne}\n\nTexte : \"\"\"{$texte}\"\"\"\n\nRéponds uniquement avec le texte, sans guillemets ni explications.",
                 'stream' => false,
+                'options' => ['temperature' => 0.3],
             ]);
         } catch (ConnectionException) {
             throw ValidationException::withMessages(['ia' => "L'assistant IA est indisponible."]);
@@ -28,11 +29,25 @@ class OllamaAssistant implements AssistantIA
             throw ValidationException::withMessages(['ia' => "L'assistant IA est indisponible."]);
         }
 
-        $sortie = trim($reponse->json('response', ''));
+        $sortie = $this->nettoyer((string) $reponse->json('response', ''), $contexte);
         if ($sortie === '') {
             throw ValidationException::withMessages(['ia' => "L'assistant IA n'a rien proposé."]);
         }
 
         return $sortie;
+    }
+
+    // Les petits modèles ajoutent guillemets, étiquettes ou bavardage :
+    // on ne garde que le texte utile.
+    private function nettoyer(string $sortie, string $contexte): string
+    {
+        $texte = trim($sortie);
+        if ($contexte === 'titre') {
+            $lignes = preg_split('/\R/', $texte);
+            $texte = trim($lignes[0] ?? '');
+        }
+        $texte = preg_replace('/^(titre|description)\s*:\s*/iu', '', $texte) ?? $texte;
+
+        return preg_replace('/^[\s"\'«»“”]+|[\s"\'«»“”]+$/u', '', $texte) ?? '';
     }
 }
