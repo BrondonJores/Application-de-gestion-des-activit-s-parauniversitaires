@@ -102,4 +102,33 @@ class AssistantTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['ia']);
     }
+
+    public function test_aider_exige_auth_et_question_valide(): void
+    {
+        $this->postJson('/api/ia/aider', ['question' => 'Bonjour'])->assertUnauthorized();
+
+        $base = $this->actingAs($this->user(), 'sanctum');
+        $base->postJson('/api/ia/aider', [])->assertUnprocessable()->assertJsonValidationErrors(['question']);
+        $base->postJson('/api/ia/aider', ['question' => str_repeat('a', 501)])
+            ->assertUnprocessable()->assertJsonValidationErrors(['question']);
+    }
+
+    public function test_aider_renvoie_503_si_desactive(): void
+    {
+        config(['ia.active' => false]);
+
+        $this->actingAs($this->user(), 'sanctum')
+            ->postJson('/api/ia/aider', ['question' => 'Comment valider ?'])
+            ->assertServiceUnavailable();
+    }
+
+    public function test_aider_avec_pilote_factice(): void
+    {
+        config(['ia.active' => true, 'ia.pilote' => 'faux']);
+
+        $this->actingAs($this->user(), 'sanctum')
+            ->postJson('/api/ia/aider', ['question' => 'Comment valider ?'])
+            ->assertOk()
+            ->assertJsonPath('texte', '[Réponse IA] Comment valider ?');
+    }
 }

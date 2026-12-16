@@ -8,4 +8,7 @@ interface AssistantIA
 {
     /** Améliore la formulation d'un texte : $contexte vaut 'titre' ou 'description'. */
     public function ameliorer(string $texte, string $contexte): string;
+
+    /** Répond à une question d'utilisation à partir de la base de connaissances. */
+    public function aider(string $question): string;
 }

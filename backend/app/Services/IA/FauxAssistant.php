@@ -9,4 +9,9 @@ class FauxAssistant implements AssistantIA
     {
         return '[Suggestion IA] '.trim($texte);
     }
+
+    public function aider(string $question): string
+    {
+        return '[Réponse IA] '.trim($question);
+    }
 }

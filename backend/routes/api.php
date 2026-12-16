@@ -78,6 +78,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('notifications', NotificationController::class)->only(['index', 'destroy'])->parameters(['notifications' => 'notification']);
 
     Route::post('ia/ameliorer', [AssistantController::class, 'ameliorer']);
+    Route::post('ia/aider', [AssistantController::class, 'aider']);
     Route::post('activites/{activite}/valider', [ActiviteWorkflowController::class, 'valider']);
     Route::post('activites/{activite}/demarrer', [ActiviteWorkflowController::class, 'demarrer']);
     Route::post('activites/{activite}/terminer', [ActiviteWorkflowController::class, 'terminer']);

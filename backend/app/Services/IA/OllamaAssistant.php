@@ -14,10 +14,30 @@ class OllamaAssistant implements AssistantIA
             ? "Réécris ce titre d'activité étudiante en français : une seule ligne, percutante, sans changer le sens."
             : "Améliore cette description d'activité étudiante en français : claire et bien structurée, sans changer le sens.";
 
+        $brute = $this->interroger(
+            "{$consigne}\n\nTexte : \"\"\"{$texte}\"\"\"\n\nRéponds uniquement avec le texte, sans guillemets ni explications."
+        );
+
+        return $this->nettoyer($brute, $contexte);
+    }
+
+    public function aider(string $question): string
+    {
+        return $this->interroger(
+            "Tu es l'assistant d'aide d'Agora, plateforme de vie estudiantine. Réponds en français, brièvement ".
+            "(5 phrases maximum), uniquement à partir de la documentation ci-dessous. Si la question sort du cadre, ".
+            "dis-le et renvoie vers un administrateur.\n\nDocumentation :\n".Connaissance::texte().
+            "\n\nQuestion : \"\"\"{$question}\"\"\""
+        );
+    }
+
+    /** @throws ValidationException */
+    private function interroger(string $prompt): string
+    {
         try {
             $reponse = Http::timeout(config('ia.delai'))->post(config('ia.url').'/api/generate', [
                 'model' => config('ia.modele'),
-                'prompt' => "{$consigne}\n\nTexte : \"\"\"{$texte}\"\"\"\n\nRéponds uniquement avec le texte, sans guillemets ni explications.",
+                'prompt' => $prompt,
                 'stream' => false,
                 'keep_alive' => '30m',
                 'options' => ['temperature' => 0.3],
@@ -30,7 +50,7 @@ class OllamaAssistant implements AssistantIA
             throw ValidationException::withMessages(['ia' => "L'assistant IA est indisponible."]);
         }
 
-        $sortie = $this->nettoyer((string) $reponse->json('response', ''), $contexte);
+        $sortie = trim((string) $reponse->json('response', ''));
         if ($sortie === '') {
             throw ValidationException::withMessages(['ia' => "L'assistant IA n'a rien proposé."]);
         }
