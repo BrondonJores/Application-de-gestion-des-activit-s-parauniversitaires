@@ -47,7 +47,16 @@ class OllamaAssistant implements AssistantIA
             $texte = trim($lignes[0] ?? '');
         }
         $texte = preg_replace('/^(titre|description)\s*:\s*/iu', '', $texte) ?? $texte;
+        $precedent = null;
+        while ($texte !== $precedent) {
+            $precedent = $texte;
+            if ($contexte === 'titre') {
+                $texte = preg_replace('/\.+$/u', '', $texte) ?? $texte;
+            }
+            $texte = preg_replace('/^[\s"\'«»“”]+|[\s"\'«»“”]+$/u', '', $texte) ?? '';
+            $texte = trim($texte);
+        }
 
-        return preg_replace('/^[\s"\'«»“”]+|[\s"\'«»“”]+$/u', '', $texte) ?? '';
+        return $texte;
     }
 }
