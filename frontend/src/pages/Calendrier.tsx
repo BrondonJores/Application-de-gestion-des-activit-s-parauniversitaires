@@ -46,8 +46,8 @@ export function Calendrier() {
   const [statut, setStatut] = useState('');
   const [activites, setActivites] = useState<Activite[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
-  const [activitesChargees, setActivitesChargees] = useState(false);
-  const [resasChargees, setResasChargees] = useState(false);
+  const [cleActivites, setCleActivites] = useState('');
+  const [cleResas, setCleResas] = useState('');
   const [selectionne, setSelectionne] = useState<string | null>(null);
   const [panneau, setPanneau] = useState<string | null>(null);
   const [apercu, setApercu] = useState<number | null>(null);
@@ -59,6 +59,7 @@ export function Calendrier() {
     const du = `${annee}-${String(mois + 1).padStart(2, '0')}-01`;
     const dernier = new Date(annee, mois + 1, 0).getDate();
     const au = `${annee}-${String(mois + 1).padStart(2, '0')}-${dernier} 23:59`;
+    const cle = `${annee}-${mois}-${statut}`;
     // Toutes les pages : le mois doit être complet.
     const charger = async () => {
       const toutes: Activite[] = [];
@@ -72,11 +73,10 @@ export function Calendrier() {
       } while (page <= last);
       return toutes;
     };
-    setActivitesChargees(false);
     charger()
       .then((data) => {
         setActivites(data);
-        setActivitesChargees(true);
+        setCleActivites(cle);
       })
       .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
   }, [token, annee, mois, statut, notifier]);
@@ -85,6 +85,7 @@ export function Calendrier() {
     const du = `${annee}-${String(mois + 1).padStart(2, '0')}-01`;
     const dernier = new Date(annee, mois + 1, 0).getDate();
     const au = `${annee}-${String(mois + 1).padStart(2, '0')}-${dernier} 23:59`;
+    const cle = `${annee}-${mois}`;
     const charger = async () => {
       const toutes: Reservation[] = [];
       let page = 1;
@@ -97,11 +98,10 @@ export function Calendrier() {
       } while (page <= last);
       return toutes;
     };
-    setResasChargees(false);
     charger()
       .then((data) => {
         setReservations(data.filter((r) => r.statut === 'DEMANDEE' || r.statut === 'CONFIRMEE'));
-        setResasChargees(true);
+        setCleResas(cle);
       })
       .catch(() => notifier({ ton: 'erreur', titre: 'Chargement des réservations impossible.' }));
   }, [token, annee, mois, notifier]);
@@ -187,7 +187,7 @@ export function Calendrier() {
 
   const nomMois = new Date(annee, mois, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
   const totalMois = activites.length + reservations.length;
-  const moisCharge = activitesChargees && resasChargees;
+  const moisCharge = cleActivites === `${annee}-${mois}-${statut}` && cleResas === `${annee}-${mois}`;
   const evenementsPanneau = panneau ? (parJour.get(panneau) ?? []) : [];
   const resasPanneau = panneau ? (parJourResa.get(panneau) ?? []) : [];
   const libellePanneau = panneau
