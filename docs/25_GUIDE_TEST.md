@@ -6,6 +6,7 @@
 # Terminal 1 — backend (http://localhost:8000)
 cd backend
 php artisan migrate          # obligatoire après pull (notifications, images, ia_requetes)
+php artisan storage:link     # une fois par machine (sinon les images uploadées sont cassées)
 php artisan serve
 
 # Terminal 2 — frontend (http://localhost:5173)

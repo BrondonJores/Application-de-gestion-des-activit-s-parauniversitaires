@@ -49,13 +49,13 @@ class ActiviteImageTest extends TestCase
 
     public function test_televerser_image_ok(): void
     {
-        Storage::fake('public');
+        Storage::fake('public', ['url' => config('filesystems.disks.public.url')]);
         $a = $this->activite();
 
         $this->actingAs($this->user('ADE'), 'sanctum')
             ->post("/api/activites/{$a->id}/image", ['image' => $this->fausseImage()])
             ->assertOk()
-            ->assertJsonPath('image_url', fn ($url) => is_string($url) && str_ends_with($url, '.jpg'));
+            ->assertJsonPath('image_url', fn ($url) => is_string($url) && str_starts_with($url, 'http') && str_ends_with($url, '.jpg'));
 
         $chemin = $a->refresh()->image_couverture;
         $this->assertNotNull($chemin);

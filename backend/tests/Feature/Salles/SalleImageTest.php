@@ -36,13 +36,13 @@ class SalleImageTest extends TestCase
 
     public function test_televerser_image_ok(): void
     {
-        Storage::fake('public');
+        Storage::fake('public', ['url' => config('filesystems.disks.public.url')]);
         $salle = Salle::create(['nom' => 'A']);
 
         $this->actingAs($this->user('ADE'), 'sanctum')
             ->post("/api/salles/{$salle->id}/image", ['image' => $this->fausseImage()])
             ->assertOk()
-            ->assertJsonPath('image_url', fn ($url) => is_string($url) && str_ends_with($url, '.jpg'));
+            ->assertJsonPath('image_url', fn ($url) => is_string($url) && str_starts_with($url, 'http') && str_ends_with($url, '.jpg'));
 
         $chemin = $salle->refresh()->image_couverture;
         $this->assertNotNull($chemin);

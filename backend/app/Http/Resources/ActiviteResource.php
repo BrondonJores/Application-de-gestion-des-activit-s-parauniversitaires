@@ -24,7 +24,7 @@ class ActiviteResource extends JsonResource
             'statut' => $this->statut,
             'budget_previsionnel' => $this->budget_previsionnel,
             'bilan' => $this->bilan,
-            'image_url' => $this->image_couverture ? Storage::url($this->image_couverture) : null,
+            'image_url' => $this->image_couverture ? Storage::disk('public')->url($this->image_couverture) : null,
             'club' => [
                 'id' => $this->club->id,
                 'nom' => $this->club->nom,

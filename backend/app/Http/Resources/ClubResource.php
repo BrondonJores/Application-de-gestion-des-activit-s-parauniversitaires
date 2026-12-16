@@ -20,7 +20,7 @@ class ClubResource extends JsonResource
             'description' => $this->description,
             'date_creation' => $this->date_creation?->format('Y-m-d'),
             'statut' => $this->statut,
-            'image_url' => $this->image_couverture ? Storage::url($this->image_couverture) : null,
+            'image_url' => $this->image_couverture ? Storage::disk('public')->url($this->image_couverture) : null,
         ];
     }
 }

@@ -20,7 +20,7 @@ class SalleResource extends JsonResource
             'capacite' => $this->capacite,
             'localisation' => $this->localisation,
             'statut' => $this->statut,
-            'image_url' => $this->image_couverture ? Storage::url($this->image_couverture) : null,
+            'image_url' => $this->image_couverture ? Storage::disk('public')->url($this->image_couverture) : null,
         ];
     }
 }
