@@ -2549,13 +2549,17 @@ table.liste tbody tr.non-lue td:first-child {
   justify-content: center;
   width: 2.4rem;
   height: 2.4rem;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: var(--rayon-petit);
+  box-shadow: none;
   color: var(--muted);
   text-decoration: none;
   transition: background var(--duree-rapide) var(--ease-out), color var(--duree-rapide) var(--ease-out);
 }
 
-.bouton-cloche:hover {
+.bouton-cloche:hover:not(:disabled) {
   background: var(--surface-douce);
   color: var(--texte);
 }
