@@ -1,12 +1,17 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import {
+  Outlet,
+  RouterProvider,
+  ScrollRestoration,
+  createBrowserRouter,
+} from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { RequireAuth, RequireRole } from './auth/RequireAuth';
 import { Layout } from './components/Layout';
 import { NotificationsProvider } from './notifications/NotificationsContext';
 import { Toasts } from './notifications/Toasts';
-import { useNotifications } from './notifications/useNotifications';
 import { PreferencesProvider } from './preferences/PreferencesContext';
+import { useNotifications } from './notifications/useNotifications';
 import { Accueil } from './pages/Accueil';
 import { ActiviteDetail } from './pages/ActiviteDetail';
 import { Activites } from './pages/Activites';
@@ -29,16 +34,6 @@ import { SalleDetail } from './pages/SalleDetail';
 import { Salles } from './pages/Salles';
 import { Validations } from './pages/Validations';
 
-function RemonterHaut() {
-  const { pathname } = useLocation();
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
-
-  return null;
-}
-
 function VeilleurReseau() {
   const { notifier } = useNotifications();
 
@@ -56,66 +51,85 @@ function VeilleurReseau() {
   return null;
 }
 
+function Racine() {
+  return (
+    <>
+      <ScrollRestoration />
+      <VeilleurReseau />
+      <Outlet />
+      <Toasts />
+    </>
+  );
+}
+
+const routeur = createBrowserRouter([
+  {
+    element: <Racine />,
+    children: [
+      { path: '/login', element: <Login /> },
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            element: <Layout />,
+            children: [
+              { index: true, element: <Accueil /> },
+              { path: 'clubs', element: <Clubs /> },
+              { path: 'clubs/:id', element: <ClubDetail /> },
+              { path: 'parrains', element: <Parrains /> },
+              { path: 'parrains/:id', element: <ParrainDetail /> },
+              { path: 'activites', element: <Activites /> },
+              { path: 'activites/nouvelle', element: <NouvelleActivite /> },
+              { path: 'activites/:id', element: <ActiviteDetail /> },
+              { path: 'calendrier', element: <Calendrier /> },
+              { path: 'salles', element: <Salles /> },
+              { path: 'salles/:id', element: <SalleDetail /> },
+              { path: 'reservations', element: <Reservations /> },
+              { path: 'reservations/:id', element: <ReservationDetail /> },
+              { path: 'documents', element: <Documents /> },
+              { path: 'parametres', element: <Parametres /> },
+              { path: 'notifications', element: <Notifications /> },
+              {
+                path: 'dashboard',
+                element: (
+                  <RequireRole roles={['ADE', 'RESP_VE']}>
+                    <TableauDeBord />
+                  </RequireRole>
+                ),
+              },
+              {
+                path: 'historique',
+                element: (
+                  <RequireRole roles={['ADE', 'RESP_VE']}>
+                    <Historique />
+                  </RequireRole>
+                ),
+              },
+              {
+                path: 'validations',
+                element: (
+                  <RequireRole roles={['RESP_VE']}>
+                    <Validations />
+                  </RequireRole>
+                ),
+              },
+              { path: '*', element: <NonTrouve /> },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+]);
+
 function App() {
   return (
     <PreferencesProvider>
-      <BrowserRouter>
-        <RemonterHaut />
-        <AuthProvider>
-          <NotificationsProvider>
-            <Routes>
-              <Route path="/login" element={<Login />} />
-              <Route element={<RequireAuth />}>
-                <Route element={<Layout />}>
-                  <Route index element={<Accueil />} />
-                  <Route path="clubs" element={<Clubs />} />
-                  <Route path="clubs/:id" element={<ClubDetail />} />
-                  <Route path="parrains" element={<Parrains />} />
-                  <Route path="parrains/:id" element={<ParrainDetail />} />
-                  <Route path="activites" element={<Activites />} />
-                  <Route path="activites/nouvelle" element={<NouvelleActivite />} />
-                  <Route path="activites/:id" element={<ActiviteDetail />} />
-                  <Route path="calendrier" element={<Calendrier />} />
-                  <Route path="salles" element={<Salles />} />
-                  <Route path="salles/:id" element={<SalleDetail />} />
-                  <Route path="reservations" element={<Reservations />} />
-                  <Route path="reservations/:id" element={<ReservationDetail />} />
-                  <Route path="documents" element={<Documents />} />
-                  <Route path="parametres" element={<Parametres />} />
-                  <Route path="notifications" element={<Notifications />} />
-                  <Route
-                    path="dashboard"
-                    element={
-                      <RequireRole roles={['ADE', 'RESP_VE']}>
-                        <TableauDeBord />
-                      </RequireRole>
-                    }
-                  />
-                  <Route
-                    path="historique"
-                    element={
-                      <RequireRole roles={['ADE', 'RESP_VE']}>
-                        <Historique />
-                      </RequireRole>
-                    }
-                  />
-                  <Route
-                    path="validations"
-                    element={
-                      <RequireRole roles={['RESP_VE']}>
-                        <Validations />
-                      </RequireRole>
-                    }
-                  />
-                  <Route path="*" element={<NonTrouve />} />
-                </Route>
-              </Route>
-            </Routes>
-            <VeilleurReseau />
-            <Toasts />
-          </NotificationsProvider>
-        </AuthProvider>
-      </BrowserRouter>
+      <AuthProvider>
+        <NotificationsProvider>
+          <RouterProvider router={routeur} />
+        </NotificationsProvider>
+      </AuthProvider>
     </PreferencesProvider>
   );
 }
