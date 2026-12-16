@@ -31,6 +31,7 @@ class ActiviteController extends Controller
             'statut' => ['sometimes', Rule::in(ActiviteStatut::values())],
             'du' => ['sometimes', 'date'],
             'au' => ['sometimes', 'date'],
+            'tag' => ['sometimes', 'string', 'max:50'],
         ]);
 
         return ActiviteResource::collection($this->activites->list($filters));
@@ -49,7 +50,7 @@ class ActiviteController extends Controller
     {
         Gate::authorize('view', $activite);
 
-        return new ActiviteResource($activite->load(['club', 'salle', 'validations.valideur']));
+        return new ActiviteResource($activite->load(['club', 'salle', 'tags', 'validations.valideur']));
     }
 
     public function update(UpdateActiviteRequest $request, Activite $activite): ActiviteResource

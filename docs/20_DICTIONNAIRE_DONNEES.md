@@ -72,7 +72,8 @@ PK = clé primaire, FK = clé étrangère, UQ = unique, NN = NOT NULL.
 | Colonne | Rôle |
 |---|---|
 | club_id | FK : club proposant |
-| titre, description, type | contenu + catégorie |
+| titre, description | contenu |
+| tags | catégories libres : table `tags` + pivot `activite_tag` (ex. Compétition, Robotique) |
 | date_debut, date_fin | CHECK fin ≥ début |
 | lieu, salle_id | lieu libre ou salle réservée (SET NULL) |
 | statut | PROPOSEE → EN_VERIFICATION → VALIDEE/REJETEE → EN_COURS → TERMINEE → ARCHIVEE |

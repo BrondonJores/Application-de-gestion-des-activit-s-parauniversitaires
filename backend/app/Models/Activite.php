@@ -5,9 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['club_id', 'titre', 'description', 'type', 'date_debut', 'date_fin', 'lieu', 'salle_id', 'statut', 'budget_previsionnel', 'bilan', 'image_couverture'])]
+#[Fillable(['club_id', 'titre', 'description', 'date_debut', 'date_fin', 'lieu', 'salle_id', 'statut', 'budget_previsionnel', 'bilan', 'image_couverture'])]
 class Activite extends Model
 {
     protected $table = 'activites';
@@ -58,5 +59,11 @@ class Activite extends Model
     public function prix(): HasMany
     {
         return $this->hasMany(Prix::class, 'activite_id');
+    }
+
+    /** @return BelongsToMany<Tag, $this> */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'activite_tag', 'activite_id', 'tag_id')->orderBy('nom');
     }
 }

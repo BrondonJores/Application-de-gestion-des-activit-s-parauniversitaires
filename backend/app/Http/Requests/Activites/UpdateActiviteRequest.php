@@ -20,7 +20,8 @@ class UpdateActiviteRequest extends FormRequest
         return [
             'titre' => ['sometimes', 'string', 'max:200'],
             'description' => ['nullable', 'string'],
-            'type' => ['nullable', 'string', 'max:100'],
+            'tags' => ['sometimes', 'array', 'max:5'],
+            'tags.*' => ['string', 'min:2', 'max:30'],
             'date_debut' => ['sometimes', 'date'],
             'date_fin' => ['sometimes', 'date'],
             'lieu' => ['nullable', 'string', 'max:255'],

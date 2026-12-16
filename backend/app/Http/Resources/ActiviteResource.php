@@ -17,7 +17,7 @@ class ActiviteResource extends JsonResource
             'id' => $this->id,
             'titre' => $this->titre,
             'description' => $this->description,
-            'type' => $this->type,
+            'tags' => $this->tags->pluck('nom')->all(),
             'date_debut' => $this->date_debut?->format('Y-m-d H:i'),
             'date_fin' => $this->date_fin?->format('Y-m-d H:i'),
             'lieu' => $this->lieu,

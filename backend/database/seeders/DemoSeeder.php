@@ -159,7 +159,7 @@ class DemoSeeder extends Seeder
 
         $tournoi = $service->proposer([
             'club_id' => $clubs['robotique']->id, 'titre' => 'Tournoi inter-clubs',
-            'description' => 'Finale régionale de robotique.', 'type' => 'Compétition',
+            'description' => 'Finale régionale de robotique.', 'tags' => ['Compétition', 'Robotique'],
             'date_debut' => '2027-02-10 09:00', 'date_fin' => '2027-02-10 18:00',
             'lieu' => 'Grand hall', 'salle_id' => $salle('Amphi A'), 'budget_previsionnel' => 1500,
         ]);

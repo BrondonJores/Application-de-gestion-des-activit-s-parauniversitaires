@@ -40,13 +40,13 @@ class AssistantController extends Controller
             abort(503, "L'assistant IA est désactivé.");
         }
 
-        $activite->loadMissing(['club', 'salle']);
+        $activite->loadMissing(['club', 'salle', 'tags']);
         $passees = Activite::where('club_id', $activite->club_id)->where('id', '!=', $activite->id);
 
         return response()->json(['texte' => $assistant->preanalyser([
             'titre' => $activite->titre,
             'club' => $activite->club->nom,
-            'type' => $activite->type,
+            'tags' => $activite->tags->pluck('nom')->implode(', '),
             'debut' => $activite->date_debut,
             'fin' => $activite->date_fin,
             'lieu' => $activite->lieu,

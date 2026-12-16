@@ -4,6 +4,7 @@ namespace App\Services\Activites;
 
 use App\Enums\RoleCode;
 use App\Models\Activite;
+use App\Models\Tag;
 use App\Repositories\Contracts\ActiviteRepository;
 use App\Services\Notifications\NotificationService;
 use App\Services\Pilotage\HistoriqueService;
@@ -34,8 +35,10 @@ class ActiviteService
     public function proposer(array $data): Activite
     {
         $data['statut'] = 'PROPOSEE';
+        $tags = Arr::pull($data, 'tags', []) ?? [];
 
         $activite = $this->activites->create($data);
+        $this->synchroniserTags($activite, $tags);
         $this->journal->log('activite', $activite->id, 'proposée', ['titre' => $activite->titre]);
         $this->notifications->envoyerAuxRoles(
             [RoleCode::RESP_VE->value],
@@ -61,10 +64,25 @@ class ActiviteService
             ]);
         }
 
+        $tags = Arr::pull($data, 'tags');
         $activite = $this->activites->update($activite, Arr::except($data, ['statut']));
+        if ($tags !== null) {
+            $this->synchroniserTags($activite, $tags);
+        }
         $this->journal->log('activite', $activite->id, 'modifiée', ['champs' => array_keys($data)]);
 
         return $activite;
+    }
+
+    /** @param list<string> $tags */
+    private function synchroniserTags(Activite $activite, array $tags): void
+    {
+        $ids = [];
+        foreach ($tags as $nom) {
+            $ids[] = Tag::trouverOuCreer((string) $nom)->id;
+        }
+        $activite->tags()->sync(array_unique($ids));
+        $activite->load('tags');
     }
 
     /** @throws ValidationException */
