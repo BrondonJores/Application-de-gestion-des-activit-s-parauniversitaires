@@ -2885,6 +2885,125 @@ table.liste tbody tr.non-lue td:first-child {
   border: 1px dashed var(--accent);
 }
 
+/* Panneau notifications */
+
+.cloche {
+  position: relative;
+}
+
+.panneau-notifications {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 110;
+  width: min(370px, calc(100vw - 2rem));
+  max-height: 24rem;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre-forte);
+  animation: entree-panneau var(--duree-rapide) var(--ease-out);
+}
+
+@keyframes entree-panneau {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.panneau-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--bordure);
+  font-size: 0.9rem;
+}
+
+.panneau-chargement {
+  margin: 0.8rem 1rem;
+}
+
+.panneau-notifications .vide {
+  margin: 1rem;
+}
+
+.panneau-liste {
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem;
+}
+
+.notif-ligne {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--rayon-petit);
+  text-decoration: none;
+  color: var(--texte);
+}
+
+.notif-ligne:hover {
+  background: var(--surface-douce);
+}
+
+.notif-ligne .toast-icone {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.notif-ligne .toast-icone svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.notif-texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.notif-titre {
+  font-size: 0.85rem;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notif-ligne.non-lue .notif-titre {
+  font-weight: 700;
+}
+
+.notif-date {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.point-non-lu {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.panneau-pied {
+  display: block;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--bordure);
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .ligne-vide td {
   text-align: center;
   color: var(--muted);

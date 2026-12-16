@@ -9,6 +9,7 @@ import {
 import { ApiError } from '../api/client';
 import type { NotificationRecue, Paginated } from '../api/types';
 import { useAuth } from '../auth/useAuth';
+import { iconeNotification, tonNotification } from '../notifications/tons';
 import { Confirmer } from '../components/Confirmer';
 import { DateRelative } from '../components/DateRelative';
 import { Icone } from '../components/Icone';
@@ -16,26 +17,6 @@ import { Pagination } from '../components/Pagination';
 import { useNotifications } from '../notifications/useNotifications';
 
 type Filtre = 'toutes' | 'non_lues';
-
-function tonDe(type: string): string {
-  if (type.endsWith('CONFIRMEE') || type.endsWith('VALIDEE')) {
-    return 'succes';
-  }
-  if (type.endsWith('REFUSEE') || type.endsWith('REJETEE')) {
-    return 'erreur';
-  }
-  return 'info';
-}
-
-function iconeDe(type: string): string {
-  if (type.endsWith('CONFIRMEE') || type.endsWith('VALIDEE')) {
-    return 'succes';
-  }
-  if (type.endsWith('REFUSEE') || type.endsWith('REJETEE')) {
-    return 'alerte';
-  }
-  return 'info';
-}
 
 export function Notifications() {
   const { token } = useAuth();
@@ -143,9 +124,9 @@ export function Notifications() {
             {(liste?.data ?? []).map((n) => (
               <tr key={n.id} className={n.lue ? undefined : 'non-lue'}>
                 <td>
-                  <span className={`cellule-personne t-${tonDe(n.type)}`}>
+                  <span className={`cellule-personne t-${tonNotification(n.type)}`}>
                     <span className="toast-icone" aria-hidden="true">
-                      <Icone nom={iconeDe(n.type)} />
+                      <Icone nom={iconeNotification(n.type)} />
                     </span>
                     <span className="pile">
                       <span>{n.titre}</span>
