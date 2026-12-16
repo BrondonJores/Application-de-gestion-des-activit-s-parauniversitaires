@@ -49,10 +49,13 @@ côté utilisateur (`ollama-local`) et le think-tank fournit des patterns
 1. **Socle (M) : FAIT.** Contrat + client Ollama + faux client + flag +
    endpoint `/api/ia/ameliorer` + 6 tests (faux, simulé, indisponible).
 2. **Proposition assistée (S) : FAIT (bouton).** Bouton « Améliorer »
-   sur titre et description. Reste : aide contextuelle.
-3. **Validation assistée (M)** : pré-analyse sur `/validations` et
+   sur titre et description.
+3. **Aide contextuelle (S) : FAIT.** Endpoint `/api/ia/aider` (base de
+   connaissances officielle), bulle `?` globale + dialogue de
+   conversation. Reste : pré-analyse validation.
+4. **Validation assistée (M)** : pré-analyse sur `/validations` et
    détail activité, jobs + notifications.
-4. **Durcissement (M)** : golden set, rate-limit, métriques
+5. **Durcissement (M)** : golden set, rate-limit, métriques
    (latence, refus, satisfaction), documentation utilisateur.
 
 Critère d'acceptation global : suite verte sans Ollama lancé,
