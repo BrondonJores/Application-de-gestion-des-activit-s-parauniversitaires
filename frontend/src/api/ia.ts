@@ -6,3 +6,7 @@ export function ameliorerTexte(
 ): Promise<{ texte: string }> {
   return apiFetch('/ia/ameliorer', { method: 'POST', body: data, token });
 }
+
+export function poserQuestion(token: string | null, question: string): Promise<{ texte: string }> {
+  return apiFetch('/ia/aider', { method: 'POST', body: { question }, token });
+}

@@ -5,6 +5,7 @@ import { estPilotage, peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { usePreferences } from '../preferences/usePreferences';
 import { useNotifications } from '../notifications/useNotifications';
+import { AideIA } from './AideIA';
 import { Cloche } from './Cloche';
 import { Icone } from './Icone';
 
@@ -207,6 +208,7 @@ export function Layout() {
         </main>
         <footer className="pied">Agora · Plateforme de gestion des activités parauniversitaires</footer>
       </div>
+      <AideIA />
     </div>
   );
 }

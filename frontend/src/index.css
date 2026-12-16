@@ -2693,6 +2693,53 @@ table.liste tbody tr.non-lue td:first-child {
   font-size: 0.78rem;
 }
 
+.bouton-aide {
+  position: fixed;
+  left: 1.2rem;
+  bottom: 1.2rem;
+  z-index: 90;
+  width: 2.8rem;
+  height: 2.8rem;
+  padding: 0;
+  border-radius: 999px;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.conversation {
+  display: grid;
+  gap: 0.6rem;
+  max-height: 18rem;
+  margin-bottom: 1rem;
+  overflow-y: auto;
+}
+
+.message-moi,
+.message-ia {
+  max-width: 92%;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--rayon-petit);
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+.message-moi {
+  justify-self: end;
+  background: var(--accent-doux);
+}
+
+.message-ia {
+  justify-self: start;
+  background: var(--surface-douce);
+  border: 1px solid var(--bordure);
+}
+
+.conversation .attente {
+  font-style: italic;
+  color: var(--muted);
+}
+
 .couverture-club.avec-image {
   background-size: cover;
   background-position: center;
