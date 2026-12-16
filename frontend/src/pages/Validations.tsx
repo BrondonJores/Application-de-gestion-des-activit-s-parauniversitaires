@@ -5,6 +5,7 @@ import { listeActivites, validerActivite } from '../api/activites';
 import { ApiError } from '../api/client';
 import type { Activite } from '../api/types';
 import { useAuth } from '../auth/useAuth';
+import { AnalyseValidation } from '../components/AnalyseValidation';
 import { Modale } from '../components/Modale';
 import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
@@ -31,6 +32,7 @@ export function Validations() {
   const [proposees, setProposees] = useState<Activite[]>([]);
   const [verification, setVerification] = useState<Activite[]>([]);
   const [cible, setCible] = useState<Activite | null>(null);
+  const [analyse, setAnalyse] = useState<Activite | null>(null);
   const [decision, setDecision] = useState('VALIDEE');
   const [commentaire, setCommentaire] = useState('');
   const [decisionCours, setDecisionCours] = useState(false);
@@ -112,6 +114,9 @@ export function Validations() {
                 <td>{a.club.nom}</td>
                 <td>{formaterDate(a.date_debut)}</td>
                 <td className="actions">
+                  <button type="button" className="secondaire" onClick={() => setAnalyse(a)}>
+                    Analyser
+                  </button>
                   <button type="button" onClick={() => ouvrir(a)}>
                     Décider
                   </button>
@@ -129,6 +134,10 @@ export function Validations() {
       <h2>Validations</h2>
       {bloc('Proposées', proposees)}
       {bloc('En vérification', verification)}
+
+      {analyse && (
+        <AnalyseValidation id={analyse.id} titre={analyse.titre} onFermer={() => setAnalyse(null)} />
+      )}
 
       {cible && (
         <Modale

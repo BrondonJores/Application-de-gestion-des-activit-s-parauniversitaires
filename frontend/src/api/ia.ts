@@ -10,3 +10,7 @@ export function ameliorerTexte(
 export function poserQuestion(token: string | null, question: string): Promise<{ texte: string }> {
   return apiFetch('/ia/aider', { method: 'POST', body: { question }, token });
 }
+
+export function preanalyserActivite(token: string | null, id: number): Promise<{ texte: string }> {
+  return apiFetch(`/activites/${id}/preanalyser`, { method: 'POST', token });
+}

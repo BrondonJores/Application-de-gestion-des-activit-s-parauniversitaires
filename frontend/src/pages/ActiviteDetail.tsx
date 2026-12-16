@@ -18,6 +18,7 @@ import { peutEcrireClubs, peutPiloterActivite, peutValider } from '../auth/droit
 import { useAuth } from '../auth/useAuth';
 import { Avatar, MonogrammeClub } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
+import { AnalyseValidation } from '../components/AnalyseValidation';
 import { Confirmer } from '../components/Confirmer';
 import { Icone } from '../components/Icone';
 import { LigneVide } from '../components/LigneVide';
@@ -55,6 +56,7 @@ export function ActiviteDetail() {
   const [editionCours, setEditionCours] = useState(false);
   const [suppression, setSuppression] = useState(false);
   const [suppressionCours, setSuppressionCours] = useState(false);
+  const [analyse, setAnalyse] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
   const [apercu, setApercu] = useState<string | null>(null);
   const [visuelCours, setVisuelCours] = useState(false);
@@ -445,8 +447,16 @@ export function ActiviteDetail() {
                     Commentaire
                     <textarea value={commentaire} onChange={(e) => setCommentaire(e.target.value)} rows={2} />
                   </label>
-                  <button type="submit">Décider</button>
+                  <div className="actions">
+                    <button type="button" className="secondaire" onClick={() => setAnalyse(true)}>
+                      Pré-analyser
+                    </button>
+                    <button type="submit">Décider</button>
+                  </div>
                 </form>
+              )}
+              {analyse && (
+                <AnalyseValidation id={activite.id} titre={activite.titre} onFermer={() => setAnalyse(false)} />
               )}
               {peutTerminer && (
                 <form onSubmit={terminer} className="formulaire">

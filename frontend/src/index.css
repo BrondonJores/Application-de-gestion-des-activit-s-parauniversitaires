@@ -2740,6 +2740,12 @@ table.liste tbody tr.non-lue td:first-child {
   color: var(--muted);
 }
 
+.analyse-texte {
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
 .couverture-club.avec-image {
   background-size: cover;
   background-position: center;
