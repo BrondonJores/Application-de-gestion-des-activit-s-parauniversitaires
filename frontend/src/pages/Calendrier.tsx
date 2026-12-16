@@ -46,6 +46,8 @@ export function Calendrier() {
   const [statut, setStatut] = useState('');
   const [activites, setActivites] = useState<Activite[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [activitesChargees, setActivitesChargees] = useState(false);
+  const [resasChargees, setResasChargees] = useState(false);
   const [selectionne, setSelectionne] = useState<string | null>(null);
   const [panneau, setPanneau] = useState<string | null>(null);
   const [apercu, setApercu] = useState<number | null>(null);
@@ -70,9 +72,11 @@ export function Calendrier() {
       } while (page <= last);
       return toutes;
     };
+    setActivitesChargees(false);
     charger()
       .then((data) => {
         setActivites(data);
+        setActivitesChargees(true);
       })
       .catch(() => notifier({ ton: 'erreur', titre: 'Chargement impossible.' }));
   }, [token, annee, mois, statut, notifier]);
@@ -93,9 +97,11 @@ export function Calendrier() {
       } while (page <= last);
       return toutes;
     };
+    setResasChargees(false);
     charger()
       .then((data) => {
         setReservations(data.filter((r) => r.statut === 'DEMANDEE' || r.statut === 'CONFIRMEE'));
+        setResasChargees(true);
       })
       .catch(() => notifier({ ton: 'erreur', titre: 'Chargement des réservations impossible.' }));
   }, [token, annee, mois, notifier]);
@@ -180,6 +186,8 @@ export function Calendrier() {
   }
 
   const nomMois = new Date(annee, mois, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  const totalMois = activites.length + reservations.length;
+  const moisCharge = activitesChargees && resasChargees;
   const evenementsPanneau = panneau ? (parJour.get(panneau) ?? []) : [];
   const resasPanneau = panneau ? (parJourResa.get(panneau) ?? []) : [];
   const libellePanneau = panneau
@@ -273,6 +281,11 @@ export function Calendrier() {
           <i className="resa" aria-hidden="true" /> Réservations
         </span>
       </div>
+      {moisCharge && totalMois === 0 && (
+        <p className="vide vide-mois">
+          Aucun événement en {nomMois}. <Link to="/activites/nouvelle">Proposer une activité</Link>
+        </p>
+      )}
       <div
         className="grille-mois"
         key={`${annee}-${mois}`}

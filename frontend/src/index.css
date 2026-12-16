@@ -2921,6 +2921,19 @@ table.liste tbody tr.non-lue td:first-child {
   border: 1px dashed var(--accent);
 }
 
+.vide-mois {
+  margin: 0 0 0.8rem;
+  padding: 0.9rem 1rem;
+  text-align: center;
+  background: var(--surface-douce);
+  border: 1px dashed var(--bordure);
+  border-radius: var(--rayon);
+}
+
+.vide-mois a {
+  font-weight: 600;
+}
+
 /* Infobulle calendrier */
 
 .infobulle {
