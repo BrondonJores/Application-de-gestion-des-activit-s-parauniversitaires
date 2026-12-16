@@ -53,8 +53,11 @@ côté utilisateur (`ollama-local`) et le think-tank fournit des patterns
 3. **Aide contextuelle (S) : FAIT.** Endpoint `/api/ia/aider` (base de
    connaissances officielle), bulle `?` globale + dialogue de
    conversation. Reste : pré-analyse validation.
-4. **Validation assistée (M)** : pré-analyse sur `/validations` et
-   détail activité, jobs + notifications.
+4. **Validation assistée (M) : FAIT (synchrone).** Endpoint
+   `POST activites/{id}/preanalyser` (droit `valider`, dossier : infos +
+   historique club), composant `AnalyseValidation` sur `/validations`
+   et le pilotage du détail. Async (jobs + notifications) reporté :
+   inutile à ce volume, à réévaluer si > 30 s réguliers.
 5. **Durcissement (M)** : golden set, rate-limit, métriques
    (latence, refus, satisfaction), documentation utilisateur.
 
