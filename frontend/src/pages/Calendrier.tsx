@@ -121,14 +121,29 @@ export function Calendrier() {
     setMois(d.getMonth());
   };
 
+  const allerAujourdHui = () => {
+    const maintenant = new Date();
+    setAnnee(maintenant.getFullYear());
+    setMois(maintenant.getMonth());
+    setSelectionne(cleJour(maintenant));
+  };
+
   const touchesMois = (e: KeyboardEvent) => {
     if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLButtonElement) {
       return;
     }
-    if (e.key === 'ArrowLeft') {
+    if (e.target instanceof HTMLElement && e.target.closest('[role="dialog"]')) {
+      return;
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
       decaler(-1);
-    } else if (e.key === 'ArrowRight') {
+    } else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      e.preventDefault();
       decaler(1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      allerAujourdHui();
     }
   };
 
@@ -196,25 +211,28 @@ export function Calendrier() {
     <section onKeyDown={touchesMois}>
       <h2>Calendrier global</h2>
       <div className="barre-outils">
-        <button type="button" className="secondaire" onClick={() => decaler(-1)} aria-label="Mois précédent">
+        <button
+          type="button"
+          className="secondaire"
+          onClick={() => decaler(-1)}
+          aria-label="Mois précédent"
+          title="Mois précédent (PageUp)"
+        >
           ‹
         </button>
         <strong style={{ textTransform: 'capitalize' }} aria-live="polite">
           {nomMois}
         </strong>
-        <button type="button" className="secondaire" onClick={() => decaler(1)} aria-label="Mois suivant">
-          ›
-        </button>
         <button
           type="button"
           className="secondaire"
-          onClick={() => {
-            const maintenant = new Date();
-            setAnnee(maintenant.getFullYear());
-            setMois(maintenant.getMonth());
-            setSelectionne(cleJour(maintenant));
-          }}
+          onClick={() => decaler(1)}
+          aria-label="Mois suivant"
+          title="Mois suivant (PageDown)"
         >
+          ›
+        </button>
+        <button type="button" className="secondaire" onClick={allerAujourdHui} title="Retour à aujourd'hui (Home)">
           Aujourd&apos;hui
         </button>
         <label>
@@ -246,7 +264,15 @@ export function Calendrier() {
           <i className="resa" aria-hidden="true" /> Réservations
         </span>
       </div>
-      <div className="grille-mois" key={`${annee}-${mois}`}>
+      <div
+        className="grille-mois"
+        key={`${annee}-${mois}`}
+        style={
+          honneur?.image_url
+            ? ({ '--fond-honneur': `url(${honneur.image_url})` } as CSSProperties)
+            : undefined
+        }
+      >
         <div className="calendrier" role="grid">
           {JOURS.map((j) => (
             <div key={j} className="jour-nom" role="columnheader">
