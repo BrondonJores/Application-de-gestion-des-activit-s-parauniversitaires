@@ -5,6 +5,7 @@ namespace Tests\Feature\Ia;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AssistantTest extends TestCase
@@ -55,5 +56,26 @@ class AssistantTest extends TestCase
             ->postJson('/api/ia/ameliorer', ['texte' => 'tournoi foot', 'contexte' => 'titre'])
             ->assertOk()
             ->assertJsonPath('texte', '[Suggestion IA] tournoi foot');
+    }
+
+    public function test_pilote_ollama_renvoie_la_reponse_rognee(): void
+    {
+        config(['ia.active' => true, 'ia.pilote' => 'ollama']);
+        Http::fake(['*/api/generate' => Http::response(['response' => '  Tournoi de foot inter-clubs  '], 200)]);
+
+        $this->actingAs($this->user(), 'sanctum')
+            ->postJson('/api/ia/ameliorer', ['texte' => 'tournoi foot', 'contexte' => 'titre'])
+            ->assertOk()
+            ->assertJsonPath('texte', 'Tournoi de foot inter-clubs');
+    }
+
+    public function test_ollama_injoignable_renvoie_422_claire(): void
+    {
+        config(['ia.active' => true, 'ia.pilote' => 'ollama', 'ia.url' => 'http://localhost:9']);
+
+        $this->actingAs($this->user(), 'sanctum')
+            ->postJson('/api/ia/ameliorer', ['texte' => 'tournoi foot', 'contexte' => 'titre'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['ia']);
     }
 }
