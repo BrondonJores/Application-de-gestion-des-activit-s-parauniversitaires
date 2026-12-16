@@ -31,6 +31,23 @@ class OllamaAssistant implements AssistantIA
         );
     }
 
+    public function preanalyser(array $dossier): string
+    {
+        $lignes = [];
+        foreach ($dossier as $cle => $valeur) {
+            if ($valeur === null || $valeur === '') {
+                continue;
+            }
+            $lignes[] = '- '.ucfirst((string) $cle).' : '.$valeur;
+        }
+
+        return $this->interroger(
+            "Tu es un assistant qui pré-analyse un dossier d'activité étudiante pour un valideur humain. Réponds en français ".
+            "avec exactement 3 rubriques courtes : Points forts, Points de vigilance, Questions à poser. ".
+            "Ne prends aucune décision et ne donne aucun verdict.\n\nDossier :\n".implode("\n", $lignes)
+        );
+    }
+
     /** @throws ValidationException */
     private function interroger(string $prompt): string
     {

@@ -79,6 +79,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     Route::post('ia/ameliorer', [AssistantController::class, 'ameliorer']);
     Route::post('ia/aider', [AssistantController::class, 'aider']);
+    Route::post('activites/{activite}/preanalyser', [AssistantController::class, 'preanalyser']);
     Route::post('activites/{activite}/valider', [ActiviteWorkflowController::class, 'valider']);
     Route::post('activites/{activite}/demarrer', [ActiviteWorkflowController::class, 'demarrer']);
     Route::post('activites/{activite}/terminer', [ActiviteWorkflowController::class, 'terminer']);

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Ia;
 
+use App\Models\Activite;
+use App\Models\Club;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -130,5 +132,47 @@ class AssistantTest extends TestCase
             ->postJson('/api/ia/aider', ['question' => 'Comment valider ?'])
             ->assertOk()
             ->assertJsonPath('texte', '[Réponse IA] Comment valider ?');
+    }
+
+    private function activite(): Activite
+    {
+        $club = Club::create(['nom' => 'A']);
+
+        return Activite::create([
+            'club_id' => $club->id,
+            'titre' => 'Expo',
+            'date_debut' => '2026-03-01 10:00',
+            'date_fin' => '2026-03-01 12:00',
+        ]);
+    }
+
+    public function test_preanalyser_exige_auth_et_droit_valider(): void
+    {
+        $activite = $this->activite();
+
+        $this->postJson("/api/activites/{$activite->id}/preanalyser")->assertUnauthorized();
+
+        $this->actingAs($this->user('MEMBRE'), 'sanctum')
+            ->postJson("/api/activites/{$activite->id}/preanalyser")
+            ->assertForbidden();
+    }
+
+    public function test_preanalyser_renvoie_503_si_desactive(): void
+    {
+        config(['ia.active' => false]);
+
+        $this->actingAs($this->user('RESP_VE'), 'sanctum')
+            ->postJson("/api/activites/{$this->activite()->id}/preanalyser")
+            ->assertServiceUnavailable();
+    }
+
+    public function test_preanalyser_avec_pilote_factice(): void
+    {
+        config(['ia.active' => true, 'ia.pilote' => 'faux']);
+
+        $this->actingAs($this->user('RESP_VE'), 'sanctum')
+            ->postJson("/api/activites/{$this->activite()->id}/preanalyser")
+            ->assertOk()
+            ->assertJsonPath('texte', '[Pré-analyse IA] Expo');
     }
 }

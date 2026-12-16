@@ -11,4 +11,7 @@ interface AssistantIA
 
     /** Répond à une question d'utilisation à partir de la base de connaissances. */
     public function aider(string $question): string;
+
+    /** Pré-analyse un dossier d'activité pour un valideur. */
+    public function preanalyser(array $dossier): string;
 }

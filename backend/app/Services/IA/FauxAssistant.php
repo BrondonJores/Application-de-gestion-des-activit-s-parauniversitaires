@@ -14,4 +14,9 @@ class FauxAssistant implements AssistantIA
     {
         return '[Réponse IA] '.trim($question);
     }
+
+    public function preanalyser(array $dossier): string
+    {
+        return '[Pré-analyse IA] '.($dossier['titre'] ?? 'sans titre');
+    }
 }
