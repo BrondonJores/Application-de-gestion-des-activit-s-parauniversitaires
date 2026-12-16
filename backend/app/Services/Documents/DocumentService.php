@@ -50,6 +50,7 @@ class DocumentService
             throw ValidationException::withMessages([$attendu => "Ce document exige {$attendu}."]);
         }
 
+        $options['auteur'] = trim($auteur->prenom.' '.$auteur->nom);
         ['titre' => $titre, 'html' => $html] = $generateur->rendre($cible, $options);
 
         $chemin = 'documents/'.date('Y').'/'.strtolower($type->value).'-'.uniqid().'.pdf';

@@ -24,7 +24,7 @@ class AfficheGenerator implements GenerateurDocument
 
         return [
             'titre' => "Affiche — {$activite->titre}",
-            'html' => view('documents.affiche', ['activite' => $activite])->render(),
+            'html' => view('documents.affiche', ['activite' => $activite, 'auteur' => $options['auteur'] ?? null])->render(),
         ];
     }
 }

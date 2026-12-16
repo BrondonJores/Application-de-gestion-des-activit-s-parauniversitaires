@@ -26,7 +26,7 @@ class ListeMembresGenerator implements GenerateurDocument
 
         return [
             'titre' => "Liste des membres — {$club->nom}",
-            'html' => view('documents.liste-membres', ['club' => $club])->render(),
+            'html' => view('documents.liste-membres', ['club' => $club, 'auteur' => $options['auteur'] ?? null])->render(),
         ];
     }
 }

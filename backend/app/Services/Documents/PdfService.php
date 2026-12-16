@@ -12,6 +12,8 @@ class PdfService
     {
         $options = new Options([
             'isRemoteEnabled' => false,
+            // Scripts <script type="text/php"> : gabarits internes uniquement (pagination).
+            'isPhpEnabled' => true,
             'defaultFont' => 'DejaVu Sans',
         ]);
 

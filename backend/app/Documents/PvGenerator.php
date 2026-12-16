@@ -24,7 +24,7 @@ class PvGenerator implements GenerateurDocument
 
         return [
             'titre' => "PV — {$activite->titre}",
-            'html' => view('documents.pv', ['activite' => $activite])->render(),
+            'html' => view('documents.pv', ['activite' => $activite, 'auteur' => $options['auteur'] ?? null])->render(),
         ];
     }
 }

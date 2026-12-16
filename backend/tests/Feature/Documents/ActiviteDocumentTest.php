@@ -91,7 +91,7 @@ class ActiviteDocumentTest extends TestCase
 
         $html = (new PvGenerator)->rendre($activite, [])['html'];
         $this->assertStringContainsString('120 participants.', $html);
-        $this->assertStringContainsString('VALIDEE', $html);
+        $this->assertStringContainsString('Validée', $html);
         $this->assertStringContainsString($ve->nom, $html);
     }
 
