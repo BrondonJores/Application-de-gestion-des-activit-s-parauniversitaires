@@ -142,3 +142,8 @@ vide, chaque action mutante avec toast, chaque commit vert (build+lint).
   en-têtes bleu accent, zébrage, pied de page Agora), page d'accueil
   API, fallbacks `APP_NAME`, en-tête SQL. Exclus : binaire de
   soutenance (`.pptx`) et modèle PowerDesigner (artefacts figés).
+- **Bannières PDF façon IFTTS.** Bandeau haut (tuile, marque, date et
+  auteur) et pied fixe avec pagination, répétition des en-têtes de
+  tableau, libellés français via `App\Support\Libelles`, pluriels
+  corrects. SVG abandonné (non rendu par DomPDF) au profit d'un
+  monogramme texte garanti. Rendu vérifié visuellement.
