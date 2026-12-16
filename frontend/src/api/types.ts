@@ -127,7 +127,7 @@ export type Activite = {
   id: number;
   titre: string;
   description: string | null;
-  type: string | null;
+  tags: string[];
   date_debut: string | null;
   date_fin: string | null;
   lieu: string | null;

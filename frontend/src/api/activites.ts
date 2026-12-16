@@ -5,6 +5,7 @@ export type FiltresActivites = {
   search?: string;
   club_id?: string;
   statut?: string;
+  tag?: string;
   du?: string;
   au?: string;
   page?: number;
@@ -14,7 +15,7 @@ export type NouvelleActivite = {
   club_id: number;
   titre: string;
   description?: string;
-  type?: string;
+  tags?: string[];
   date_debut: string;
   date_fin: string;
   lieu?: string;
@@ -28,6 +29,10 @@ export function listeActivites(token: string | null, filtres: FiltresActivites):
 
 export function detailActivite(token: string | null, id: string): Promise<Activite> {
   return apiFetch(`/activites/${id}`, { token });
+}
+
+export function suggestionsTags(token: string | null, q: string): Promise<string[]> {
+  return apiFetch(`/tags${query({ q })}`, { token });
 }
 
 export function creerActivite(token: string | null, data: NouvelleActivite): Promise<Activite> {

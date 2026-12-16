@@ -6,6 +6,7 @@ import { ApiError } from '../api/client';
 import { ameliorerTexte } from '../api/ia';
 import type { Club, Salle } from '../api/types';
 import { useAuth } from '../auth/useAuth';
+import { ChampTags } from '../components/ChampTags';
 import { Confirmer } from '../components/Confirmer';
 import { Icone } from '../components/Icone';
 import { SelectClub } from '../components/SelectClub';
@@ -21,7 +22,7 @@ export function NouvelleActivite() {
 
   const [club, setClub] = useState<Club | null>(null);
   const [titre, setTitre] = useState('');
-  const [type, setType] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
   const [description, setDescription] = useState('');
   const [budget, setBudget] = useState('');
   const [debut, setDebut] = useState('');
@@ -36,7 +37,7 @@ export function NouvelleActivite() {
   const sale =
     club !== null ||
     titre !== '' ||
-    type !== '' ||
+    tags.length > 0 ||
     description !== '' ||
     budget !== '' ||
     debut !== '' ||
@@ -120,7 +121,7 @@ export function NouvelleActivite() {
         club_id: club.id,
         titre,
         description: description === '' ? undefined : description,
-        type: type || undefined,
+        tags: tags.length > 0 ? tags : undefined,
         date_debut: debut,
         date_fin: fin,
         lieu: lieu || undefined,
@@ -188,8 +189,8 @@ export function NouvelleActivite() {
             <input value={titre} onChange={(e) => setTitre(e.target.value)} required maxLength={200} />
           </label>
           <label>
-            Type
-            <input value={type} onChange={(e) => setType(e.target.value)} maxLength={100} placeholder="Culturelle, sportive…" />
+            Tags
+            <ChampTags tags={tags} onChanger={setTags} token={token} />
           </label>
         </div>
       </section>

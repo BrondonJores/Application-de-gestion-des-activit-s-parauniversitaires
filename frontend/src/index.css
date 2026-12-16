@@ -780,6 +780,103 @@ table.liste th.nombre {
   gap: 0.3rem;
 }
 
+/* Champ tags avec autocomplétion */
+
+.champ-tags {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--bordure-forte);
+  border-radius: var(--rayon-petit);
+  background: var(--surface);
+}
+
+.champ-tags:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.champ-tags input {
+  flex: 1;
+  min-width: 10rem;
+  margin-top: 0;
+  padding: 0.2rem 0;
+  border: none;
+  background: transparent;
+}
+
+.champ-tags input:focus {
+  border: none;
+  box-shadow: none;
+}
+
+.pastille-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.35rem 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--accent-doux);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pastille-tag button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+  color: inherit;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.pastille-tag button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.limite-tags {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.suggestions-tags {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 120;
+  list-style: none;
+  margin: 0;
+  padding: 0.3rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  background: var(--surface);
+  box-shadow: var(--ombre-forte);
+}
+
+.suggestions-tags li {
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--rayon-petit);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.suggestions-tags li.surligne {
+  background: var(--surface-douce);
+}
+
 button.lien {
   background: none;
   border: none;
