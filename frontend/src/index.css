@@ -2885,6 +2885,38 @@ table.liste tbody tr.non-lue td:first-child {
   border: 1px dashed var(--accent);
 }
 
+/* Infobulle calendrier */
+
+.infobulle {
+  position: fixed;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-width: 16rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--texte);
+  color: var(--surface);
+  border-radius: var(--rayon-petit);
+  box-shadow: var(--ombre-forte);
+  font-size: 0.8rem;
+  pointer-events: none;
+  animation: entree-panneau var(--duree-rapide) var(--ease-out);
+}
+
+.infobulle strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.infobulle span {
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Panneau notifications */
 
 .cloche {

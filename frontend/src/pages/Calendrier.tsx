@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { CSSProperties, KeyboardEvent } from 'react';
+import type { CSSProperties, FocusEvent, KeyboardEvent, MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { listeActivites } from '../api/activites';
 import { listeClubs } from '../api/clubs';
@@ -23,6 +23,21 @@ function heure(dateDebut: string | null): string {
   return dateDebut ? dateDebut.slice(11, 16) : '';
 }
 
+type Infobulle = {
+  cible: string;
+  gauche: number;
+  haut: number;
+  titre: string;
+  detail: string;
+};
+
+function placer(element: HTMLElement): { gauche: number; haut: number } {
+  const rect = element.getBoundingClientRect();
+  const haut =
+    rect.bottom + 170 > window.innerHeight ? Math.max(8, rect.top - 130) : rect.bottom + 8;
+  return { gauche: Math.max(8, Math.min(rect.left, window.innerWidth - 270)), haut };
+}
+
 export function Calendrier() {
   const { token } = useAuth();
   const { notifier } = useNotifications();
@@ -34,6 +49,7 @@ export function Calendrier() {
   const [selectionne, setSelectionne] = useState<string | null>(null);
   const [panneau, setPanneau] = useState<string | null>(null);
   const [apercu, setApercu] = useState<number | null>(null);
+  const [infobulle, setInfobulle] = useState<Infobulle | null>(null);
   const [honneur, setHonneur] = useState<Club | null>(null);
   const [aujourdhui] = useState(() => cleJour(new Date()));
 
@@ -166,6 +182,16 @@ export function Calendrier() {
     setPanneau(cle);
   };
 
+  const montrer = (cible: string, titre: string, detail: string) => (
+    e: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>,
+  ) => {
+    setInfobulle({ cible, titre, detail, ...placer(e.currentTarget) });
+  };
+
+  const cacher = () => setInfobulle(null);
+
+  const decritPar = (cible: string) => (infobulle?.cible === cible ? 'infobulle-calendrier' : undefined);
+
   return (
     <section onKeyDown={touchesMois}>
       <h2>Calendrier global</h2>
@@ -238,6 +264,10 @@ export function Calendrier() {
             const pucesResas = resaJour.slice(0, Math.max(0, MAX_PUCES - pucesActivites.length));
             const totalJour = duJour.length + resaJour.length;
             const affichees = pucesActivites.length + pucesResas.length;
+            const cachees = [
+              ...duJour.slice(pucesActivites.length).map((a) => a.titre),
+              ...resaJour.slice(pucesResas.length).map((r) => r.salle.nom),
+            ];
             const jourSemaine = new Date(annee, mois, jour).getDay();
             const classes = [
               'jour',
@@ -271,9 +301,22 @@ export function Calendrier() {
                       key={a.id}
                       to={`/activites/${a.id}`}
                       className={`puce st-${a.statut}${bords ? ` ${bords}` : ''}`}
-                      title={`${a.titre} (${libelleStatut(a.statut)})`}
+                      aria-describedby={decritPar(`a-${a.id}-${cle}`)}
+                      onMouseEnter={montrer(
+                        `a-${a.id}-${cle}`,
+                        a.titre,
+                        `${heure(a.date_debut)} - ${libelleStatut(a.statut)}`,
+                      )}
+                      onMouseLeave={cacher}
+                      onFocus={montrer(
+                        `a-${a.id}-${cle}`,
+                        a.titre,
+                        `${heure(a.date_debut)} - ${libelleStatut(a.statut)}`,
+                      )}
+                      onBlur={cacher}
                       onClick={(e) => {
                         e.preventDefault();
+                        cacher();
                         setApercu(a.id);
                       }}
                     >
@@ -291,7 +334,19 @@ export function Calendrier() {
                       key={`resa-${r.id}`}
                       to={`/reservations/${r.id}`}
                       className={`puce resa st-${r.statut}${bords ? ` ${bords}` : ''}`}
-                      title={`${r.salle.nom} (${libelleStatut(r.statut)})`}
+                      aria-describedby={decritPar(`r-${r.id}-${cle}`)}
+                      onMouseEnter={montrer(
+                        `r-${r.id}-${cle}`,
+                        r.salle.nom,
+                        `${heure(r.date_debut)} - ${libelleStatut(r.statut)}`,
+                      )}
+                      onMouseLeave={cacher}
+                      onFocus={montrer(
+                        `r-${r.id}-${cle}`,
+                        r.salle.nom,
+                        `${heure(r.date_debut)} - ${libelleStatut(r.statut)}`,
+                      )}
+                      onBlur={cacher}
                     >
                       <span className="heure-puce">{heure(r.date_debut)}</span>
                       {r.salle.nom}
@@ -299,7 +354,24 @@ export function Calendrier() {
                   );
                 })}
                 {totalJour > affichees && (
-                  <button type="button" className="reste-jour" onClick={() => ouvrirPanneau(cle)}>
+                  <button
+                    type="button"
+                    className="reste-jour"
+                    aria-describedby={decritPar(`plus-${cle}`)}
+                    onMouseEnter={montrer(
+                      `plus-${cle}`,
+                      `${totalJour - affichees} autres`,
+                      cachees.slice(0, 3).join(' - '),
+                    )}
+                    onMouseLeave={cacher}
+                    onFocus={montrer(
+                      `plus-${cle}`,
+                      `${totalJour - affichees} autres`,
+                      cachees.slice(0, 3).join(' - '),
+                    )}
+                    onBlur={cacher}
+                    onClick={() => ouvrirPanneau(cle)}
+                  >
                     +{totalJour - affichees}
                   </button>
                 )}
@@ -318,6 +390,17 @@ export function Calendrier() {
         />
       )}
       {apercu !== null && <ApercuActivite id={apercu} onFermer={() => setApercu(null)} />}
+      {infobulle && (
+        <div
+          id="infobulle-calendrier"
+          role="tooltip"
+          className="infobulle"
+          style={{ left: infobulle.gauche, top: infobulle.haut }}
+        >
+          <strong>{infobulle.titre}</strong>
+          <span>{infobulle.detail}</span>
+        </div>
+      )}
     </section>
   );
 }
