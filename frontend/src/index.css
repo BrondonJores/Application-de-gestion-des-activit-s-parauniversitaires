@@ -2840,6 +2840,28 @@ table.liste tbody tr.non-lue td:first-child {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
 }
 
+.club-honneur.sans-photo {
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--accent) 55%, #0f172a),
+    var(--accent)
+  );
+}
+
+.medaillon-honneur {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
 /* Puces réservations + légende (calendrier) */
 
 .puce.st-DEMANDEE {

@@ -103,9 +103,7 @@ export function Calendrier() {
   useEffect(() => {
     listeClubs(token, {})
       .then((page) => {
-        const candidats = page.data
-          .filter((club) => club.image_url)
-          .sort((a, b) => a.id - b.id);
+        const candidats = [...page.data].sort((a, b) => a.id - b.id);
         if (candidats.length === 0) {
           return;
         }
@@ -246,13 +244,24 @@ export function Calendrier() {
           </select>
         </label>
       </div>
-      {honneur?.image_url && (
+      {honneur && (
         <Link
           to={`/clubs/${honneur.id}`}
-          className="club-honneur"
-          style={{ backgroundImage: `linear-gradient(rgba(2, 6, 23, 0.55), rgba(2, 6, 23, 0.75)), url(${honneur.image_url})` }}
+          className={`club-honneur${honneur.image_url ? '' : ' sans-photo'}`}
+          style={
+            honneur.image_url
+              ? {
+                  backgroundImage: `linear-gradient(rgba(2, 6, 23, 0.55), rgba(2, 6, 23, 0.75)), url(${honneur.image_url})`,
+                }
+              : undefined
+          }
         >
           <span className="badge">Club à l&apos;honneur</span>
+          {!honneur.image_url && (
+            <span className="medaillon-honneur" aria-hidden="true">
+              {honneur.nom.charAt(0).toUpperCase()}
+            </span>
+          )}
           <strong>{honneur.nom}</strong>
         </Link>
       )}
