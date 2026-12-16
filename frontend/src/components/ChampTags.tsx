@@ -4,7 +4,7 @@ import { suggestionsTags } from '../api/activites';
 
 type Props = {
   tags: string[];
-  onChanger: (tags: string[]) => void;
+  onChanger: (miseAJour: string[] | ((actuels: string[]) => string[])) => void;
   token: string | null;
   max?: number;
 };
@@ -54,15 +54,22 @@ export function ChampTags({ tags, onChanger, token, max = MAX_DEFAUT }: Props) {
     if (nom.length < 2 || tags.length >= max) {
       return;
     }
-    if (tags.some((t) => t.toLowerCase() === nom.toLowerCase())) {
-      return;
-    }
-    onChanger([...tags, nom]);
+    // Mise à jour fonctionnelle : le clic peut partir d'une liste
+    // de suggestions rendue avant le dernier ajout (debounce).
+    onChanger((actuels) => {
+      if (actuels.length >= max) {
+        return actuels;
+      }
+      if (actuels.some((t) => t.toLowerCase() === nom.toLowerCase())) {
+        return actuels;
+      }
+      return [...actuels, nom];
+    });
     setSaisie('');
   };
 
   const retirer = (nom: string) => {
-    onChanger(tags.filter((t) => t !== nom));
+    onChanger((actuels) => actuels.filter((t) => t !== nom));
   };
 
   const touches = (event: KeyboardEvent) => {
