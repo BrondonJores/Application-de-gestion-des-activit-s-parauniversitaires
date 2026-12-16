@@ -175,4 +175,49 @@ class AssistantTest extends TestCase
             ->assertOk()
             ->assertJsonPath('texte', '[Pré-analyse IA] Expo');
     }
+
+    public function test_quota_par_minute(): void
+    {
+        config(['ia.active' => true, 'ia.pilote' => 'faux', 'ia.quota_minute' => 3]);
+        $user = User::factory()->create([
+            'id' => 999999,
+            'role_id' => Role::firstOrCreate(['code' => 'MEMBRE'], ['libelle' => 'MEMBRE'])->id,
+        ]);
+        $base = $this->actingAs($user, 'sanctum');
+
+        for ($i = 0; $i < 3; $i++) {
+            $base->postJson('/api/ia/aider', ['question' => 'Bonjour'])->assertOk();
+        }
+        $base->postJson('/api/ia/aider', ['question' => 'Bonjour'])->assertStatus(429);
+    }
+
+    public function test_mesure_enregistre_appels(): void
+    {
+        config(['ia.active' => true, 'ia.pilote' => 'faux']);
+        $user = $this->user();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/ia/aider', ['question' => 'Bonjour'])
+            ->assertOk();
+
+        $this->assertDatabaseHas('ia_requetes', [
+            'user_id' => $user->id,
+            'route' => 'api/ia/aider',
+            'statut' => 200,
+        ]);
+    }
+
+    public function test_mesure_enregistre_erreurs(): void
+    {
+        config(['ia.active' => true, 'ia.pilote' => 'faux']);
+
+        $this->actingAs($this->user(), 'sanctum')
+            ->postJson('/api/ia/aider', ['question' => ''])
+            ->assertUnprocessable();
+
+        $this->assertDatabaseHas('ia_requetes', [
+            'route' => 'api/ia/aider',
+            'statut' => 422,
+        ]);
+    }
 }

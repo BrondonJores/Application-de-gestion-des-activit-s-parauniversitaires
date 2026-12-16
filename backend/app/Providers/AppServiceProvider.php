@@ -33,8 +33,11 @@ use App\Repositories\Eloquent\EloquentValidationRepository;
 use App\Services\IA\AssistantIA;
 use App\Services\IA\FauxAssistant;
 use App\Services\IA\OllamaAssistant;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -70,5 +73,10 @@ class AppServiceProvider extends ServiceProvider
 
         // ADMIN est super-admin : il passe toutes les Gates/Policies.
         Gate::before(fn (User $user, string $ability) => $user->hasRole(RoleCode::ADMIN) ? true : null);
+
+        // Quota IA partagé par utilisateur (les 3 endpoints puisent dedans).
+        RateLimiter::for('ia', fn (Request $request) => Limit::perMinute(config('ia.quota_minute', 20))->by(
+            $request->user()?->id ?: $request->ip()
+        ));
     }
 }

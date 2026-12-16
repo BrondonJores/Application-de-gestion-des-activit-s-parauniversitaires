@@ -17,5 +17,6 @@ return [
     'url' => env('OLLAMA_URL', 'http://localhost:11434'),
     'modele' => env('IA_MODELE', 'llama3.2:3b'),
     'delai' => (int) env('IA_DELAI', 120),
+    'quota_minute' => (int) env('IA_QUOTA_MINUTE', 20),
 
 ];

@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\Pilotage\HistoriqueController;
 use App\Http\Controllers\Api\Reservations\ReservationController;
 use App\Http\Controllers\Api\Salles\SalleController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Middleware\MesureIA;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -77,9 +78,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('notifications/{notification}/lue', [NotificationController::class, 'marquer']);
     Route::apiResource('notifications', NotificationController::class)->only(['index', 'destroy'])->parameters(['notifications' => 'notification']);
 
-    Route::post('ia/ameliorer', [AssistantController::class, 'ameliorer']);
-    Route::post('ia/aider', [AssistantController::class, 'aider']);
-    Route::post('activites/{activite}/preanalyser', [AssistantController::class, 'preanalyser']);
+    Route::post('ia/ameliorer', [AssistantController::class, 'ameliorer'])->middleware([MesureIA::class, 'throttle:ia']);
+    Route::post('ia/aider', [AssistantController::class, 'aider'])->middleware([MesureIA::class, 'throttle:ia']);
+    Route::post('activites/{activite}/preanalyser', [AssistantController::class, 'preanalyser'])->middleware([MesureIA::class, 'throttle:ia']);
     Route::post('activites/{activite}/valider', [ActiviteWorkflowController::class, 'valider']);
     Route::post('activites/{activite}/demarrer', [ActiviteWorkflowController::class, 'demarrer']);
     Route::post('activites/{activite}/terminer', [ActiviteWorkflowController::class, 'terminer']);
