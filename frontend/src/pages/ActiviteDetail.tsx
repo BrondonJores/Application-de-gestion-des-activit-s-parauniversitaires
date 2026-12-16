@@ -19,6 +19,7 @@ import { useAuth } from '../auth/useAuth';
 import { Avatar, MonogrammeClub } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
 import { AnalyseValidation } from '../components/AnalyseValidation';
+import { ChampTags } from '../components/ChampTags';
 import { Confirmer } from '../components/Confirmer';
 import { Icone } from '../components/Icone';
 import { LigneVide } from '../components/LigneVide';
@@ -45,6 +46,7 @@ export function ActiviteDetail() {
   const [introuvable, setIntrouvable] = useState(false);
 
   const [titre, setTitre] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
   const [lieu, setLieu] = useState('');
   const [description, setDescription] = useState('');
   const [budget, setBudget] = useState('');
@@ -67,6 +69,7 @@ export function ActiviteDetail() {
       .then((a) => {
         setActivite(a);
         setTitre(a.titre);
+        setTags(a.tags);
         setLieu(a.lieu ?? '');
         setDescription(a.description ?? '');
         setBudget(a.budget_previsionnel ?? '');
@@ -133,6 +136,7 @@ export function ActiviteDetail() {
       () =>
         modifierActivite(token, activite.id, {
           titre,
+          tags,
           lieu,
           description,
           budget_previsionnel: budget === '' ? undefined : Number(budget),
@@ -328,6 +332,15 @@ export function ActiviteDetail() {
           </div>
         )}
         {activite.description && <p>{activite.description}</p>}
+        {activite.tags.length > 0 && (
+          <p className="ligne-tags">
+            {activite.tags.map((t) => (
+              <Link key={t} to={`/activites?tag=${encodeURIComponent(t)}`} className="pastille-tag">
+                {t}
+              </Link>
+            ))}
+          </p>
+        )}
         {activite.bilan && (
           <p>
             <strong>Bilan :</strong> {activite.bilan}
@@ -357,6 +370,10 @@ export function ActiviteDetail() {
               <label>
                 Lieu
                 <input value={lieu} onChange={(e) => setLieu(e.target.value)} maxLength={255} />
+              </label>
+              <label>
+                Tags
+                <ChampTags tags={tags} onChanger={setTags} token={token} />
               </label>
               <label>
                 Description

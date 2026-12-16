@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { listeActivites } from '../api/activites';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { listeActivites, suggestionsTags } from '../api/activites';
 import type { Activite, Club, Paginated } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { LigneVide } from '../components/LigneVide';
@@ -18,24 +18,44 @@ export function Activites() {
   const { token } = useAuth();
   const { notifier } = useNotifications();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const recherche = useDebounce(search);
   const [club, setClub] = useState<Club | null>(null);
   const [statut, setStatut] = useState('');
+  const [tag, setTag] = useState(params.get('tag') ?? '');
+  const tagFiltre = useDebounce(tag);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [liste, setListe] = useState<Paginated<Activite> | null>(null);
   const [echec, setEchec] = useState(false);
-  const filtresActifs = search !== '' || club !== null || statut !== '';
+  const filtresActifs = search !== '' || club !== null || statut !== '' || tag !== '';
+
+  const changerTag = (valeur: string) => {
+    setTag(valeur);
+    setPage(1);
+    setParams(valeur === '' ? {} : { tag: valeur }, { replace: true });
+  };
 
   const reinitialiser = () => {
     setSearch('');
     setClub(null);
     setStatut('');
+    changerTag('');
     setPage(1);
   };
 
   useEffect(() => {
-    listeActivites(token, { search: recherche, club_id: club ? String(club.id) : undefined, statut, page })
+    const minuteur = setTimeout(() => {
+      suggestionsTags(token, tag.trim())
+        .then((noms) => setSuggestions(noms))
+        .catch(() => setSuggestions([]));
+    }, 250);
+    return () => clearTimeout(minuteur);
+  }, [tag, token]);
+
+  useEffect(() => {
+    listeActivites(token, { search: recherche, club_id: club ? String(club.id) : undefined, statut, tag: tagFiltre || undefined, page })
       .then((data) => {
         setListe(data);
       })
@@ -43,7 +63,7 @@ export function Activites() {
         setEchec(true);
         notifier({ ton: 'erreur', titre: 'Chargement impossible.' });
       });
-  }, [token, recherche, club, statut, page, notifier]);
+  }, [token, recherche, club, statut, tagFiltre, page, notifier]);
 
   return (
     <section>
@@ -58,7 +78,7 @@ export function Activites() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Titre ou type"
+            placeholder="Titre ou tag"
             title="Recherche (touche /)"
           />
         </label>
@@ -68,6 +88,21 @@ export function Activites() {
             setClub(c);
             setPage(1);
           }} />
+        </label>
+        <label>
+          Tag
+          <input
+            type="search"
+            list="suggestions-tags-filtre"
+            value={tag}
+            onChange={(e) => changerTag(e.target.value)}
+            placeholder="Tous"
+          />
+          <datalist id="suggestions-tags-filtre">
+            {suggestions.map((s) => (
+              <option key={s} value={s} />
+            ))}
+          </datalist>
         </label>
         <label>
           Statut
@@ -99,6 +134,7 @@ export function Activites() {
             <th>Titre</th>
             <th>Club</th>
             <th>Début</th>
+            <th>Tags</th>
             <th>Statut</th>
           </tr>
         </thead>
@@ -111,13 +147,33 @@ export function Activites() {
               <td>{a.club.nom}</td>
               <td>{formaterDate(a.date_debut)}</td>
               <td>
+                {a.tags.length === 0 ? (
+                  '—'
+                ) : (
+                  <span className="mini-tags">
+                    {a.tags.slice(0, 2).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        className="mini-tag"
+                        onClick={() => changerTag(t)}
+                        title={`Filtrer par ${t}`}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                    {a.tags.length > 2 && <span className="reste-tags">+{a.tags.length - 2}</span>}
+                  </span>
+                )}
+              </td>
+              <td>
                 <BadgeStatut code={a.statut} />
               </td>
             </tr>
           ))}
           {!liste && !echec && (
             <tr>
-              <td colSpan={4}>
+              <td colSpan={5}>
                 <div className="squelette" aria-label="Chargement">
                   <i />
                   <i />
@@ -126,10 +182,10 @@ export function Activites() {
               </td>
             </tr>
           )}
-          {!liste && echec && <LigneVide colonnes={4} message="Chargement impossible." />}
+          {!liste && echec && <LigneVide colonnes={5} message="Chargement impossible." />}
           {liste && liste.data.length === 0 && (
             <LigneVide
-              colonnes={4}
+              colonnes={5}
               message={filtresActifs ? 'Aucun résultat pour ces filtres.' : 'Aucune activité pour le moment.'}
               onReinitialiser={filtresActifs ? reinitialiser : undefined}
             />

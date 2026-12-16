@@ -877,6 +877,50 @@ table.liste th.nombre {
   background: var(--surface-douce);
 }
 
+/* Tags : ligne détail + mini-tags liste */
+
+.ligne-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+a.pastille-tag {
+  padding: 0.2rem 0.65rem;
+  text-decoration: none;
+}
+
+a.pastille-tag:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.mini-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+button.mini-tag {
+  padding: 0.1rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+  background: var(--accent-doux);
+  color: var(--accent);
+}
+
+button.mini-tag:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.reste-tags {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
 button.lien {
   background: none;
   border: none;
