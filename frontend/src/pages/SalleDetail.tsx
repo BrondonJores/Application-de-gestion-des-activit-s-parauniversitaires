@@ -10,6 +10,7 @@ import { MonogrammeClub } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
 import { Confirmer } from '../components/Confirmer';
 import { Icone } from '../components/Icone';
+import { BadgeStatut } from '../components/BadgeStatut';
 import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { Modale } from '../components/Modale';
@@ -209,7 +210,7 @@ export function SalleDetail() {
           <MonogrammeClub nom={salle.nom} />
           <div>
             <h2>
-              {salle.nom} <span className={`badge st-${salle.statut}`}>{libelleStatut(salle.statut)}</span>
+              {salle.nom} <BadgeStatut code={salle.statut} />
             </h2>
             <p>
               {libelleStatut(salle.type)}
@@ -335,7 +336,7 @@ export function SalleDetail() {
         </div>
         <div className="ligne-reglage">
           <span>Statut</span>
-          <span className={`badge st-${salle.statut}`}>{libelleStatut(salle.statut)}</span>
+          <BadgeStatut code={salle.statut} />
         </div>
       </section>
 
@@ -359,7 +360,7 @@ export function SalleDetail() {
                   <td>{formaterDate(c.date_debut)}</td>
                   <td>{formaterDate(c.date_fin)}</td>
                   <td>
-                    <span className={`badge st-${c.statut}`}>{libelleStatut(c.statut)}</span>
+                    <BadgeStatut code={c.statut} />
                   </td>
                   <td>
                     {c.activite && <Link to={`/activites/${c.activite.id}`}>{c.activite.titre}</Link>}

@@ -7,6 +7,7 @@ import type { Club, Paginated } from '../api/types';
 import { peutEcrireClubs } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { MonogrammeClub } from '../components/Avatar';
+import { BadgeStatut } from '../components/BadgeStatut';
 import { libelleStatut } from '../components/statuts';
 import { Confirmer } from '../components/Confirmer';
 import { Modale } from '../components/Modale';
@@ -180,7 +181,7 @@ export function Clubs() {
               </td>
               <td>{club.sigle}</td>
               <td>
-                <span className={`badge st-${club.statut}`}>{libelleStatut(club.statut)}</span>
+                <BadgeStatut code={club.statut} />
               </td>
               <td className="actions">
                 {ecriture && (

@@ -7,7 +7,7 @@ import { useAuth } from '../../auth/useAuth';
 import { Confirmer } from '../../components/Confirmer';
 import { Modale } from '../../components/Modale';
 import { formaterJour } from '../../components/dates';
-import { libelleStatut } from '../../components/statuts';
+import { BadgeStatut } from '../../components/BadgeStatut';
 import { SelectUtilisateur } from '../../components/SelectUtilisateur';
 import { useNotifications } from '../../notifications/useNotifications';
 
@@ -161,7 +161,7 @@ export function SectionBureaux({ clubId, ecriture }: Props) {
       {bureaux.map((b) => (
         <article key={b.id} className="panneau">
           <h4>
-            {formaterJour(b.date_debut)} - {b.date_fin ? formaterJour(b.date_fin) : '…'} <span className={`badge st-${b.statut}`}>{libelleStatut(b.statut)}</span>
+            {formaterJour(b.date_debut)} - {b.date_fin ? formaterJour(b.date_fin) : '…'} <BadgeStatut code={b.statut} />
           </h4>
           <ul>
             {b.membres.map((m, i) => (

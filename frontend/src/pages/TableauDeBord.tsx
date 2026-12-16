@@ -7,6 +7,7 @@ import { useAuth } from '../auth/useAuth';
 import { Avatar, MonogrammeClub } from '../components/Avatar';
 import { DateRelative } from '../components/DateRelative';
 import { Icone } from '../components/Icone';
+import { BadgeStatut } from '../components/BadgeStatut';
 import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { useNotifications } from '../notifications/useNotifications';
@@ -178,7 +179,7 @@ export function TableauDeBord() {
                     </td>
                     <td>{formaterDate(a.date_debut)}</td>
                     <td>
-                      <span className={`badge st-${a.statut}`}>{libelleStatut(a.statut)}</span>
+                      <BadgeStatut code={a.statut} />
                     </td>
                   </tr>
                 ))}

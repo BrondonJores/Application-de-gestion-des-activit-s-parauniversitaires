@@ -4,7 +4,7 @@ import { detailActivite } from '../api/activites';
 import type { Activite } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { Modale } from './Modale';
-import { libelleStatut } from './statuts';
+import { BadgeStatut } from './BadgeStatut';
 import { useNotifications } from '../notifications/useNotifications';
 
 type Props = {
@@ -58,7 +58,7 @@ export function ApercuActivite({ id, onFermer }: Props) {
         <>
           <div className="ligne-reglage">
             <span>Statut</span>
-            <span className={`badge st-${activite.statut}`}>{libelleStatut(activite.statut)}</span>
+            <BadgeStatut code={activite.statut} />
           </div>
           <div className="ligne-reglage">
             <span>Club</span>

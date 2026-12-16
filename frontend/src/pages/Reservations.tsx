@@ -18,6 +18,7 @@ import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
 import { SelectActivite } from '../components/SelectActivite';
 import { SelectSalle } from '../components/SelectSalle';
+import { BadgeStatut } from '../components/BadgeStatut';
 import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { useNotifications } from '../notifications/useNotifications';
@@ -245,7 +246,7 @@ export function Reservations() {
                 {formaterDate(r.date_debut)} - {formaterDate(r.date_fin)}
               </td>
               <td>
-                <span className={`badge st-${r.statut}`}>{libelleStatut(r.statut)}</span>
+                <BadgeStatut code={r.statut} />
                 {r.motif_refus && <div className="sous-titre">{r.motif_refus}</div>}
               </td>
               <td>

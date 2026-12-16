@@ -22,6 +22,7 @@ import { AnalyseValidation } from '../components/AnalyseValidation';
 import { Confirmer } from '../components/Confirmer';
 import { Icone } from '../components/Icone';
 import { LigneVide } from '../components/LigneVide';
+import { BadgeStatut } from '../components/BadgeStatut';
 import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { Modale } from '../components/Modale';
@@ -257,7 +258,7 @@ export function ActiviteDetail() {
           <MonogrammeClub nom={activite.club.nom} />
           <div>
             <h2>
-              {activite.titre} <span className={`badge st-${activite.statut}`}>{libelleStatut(activite.statut)}</span>
+              {activite.titre} <BadgeStatut code={activite.statut} />
             </h2>
             <p className="sous-titre">
               <Link to={`/clubs/${activite.club.id}`}>{activite.club.nom}</Link>
@@ -489,7 +490,7 @@ export function ActiviteDetail() {
               <tr key={v.id}>
                 <td>{formaterDate(v.date_decision)}</td>
                 <td>
-                  <span className={`badge st-${v.decision}`}>{libelleStatut(v.decision)}</span>
+                  <BadgeStatut code={v.decision} />
                 </td>
                 <td>
                   <span className="cellule-personne">

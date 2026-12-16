@@ -6,6 +6,7 @@ import type { Dashboard } from '../api/types';
 import { estPilotage, peutPiloterActivite, peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
 import { Icone } from '../components/Icone';
+import { BadgeStatut } from '../components/BadgeStatut';
 import { libelleStatut } from '../components/statuts';
 
 type Raccourci = {
@@ -259,7 +260,7 @@ export function Accueil() {
                         </td>
                         <td>{a.date}</td>
                         <td>
-                          <span className={`badge st-${a.statut}`}>{libelleStatut(a.statut)}</span>
+                          <BadgeStatut code={a.statut} />
                         </td>
                       </tr>
                     ))}

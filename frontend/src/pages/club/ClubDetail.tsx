@@ -10,6 +10,7 @@ import { useAuth } from '../../auth/useAuth';
 import { MonogrammeClub } from '../../components/Avatar';
 import { teinteDepuis } from '../../components/teinte';
 import { Icone } from '../../components/Icone';
+import { BadgeStatut } from '../../components/BadgeStatut';
 import { libelleStatut } from '../../components/statuts';
 import { Modale } from '../../components/Modale';
 import { useNotifications } from '../../notifications/useNotifications';
@@ -198,7 +199,7 @@ export function ClubDetail() {
           <div>
             <h2>
               {club.nom} {club.sigle && <span className="badge">{club.sigle}</span>}{' '}
-              <span className={`badge st-${club.statut}`}>{libelleStatut(club.statut)}</span>
+              <BadgeStatut code={club.statut} />
             </h2>
             {club.description && <p>{club.description}</p>}
           </div>

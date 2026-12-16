@@ -9,6 +9,7 @@ import { useAuth } from '../auth/useAuth';
 import { Avatar } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
 import { Confirmer } from '../components/Confirmer';
+import { BadgeStatut } from '../components/BadgeStatut';
 import { libelleStatut } from '../components/statuts';
 import { Modale } from '../components/Modale';
 import { useNotifications } from '../notifications/useNotifications';
@@ -232,7 +233,7 @@ export function ParrainDetail() {
                     <Link to={`/clubs/${c.id}`}>{c.nom}</Link>
                   </td>
                   <td>
-                    <span className={`badge st-${c.statut}`}>{libelleStatut(c.statut)}</span>
+                    <BadgeStatut code={c.statut} />
                   </td>
                 </tr>
               ))}

@@ -7,6 +7,7 @@ import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
 import { useDebounce } from '../components/useDebounce';
 import { SelectClub } from '../components/SelectClub';
+import { BadgeStatut } from '../components/BadgeStatut';
 import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { useNotifications } from '../notifications/useNotifications';
@@ -110,7 +111,7 @@ export function Activites() {
               <td>{a.club.nom}</td>
               <td>{formaterDate(a.date_debut)}</td>
               <td>
-                <span className={`badge st-${a.statut}`}>{libelleStatut(a.statut)}</span>
+                <BadgeStatut code={a.statut} />
               </td>
             </tr>
           ))}

@@ -11,6 +11,7 @@ import { Modale } from '../components/Modale';
 import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
 import { useDebounce } from '../components/useDebounce';
+import { BadgeStatut } from '../components/BadgeStatut';
 import { libelleStatut } from '../components/statuts';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -242,7 +243,7 @@ export function Salles() {
               <td>{libelleStatut(s.type)}</td>
               <td>{s.capacite}</td>
               <td>
-                <span className={`badge st-${s.statut}`}>{libelleStatut(s.statut)}</span>
+                <BadgeStatut code={s.statut} />
               </td>
               <td className="actions">
                 {ecriture && (

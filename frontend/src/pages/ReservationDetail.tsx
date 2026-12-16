@@ -15,7 +15,7 @@ import { useAuth } from '../auth/useAuth';
 import { Avatar, MonogrammeClub } from '../components/Avatar';
 import { teinteDepuis } from '../components/teinte';
 import { Modale } from '../components/Modale';
-import { libelleStatut } from '../components/statuts';
+import { BadgeStatut } from '../components/BadgeStatut';
 import { formaterDate } from '../components/dates';
 import { useNotifications } from '../notifications/useNotifications';
 
@@ -118,7 +118,7 @@ export function ReservationDetail() {
           <MonogrammeClub nom={reservation.salle.nom} />
           <div>
             <h2>
-              {reservation.salle.nom} <span className={`badge st-${reservation.statut}`}>{libelleStatut(reservation.statut)}</span>
+              {reservation.salle.nom} <BadgeStatut code={reservation.statut} />
             </h2>
             <p>
               {formaterDate(reservation.date_debut)} - {formaterDate(reservation.date_fin)}
@@ -241,7 +241,7 @@ export function ReservationDetail() {
         </div>
         <div className="ligne-reglage">
           <span>Statut</span>
-          <span className={`badge st-${reservation.statut}`}>{libelleStatut(reservation.statut)}</span>
+          <BadgeStatut code={reservation.statut} />
         </div>
         {reservation.motif_refus && (
           <div className="ligne-reglage">
