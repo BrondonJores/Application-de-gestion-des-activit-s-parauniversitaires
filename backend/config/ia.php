@@ -16,6 +16,6 @@ return [
     'pilote' => env('IA_PILOTE', 'ollama'),
     'url' => env('OLLAMA_URL', 'http://localhost:11434'),
     'modele' => env('IA_MODELE', 'llama3.2:3b'),
-    'delai' => (int) env('IA_DELAI', 60),
+    'delai' => (int) env('IA_DELAI', 120),
 
 ];

@@ -19,10 +19,11 @@ class OllamaAssistant implements AssistantIA
                 'model' => config('ia.modele'),
                 'prompt' => "{$consigne}\n\nTexte : \"\"\"{$texte}\"\"\"\n\nRéponds uniquement avec le texte, sans guillemets ni explications.",
                 'stream' => false,
+                'keep_alive' => '30m',
                 'options' => ['temperature' => 0.3],
             ]);
         } catch (ConnectionException) {
-            throw ValidationException::withMessages(['ia' => "L'assistant IA est indisponible."]);
+            throw ValidationException::withMessages(['ia' => "L'assistant IA est indisponible ou trop lent, réessayez."]);
         }
 
         if (! $reponse->successful()) {

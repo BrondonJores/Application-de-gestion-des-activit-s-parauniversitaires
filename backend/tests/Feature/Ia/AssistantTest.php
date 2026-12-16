@@ -67,6 +67,8 @@ class AssistantTest extends TestCase
             ->postJson('/api/ia/ameliorer', ['texte' => 'tournoi foot', 'contexte' => 'titre'])
             ->assertOk()
             ->assertJsonPath('texte', 'Tournoi de foot inter-clubs');
+
+        Http::assertSent(fn ($requete) => $requete['keep_alive'] === '30m');
     }
 
     public function test_pilote_ollama_nettoie_guillemets_et_bavardage(): void
