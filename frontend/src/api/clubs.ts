@@ -95,8 +95,9 @@ export function modifierPhotoMembre(
   } else {
     donnees.append('supprimer', '1');
   }
+  donnees.append('_method', 'PATCH');
   return apiFetch(`/clubs/${clubId}/membres/${membreId}/photo`, {
-    method: 'PATCH',
+    method: 'POST',
     body: donnees,
     token,
   });
