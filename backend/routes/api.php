@@ -32,7 +32,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('clubs', ClubController::class);
     Route::post('clubs/{club}/image', [ClubController::class, 'image']);
     Route::delete('clubs/{club}/image', [ClubController::class, 'supprimerImage']);
+    Route::post('clubs/{club}/cover-image', [ClubController::class, 'image']);
     Route::apiResource('clubs.membres', ClubMembreController::class)->except(['show']);
+    Route::post('clubs/{club}/members', [ClubMembreController::class, 'store']);
+    Route::patch('clubs/{club}/membres/{membre}/photo', [ClubMembreController::class, 'photo']);
+    Route::patch('clubs/{club}/members/{membre}/photo', [ClubMembreController::class, 'photo']);
+    Route::get('clubs/{club}/membres/{membre}/photo', [ClubMembreController::class, 'showPhoto'])->name('clubs.membres.photo');
+    Route::get('clubs/{club}/members/{membre}/photo', [ClubMembreController::class, 'showPhoto']);
     Route::get('clubs/{club}/trombinoscope', TrombinoscopeController::class);
     Route::get('clubs/{club}/bureaux', [BureauController::class, 'index']);
     Route::post('clubs/{club}/bureaux', [BureauController::class, 'store']);

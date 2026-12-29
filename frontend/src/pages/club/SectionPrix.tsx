@@ -8,6 +8,7 @@ import { useAuth } from '../../auth/useAuth';
 import { Confirmer } from '../../components/Confirmer';
 import { LigneVide } from '../../components/LigneVide';
 import { Modale } from '../../components/Modale';
+import { usePaginationLocale } from '../../components/usePaginationLocale';
 import { useNotifications } from '../../notifications/useNotifications';
 
 type Props = {
@@ -30,6 +31,7 @@ export function SectionPrix({ clubId, ecriture }: Props) {
   const [editionCours, setEditionCours] = useState(false);
   const [suppression, setSuppression] = useState<Prix | null>(null);
   const [suppressionCours, setSuppressionCours] = useState(false);
+  const prixPagine = usePaginationLocale(prix, 10);
 
   const charger = async () => {
     try {
@@ -173,7 +175,7 @@ export function SectionPrix({ clubId, ecriture }: Props) {
           </tr>
         </thead>
         <tbody>
-          {prix.map((p) => (
+          {prixPagine.elements.map((p) => (
             <tr key={p.id}>
               <td>{p.titre}</td>
               <td>{p.organisme}</td>
@@ -196,6 +198,7 @@ export function SectionPrix({ clubId, ecriture }: Props) {
           )}
         </tbody>
       </table>
+      {prix.length > 10 && prixPagine.navigation}
 
       {edition && (
         <Modale

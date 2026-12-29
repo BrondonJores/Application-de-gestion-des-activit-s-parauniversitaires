@@ -23,6 +23,9 @@ class ClubMembreResource extends JsonResource
                 'nom' => $this->user->nom,
                 'prenom' => $this->user->prenom,
                 'email' => $this->user->email,
+                'photo_url' => $this->photo_path
+                    ? route('clubs.membres.photo', ['club' => $this->club_id, 'membre' => $this->id])
+                    : null,
             ],
         ];
     }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { listeActivites, validerActivite } from '../api/activites';
 import { ApiError } from '../api/client';
@@ -9,6 +9,7 @@ import { AnalyseValidation } from '../components/AnalyseValidation';
 import { Modale } from '../components/Modale';
 import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
+import { usePaginationLocale } from '../components/usePaginationLocale';
 import { useNotifications } from '../notifications/useNotifications';
 
 const DECISIONS = ['VALIDEE', 'REJETEE', 'MISE_EN_VERIFICATION'];
@@ -36,6 +37,8 @@ export function Validations() {
   const [decision, setDecision] = useState('VALIDEE');
   const [commentaire, setCommentaire] = useState('');
   const [decisionCours, setDecisionCours] = useState(false);
+  const proposeesPaginees = usePaginationLocale(proposees, 10);
+  const verificationPaginee = usePaginationLocale(verification, 10);
 
   const charger = async () => {
     try {
@@ -88,7 +91,7 @@ export function Validations() {
     }
   };
 
-  const bloc = (titre: string, liste: Activite[]) => (
+  const bloc = (titre: string, liste: Activite[], visibles: Activite[], navigation: ReactNode) => (
     <>
       <h3>
         {titre} ({liste.length})
@@ -106,7 +109,7 @@ export function Validations() {
             </tr>
           </thead>
           <tbody>
-            {liste.map((a) => (
+            {visibles.map((a) => (
               <tr key={a.id}>
                 <td>
                   <Link to={`/activites/${a.id}`}>{a.titre}</Link>
@@ -126,14 +129,15 @@ export function Validations() {
           </tbody>
         </table>
       )}
+      {liste.length > 10 && navigation}
     </>
   );
 
   return (
     <section>
       <h2>Validations</h2>
-      {bloc('Proposées', proposees)}
-      {bloc('En vérification', verification)}
+      {bloc('Proposées', proposees, proposeesPaginees.elements, proposeesPaginees.navigation)}
+      {bloc('En vérification', verification, verificationPaginee.elements, verificationPaginee.navigation)}
 
       {analyse && (
         <AnalyseValidation id={analyse.id} titre={analyse.titre} onFermer={() => setAnalyse(null)} />

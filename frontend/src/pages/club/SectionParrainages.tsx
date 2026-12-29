@@ -10,6 +10,7 @@ import { Modale } from '../../components/Modale';
 import { formaterJour } from '../../components/dates';
 import { libelleStatut } from '../../components/statuts';
 import { SelectParrain } from '../../components/SelectParrain';
+import { usePaginationLocale } from '../../components/usePaginationLocale';
 import { useNotifications } from '../../notifications/useNotifications';
 
 type Props = {
@@ -27,6 +28,7 @@ export function SectionParrainages({ clubId, ecriture }: Props) {
   const [attachementCours, setAttachementCours] = useState(false);
   const [detachement, setDetachement] = useState<Parrainage | null>(null);
   const [detachementCours, setDetachementCours] = useState(false);
+  const liensPagine = usePaginationLocale(liens, 10);
 
   const excluIds = useMemo(() => liens.map((l) => l.parrain.id), [liens]);
 
@@ -128,7 +130,7 @@ export function SectionParrainages({ clubId, ecriture }: Props) {
           </tr>
         </thead>
         <tbody>
-          {liens.map((l) => (
+          {liensPagine.elements.map((l) => (
             <tr key={l.id}>
               <td>
                 {l.parrain.prenom} {l.parrain.nom}
@@ -153,6 +155,7 @@ export function SectionParrainages({ clubId, ecriture }: Props) {
           )}
         </tbody>
       </table>
+      {liens.length > 10 && liensPagine.navigation}
 
       {detachement && (
         <Confirmer

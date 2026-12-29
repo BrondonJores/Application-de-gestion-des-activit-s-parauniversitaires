@@ -27,6 +27,7 @@ import { BadgeStatut } from '../components/BadgeStatut';
 import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { Modale } from '../components/Modale';
+import { usePaginationLocale } from '../components/usePaginationLocale';
 import { useNotifications } from '../notifications/useNotifications';
 
 const DECISIONS = ['VALIDEE', 'REJETEE', 'MISE_EN_VERIFICATION'];
@@ -44,6 +45,7 @@ export function ActiviteDetail() {
   const navigate = useNavigate();
   const [activite, setActivite] = useState<Activite | null>(null);
   const [introuvable, setIntrouvable] = useState(false);
+  const validationsPaginees = usePaginationLocale(activite?.validations ?? [], 10);
 
   const [titre, setTitre] = useState('');
   const [tags, setTags] = useState<string[]>([]);
@@ -503,7 +505,7 @@ export function ActiviteDetail() {
             </tr>
           </thead>
           <tbody>
-            {(activite.validations ?? []).map((v) => (
+            {validationsPaginees.elements.map((v) => (
               <tr key={v.id}>
                 <td>{formaterDate(v.date_decision)}</td>
                 <td>
@@ -525,6 +527,7 @@ export function ActiviteDetail() {
             )}
           </tbody>
         </table>
+        {(activite.validations?.length ?? 0) > 10 && validationsPaginees.navigation}
       </section>
     </>
   );

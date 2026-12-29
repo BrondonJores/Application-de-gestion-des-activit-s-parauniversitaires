@@ -24,6 +24,7 @@ class StoreClubMembreRequest extends FormRequest
             'date_adhesion' => ['required', 'date'],
             'date_fin' => ['nullable', 'date', 'after_or_equal:date_adhesion'],
             'statut' => ['sometimes', Rule::in(ClubMembreStatut::values())],
+            'photo' => ['nullable', 'file', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048'],
         ];
     }
 }

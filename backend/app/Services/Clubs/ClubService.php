@@ -9,6 +9,9 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use RuntimeException;
+use Throwable;
 
 // Cas d'usage CRUD sur les clubs.
 class ClubService
@@ -44,22 +47,42 @@ class ClubService
 
     public function definirImage(Club $club, UploadedFile $fichier): Club
     {
-        if ($club->image_couverture) {
-            Storage::disk('public')->delete($club->image_couverture);
+        $nouvelleImage = Storage::disk('public')->putFileAs(
+            "clubs/{$club->id}/cover",
+            $fichier,
+            Str::uuid().'.'.$fichier->extension(),
+        );
+        if ($nouvelleImage === false) {
+            throw new RuntimeException('Le stockage du visuel du club a échoué.');
         }
 
-        return $this->clubs->update($club, [
-            'image_couverture' => $fichier->store('clubs', 'public'),
-        ]);
+        $ancienneImage = $club->image_couverture;
+        try {
+            $club = $this->clubs->update($club, ['image_couverture' => $nouvelleImage]);
+        } catch (Throwable $e) {
+            Storage::disk('public')->delete($nouvelleImage);
+            throw $e;
+        }
+
+        if ($ancienneImage) {
+            Storage::disk('public')->delete($ancienneImage);
+        }
+        $this->journal->log('club', $club->id, $ancienneImage ? 'visuel modifié' : 'visuel ajouté');
+
+        return $club;
     }
 
     public function retirerImage(Club $club): Club
     {
-        if ($club->image_couverture) {
-            Storage::disk('public')->delete($club->image_couverture);
+        $ancienneImage = $club->image_couverture;
+        $club = $this->clubs->update($club, ['image_couverture' => null]);
+
+        if ($ancienneImage) {
+            Storage::disk('public')->delete($ancienneImage);
+            $this->journal->log('club', $club->id, 'visuel supprimé');
         }
 
-        return $this->clubs->update($club, ['image_couverture' => null]);
+        return $club;
     }
 
     public function delete(Club $club): void

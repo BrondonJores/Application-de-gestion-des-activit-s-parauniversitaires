@@ -96,6 +96,7 @@ CREATE TABLE club_membres (
   date_adhesion  DATE            NOT NULL,
   date_fin       DATE            NULL,
   statut         ENUM('ACTIF','INACTIF') NOT NULL DEFAULT 'ACTIF',
+  photo_path     VARCHAR(255)    NULL,
   PRIMARY KEY (id),
   CONSTRAINT uq_club_membres_club_user UNIQUE (club_id, user_id),
   CONSTRAINT fk_club_membres_club FOREIGN KEY (club_id)

@@ -11,6 +11,7 @@ class TrombinoscopeService
     {
         return $club->load([
             'membres' => fn ($query) => $query->where('statut', 'ACTIF')->with('user')->orderBy('fonction'),
+            'membresPourPhoto',
             'bureaux' => fn ($query) => $query->where('statut', 'EN_COURS')->with('membres.user'),
         ]);
     }

@@ -28,6 +28,31 @@
   .bandeau-haut .marque { font-size: 20px; font-weight: bold; letter-spacing: 0.12em; }
   .bandeau-haut .slogan { font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
   .bandeau-haut .droit { text-align: right; font-size: 10px; white-space: nowrap; }
+  .resume { background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 12px; margin-top: 16px; }
+  .resume-label { color: #1d4ed8; font-size: 9px; font-weight: bold; text-transform: uppercase; }
+  .resume-separateur { padding: 0 8px; color: #94a3b8; }
+  .grille-membres { table-layout: fixed; margin-top: 10px; }
+  .grille-membres > tbody > tr > td { width: 33.33%; padding: 4px; border: 0; background: transparent; vertical-align: top; }
+  .carte-membre { margin: 0; border: 1px solid #dbeafe; background: #ffffff; }
+  .carte-membre td { border: 0; background: #ffffff; vertical-align: middle; }
+  .carte-membre .portrait { width: 64px; padding: 8px; }
+  .carte-membre .portrait img { width: 56px; height: 56px; border-radius: 28px; }
+  .carte-membre .initiales, .initiales-petites {
+    display: block; width: 56px; height: 56px; border-radius: 28px;
+    background: #dbeafe; color: #1d4ed8; font-size: 17px; font-weight: bold;
+    text-align: center; line-height: 56px;
+  }
+  .carte-membre .identite { padding: 8px 6px; }
+  .carte-membre .identite strong, .carte-membre .identite span, .carte-membre .identite small { display: block; }
+  .carte-membre .identite strong { font-size: 10px; }
+  .carte-membre .identite span { margin-top: 3px; color: #1d4ed8; }
+  .carte-membre .identite small { margin-top: 4px; color: #64748b; font-size: 8px; }
+  .titre-bureau small { margin-left: 6px; color: #64748b; font-size: 9px; font-weight: normal; }
+  .membre-bureau { display: block; min-height: 32px; }
+  .membre-bureau img, .membre-bureau .initiales-petites { float: left; width: 30px; height: 30px; margin-right: 8px; border-radius: 15px; }
+  .membre-bureau img { width: 30px; }
+  .initiales-petites { font-size: 9px; line-height: 30px; }
+  .vide { color: #64748b; font-style: italic; }
   .pied-page {
     position: fixed;
     left: 0; right: 0; bottom: -34px;

@@ -23,6 +23,7 @@ import { SectionTrombinoscope } from './SectionTrombinoscope';
 const STATUTS = ['ACTIF', 'EN_SOMMEIL', 'DISSOUS'];
 
 const POIDS_MAX = 2 * 1024 * 1024;
+const TYPES_IMAGE = ['image/jpeg', 'image/png', 'image/webp'];
 
 export function ClubDetail() {
   const { id = '' } = useParams();
@@ -106,8 +107,8 @@ export function ClubDetail() {
     if (!fichier) {
       return;
     }
-    if (!fichier.type.startsWith('image/')) {
-      notifier({ ton: 'alerte', titre: 'Choisissez un fichier image.' });
+    if (!TYPES_IMAGE.includes(fichier.type)) {
+      notifier({ ton: 'alerte', titre: 'Formats acceptés : JPEG, PNG ou WebP.' });
       return;
     }
     if (fichier.size > POIDS_MAX) {
@@ -305,7 +306,7 @@ export function ClubDetail() {
             )}
             <div className="actions-photo">
               <label className="bouton-fichier">
-                <input type="file" accept="image/*" onChange={choisirPhoto} />
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choisirPhoto} />
                 {club.image_url || photo ? 'Remplacer' : 'Choisir une image'}
               </label>
               {photo && (
@@ -319,13 +320,13 @@ export function ClubDetail() {
                 </button>
               )}
             </div>
-            <p className="sous-titre">JPG ou PNG, 2 Mo maximum.</p>
+            <p className="sous-titre">JPEG, PNG ou WebP; 2 Mo maximum.</p>
           </div>
         </section>
       )}
 
       <SectionTrombinoscope clubId={id} />
-      <SectionMembres clubId={id} ecriture={gestionMembres} />
+      <SectionMembres clubId={id} ecriture={gestionMembres} compact />
       <SectionBureaux clubId={id} ecriture={ecriture} />
       <SectionParrainages clubId={id} ecriture={ecriture} />
       <SectionPrix clubId={id} ecriture={gestionMembres} />

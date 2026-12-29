@@ -393,6 +393,45 @@ a {
   font-size: 0.62rem;
 }
 
+.avatar-photo {
+  display: inline-flex;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  object-fit: cover;
+  border-radius: 999px;
+}
+
+.avatar-photo.petit {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.depot-photo-membre {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px dashed var(--bordure);
+  border-radius: var(--rayon-petit);
+}
+
+.depot-photo-membre > img {
+  width: 7rem;
+  height: 7rem;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.depot-photo-membre > p,
+.depot-photo-membre > small {
+  margin: 0;
+  color: var(--texte-secondaire);
+}
+
+.bouton-photo-membre {
+  margin: 0;
+}
+
 .monogramme-club {
   display: inline-flex;
   align-items: center;
@@ -2771,6 +2810,84 @@ table.liste tbody tr.non-lue td:first-child {
 .cadre-photo {
   display: grid;
   gap: 0.8rem;
+}
+
+.generateur-document {
+  display: grid;
+  gap: 1.25rem;
+  margin-block: 1.25rem;
+}
+
+.generateur-document-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.generateur-document-entete h3 {
+  margin: 0.5rem 0 0;
+}
+
+.generateur-document-entete .sous-titre {
+  margin: 0.35rem 0 0;
+}
+
+.generateur-document-formulaire {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.generateur-document-formulaire > label {
+  min-width: 0;
+}
+
+.apercu-generateur {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 5rem;
+  padding: 1rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  background: var(--surface-douce);
+}
+
+.apercu-generateur-icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3.5rem;
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.apercu-generateur p,
+.apercu-generateur small {
+  display: block;
+  margin: 0.25rem 0 0;
+  color: var(--texte-secondaire);
+}
+
+.generateur-document-formulaire > .actions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .generateur-document-formulaire {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .generateur-document-formulaire > .actions {
+    grid-column: auto;
+  }
 }
 
 .apercu-photo {

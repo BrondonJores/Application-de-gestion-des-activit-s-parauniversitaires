@@ -12,6 +12,7 @@ import { Confirmer } from '../components/Confirmer';
 import { BadgeStatut } from '../components/BadgeStatut';
 import { libelleStatut } from '../components/statuts';
 import { Modale } from '../components/Modale';
+import { usePaginationLocale } from '../components/usePaginationLocale';
 import { useNotifications } from '../notifications/useNotifications';
 
 const TYPES = ['PARRAIN', 'MARRAINE', 'EXTERNE'];
@@ -23,6 +24,7 @@ export function ParrainDetail() {
   const navigate = useNavigate();
   const [parrain, setParrain] = useState<Parrain | null>(null);
   const [introuvable, setIntrouvable] = useState(false);
+  const clubsPaginees = usePaginationLocale(parrain?.clubs ?? [], 10);
 
   const [nom, setNom] = useState('');
   const [prenom, setPrenom] = useState('');
@@ -219,26 +221,29 @@ export function ParrainDetail() {
         {(parrain.clubs?.length ?? 0) === 0 ? (
           <p className="vide">Aucun club suivi pour le moment.</p>
         ) : (
-          <table className="liste">
-            <thead>
-              <tr>
-                <th>Club</th>
-                <th>Statut</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(parrain.clubs ?? []).map((c) => (
-                <tr key={c.id}>
-                  <td>
-                    <Link to={`/clubs/${c.id}`}>{c.nom}</Link>
-                  </td>
-                  <td>
-                    <BadgeStatut code={c.statut} />
-                  </td>
+          <>
+            <table className="liste">
+              <thead>
+                <tr>
+                  <th>Club</th>
+                  <th>Statut</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {clubsPaginees.elements.map((c) => (
+                  <tr key={c.id}>
+                    <td>
+                      <Link to={`/clubs/${c.id}`}>{c.nom}</Link>
+                    </td>
+                    <td>
+                      <BadgeStatut code={c.statut} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {(parrain.clubs?.length ?? 0) > 10 && clubsPaginees.navigation}
+          </>
         )}
       </section>
     </>

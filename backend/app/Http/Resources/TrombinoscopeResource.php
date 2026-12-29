@@ -13,6 +13,7 @@ class TrombinoscopeResource extends JsonResource
     public function toArray(Request $request): array
     {
         $bureau = $this->bureaux->first();
+        $photosMembres = $this->membresPourPhoto->keyBy('user_id');
 
         return [
             'club' => new ClubResource($this->resource),
@@ -28,6 +29,12 @@ class TrombinoscopeResource extends JsonResource
                         'nom' => $membre->user->nom,
                         'prenom' => $membre->user->prenom,
                         'email' => $membre->user->email,
+                        'photo_url' => $photosMembres->get($membre->user_id)?->photo_path
+                            ? route('clubs.membres.photo', [
+                                'club' => $this->id,
+                                'membre' => $photosMembres->get($membre->user_id)->id,
+                            ])
+                            : null,
                     ],
                 ]),
             ] : null,
