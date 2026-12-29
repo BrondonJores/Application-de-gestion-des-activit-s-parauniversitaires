@@ -605,7 +605,8 @@ textarea:focus {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
-button {
+button,
+a.bouton-principal {
   font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
@@ -619,12 +620,21 @@ button {
   transition: background 150ms var(--ease-out), transform 120ms var(--ease-out);
 }
 
-button:hover:not(:disabled) {
+button:hover:not(:disabled),
+a.bouton-principal:hover {
   background: var(--accent-survol);
 }
 
-button:active:not(:disabled) {
+button:active:not(:disabled),
+a.bouton-principal:active {
   transform: scale(0.97);
+}
+
+a.bouton-principal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
 
 button:disabled {

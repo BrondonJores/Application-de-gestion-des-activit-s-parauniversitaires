@@ -199,7 +199,7 @@ export function SectionMembres({ clubId, ecriture, compact = false }: Props) {
       <h3>Membres ({membresFiltres.length})</h3>
       {compact ? (
         <div className="actions actions-entete">
-          <Link className="secondaire" to={`/clubs/${clubId}/membres`}>
+          <Link className="bouton-principal" to={`/clubs/${clubId}/membres`}>
             {ecriture ? 'Gérer les membres' : 'Voir les membres'}
           </Link>
         </div>
