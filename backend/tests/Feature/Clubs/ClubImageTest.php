@@ -49,6 +49,23 @@ class ClubImageTest extends TestCase
         Storage::disk('public')->assertExists($chemin);
     }
 
+    public function test_alias_visuel_club_est_disponible_et_le_nom_est_securise(): void
+    {
+        Storage::fake('public');
+        $club = Club::create(['nom' => 'A']);
+
+        $this->actingAs($this->user('ADE'), 'sanctum')
+            ->post("/api/clubs/{$club->id}/cover-image", ['image' => $this->fausseImage('visuel.jpg')])
+            ->assertOk();
+
+        $chemin = $club->refresh()->image_couverture;
+        $this->assertMatchesRegularExpression(
+            '/^clubs\/'.$club->id.'\/cover\/[0-9a-f-]{36}\.jpg$/',
+            $chemin,
+        );
+        Storage::disk('public')->assertExists($chemin);
+    }
+
     public function test_televerser_refuse_non_image_et_trop_lourd(): void
     {
         Storage::fake('public');

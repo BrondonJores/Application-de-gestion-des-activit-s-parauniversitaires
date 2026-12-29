@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Documents;
 
+use App\Documents\TrombinoscopeGenerator;
 use App\Models\Activite;
 use App\Models\Bureau;
 use App\Models\BureauMembre;
@@ -59,6 +60,54 @@ class DocumentTest extends TestCase
         $this->assertSame($membre->id, $document->genere_par);
         $this->assertTrue(Storage::exists($document->chemin_fichier));
         $this->assertStringStartsWith('%PDF', Storage::get($document->chemin_fichier));
+    }
+
+    public function test_generer_trombinoscope_incorpore_les_photos_privees(): void
+    {
+        Storage::fake();
+        $club = Club::create(['nom' => 'Robotique']);
+        $membre = $this->user();
+        $this->adherer($club, $membre);
+        $photoPath = "clubs/{$club->id}/members/photo.jpg";
+        $jpeg = base64_decode('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAH/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAEFAqf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEDAQE/AV//xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAECAQE/AV//2Q==');
+        Storage::disk('local')->put($photoPath, $jpeg);
+        ClubMembre::query()->where('club_id', $club->id)->update(['photo_path' => $photoPath]);
+
+        $html = app(TrombinoscopeGenerator::class)->rendre($club, [])['html'];
+        $this->assertStringContainsString('data:image/jpeg;base64,', $html);
+
+        $response = $this->actingAs($membre, 'sanctum')
+            ->postJson('/api/documents/generer', [
+                'type' => 'TROMBINOSCOPE',
+                'club_id' => $club->id,
+            ]);
+
+        $response->assertCreated();
+        $this->assertStringStartsWith('%PDF', Storage::get(Document::firstOrFail()->chemin_fichier));
+    }
+
+    public function test_generer_trombinoscope_reste_valide_pour_une_photo_png(): void
+    {
+        Storage::fake();
+        $club = Club::create(['nom' => 'Robotique']);
+        $membre = $this->user();
+        $this->adherer($club, $membre);
+        $photoPath = "clubs/{$club->id}/members/photo.png";
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r4sAAAAASUVORK5CYII=');
+        Storage::disk('local')->put($photoPath, $png);
+        ClubMembre::query()->where('club_id', $club->id)->update(['photo_path' => $photoPath]);
+
+        $html = app(TrombinoscopeGenerator::class)->rendre($club, [])['html'];
+        if (! function_exists('imagecreatefrompng')) {
+            $this->assertStringNotContainsString('data:image/png;base64,', $html);
+        }
+
+        $this->actingAs($membre, 'sanctum')
+            ->postJson('/api/documents/generer', [
+                'type' => 'TROMBINOSCOPE',
+                'club_id' => $club->id,
+            ])
+            ->assertCreated();
     }
 
     public function test_generer_liste_membres(): void

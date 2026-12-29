@@ -4,6 +4,7 @@ import type { Trombinoscope } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
 import { Avatar } from '../../components/Avatar';
 import { LigneVide } from '../../components/LigneVide';
+import { usePaginationLocale } from '../../components/usePaginationLocale';
 import { formaterJour } from '../../components/dates';
 import { useNotifications } from '../../notifications/useNotifications';
 
@@ -12,6 +13,8 @@ export function SectionTrombinoscope({ clubId }: { clubId: string }) {
   const { notifier } = useNotifications();
   const [trombi, setTrombi] = useState<Trombinoscope | null>(null);
   const [echec, setEchec] = useState(false);
+  const membres = usePaginationLocale(trombi?.membres ?? [], 12);
+  const bureauMembres = usePaginationLocale(trombi?.bureau?.membres ?? [], 8);
 
   useEffect(() => {
     trombinoscope(token, clubId)
@@ -44,11 +47,11 @@ export function SectionTrombinoscope({ clubId }: { clubId: string }) {
               </tr>
             </thead>
             <tbody>
-              {trombi.membres.map((m) => (
+              {membres.elements.map((m) => (
                 <tr key={m.id}>
                   <td>
                     <span className="cellule-personne">
-                      <Avatar prenom={m.user.prenom} nom={m.user.nom} petit />
+                      <Avatar prenom={m.user.prenom} nom={m.user.nom} photoUrl={m.user.photo_url} petit />
                       <span>
                         {m.user.prenom} {m.user.nom}
                       </span>
@@ -63,31 +66,35 @@ export function SectionTrombinoscope({ clubId }: { clubId: string }) {
               )}
             </tbody>
           </table>
+          {trombi.membres.length > 12 && membres.navigation}
           <h4>Bureau en cours</h4>
           {trombi.bureau ? (
-            <table className="liste">
-              <thead>
-                <tr>
-                  <th>Poste</th>
-                  <th>Nom</th>
-                </tr>
-              </thead>
-              <tbody>
-                {trombi.bureau.membres.map((m, i) => (
-                  <tr key={`${m.user.id}-${i}`}>
-                    <td>{m.poste}</td>
-                    <td>
-                      <span className="cellule-personne">
-                        <Avatar prenom={m.user.prenom} nom={m.user.nom} petit />
-                        <span>
-                          {m.user.prenom} {m.user.nom}
-                        </span>
-                      </span>
-                    </td>
+            <>
+              <table className="liste">
+                <thead>
+                  <tr>
+                    <th>Poste</th>
+                    <th>Nom</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {bureauMembres.elements.map((m, i) => (
+                    <tr key={`${m.user.id}-${i}`}>
+                      <td>{m.poste}</td>
+                      <td>
+                        <span className="cellule-personne">
+                          <Avatar prenom={m.user.prenom} nom={m.user.nom} photoUrl={m.user.photo_url} petit />
+                          <span>
+                            {m.user.prenom} {m.user.nom}
+                          </span>
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {trombi.bureau.membres.length > 8 && bureauMembres.navigation}
+            </>
           ) : (
             <p>Aucun bureau en cours.</p>
           )}

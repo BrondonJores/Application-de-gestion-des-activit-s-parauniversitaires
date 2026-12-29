@@ -17,6 +17,7 @@ import { ActiviteDetail } from './pages/ActiviteDetail';
 import { Activites } from './pages/Activites';
 import { Calendrier } from './pages/Calendrier';
 import { ClubDetail } from './pages/club/ClubDetail';
+import { ClubMembres } from './pages/club/ClubMembres';
 import { Clubs } from './pages/Clubs';
 import { Documents } from './pages/Documents';
 import { Historique } from './pages/Historique';
@@ -76,6 +77,7 @@ const routeur = createBrowserRouter([
               { index: true, element: <Accueil /> },
               { path: 'clubs', element: <Clubs /> },
               { path: 'clubs/:id', element: <ClubDetail /> },
+              { path: 'clubs/:id/membres', element: <ClubMembres /> },
               { path: 'parrains', element: <Parrains /> },
               { path: 'parrains/:id', element: <ParrainDetail /> },
               { path: 'activites', element: <Activites /> },

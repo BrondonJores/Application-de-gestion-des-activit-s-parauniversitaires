@@ -14,6 +14,7 @@ import { BadgeStatut } from '../components/BadgeStatut';
 import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { Modale } from '../components/Modale';
+import { usePaginationLocale } from '../components/usePaginationLocale';
 import { useNotifications } from '../notifications/useNotifications';
 
 const TYPES = ['SALLE', 'AMPHI', 'ESPACE_EXTERIEUR', 'AUTRE'];
@@ -28,6 +29,7 @@ export function SalleDetail() {
   const [salle, setSalle] = useState<Salle | null>(null);
   const [introuvable, setIntrouvable] = useState(false);
   const [creneaux, setCreneaux] = useState<Reservation[]>([]);
+  const creneauxPaginees = usePaginationLocale(creneaux, 10);
 
   const [nom, setNom] = useState('');
   const [type, setType] = useState('SALLE');
@@ -345,31 +347,34 @@ export function SalleDetail() {
         {creneaux.length === 0 ? (
           <p className="vide">Aucun créneau demandé ou confirmé.</p>
         ) : (
-          <table className="liste">
-            <thead>
-              <tr>
-                <th>Début</th>
-                <th>Fin</th>
-                <th>Statut</th>
-                <th>Activité</th>
-              </tr>
-            </thead>
-            <tbody>
-              {creneaux.map((c) => (
-                <tr key={c.id}>
-                  <td>{formaterDate(c.date_debut)}</td>
-                  <td>{formaterDate(c.date_fin)}</td>
-                  <td>
-                    <BadgeStatut code={c.statut} />
-                  </td>
-                  <td>
-                    {c.activite && <Link to={`/activites/${c.activite.id}`}>{c.activite.titre}</Link>}
-                    {!c.activite && <Link to={`/reservations/${c.id}`}>Voir la demande</Link>}
-                  </td>
+          <>
+            <table className="liste">
+              <thead>
+                <tr>
+                  <th>Début</th>
+                  <th>Fin</th>
+                  <th>Statut</th>
+                  <th>Activité</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {creneauxPaginees.elements.map((c) => (
+                  <tr key={c.id}>
+                    <td>{formaterDate(c.date_debut)}</td>
+                    <td>{formaterDate(c.date_fin)}</td>
+                    <td>
+                      <BadgeStatut code={c.statut} />
+                    </td>
+                    <td>
+                      {c.activite && <Link to={`/activites/${c.activite.id}`}>{c.activite.titre}</Link>}
+                      {!c.activite && <Link to={`/reservations/${c.id}`}>Voir la demande</Link>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {creneaux.length > 10 && creneauxPaginees.navigation}
+          </>
         )}
       </section>
     </>

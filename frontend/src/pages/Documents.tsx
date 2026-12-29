@@ -6,7 +6,6 @@ import { ApiError } from '../api/client';
 import type { Activite, Club, Document, Paginated, User } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { Confirmer } from '../components/Confirmer';
-import { Modale } from '../components/Modale';
 import { LigneVide } from '../components/LigneVide';
 import { Pagination } from '../components/Pagination';
 import { SelectActivite } from '../components/SelectActivite';
@@ -14,6 +13,14 @@ import { libelleStatut } from '../components/statuts';
 import { SelectClub } from '../components/SelectClub';
 import { SelectUtilisateur } from '../components/SelectUtilisateur';
 import { useNotifications } from '../notifications/useNotifications';
+
+const DESCRIPTIONS_DOCUMENTS: Record<string, string> = {
+  TROMBINOSCOPE: 'Portrait des membres actifs et du bureau en cours, prêt à imprimer.',
+  LISTE_MEMBRES: 'Liste officielle des membres et de leurs fonctions dans le club.',
+  AFFICHE: 'Affiche récapitulative de l’activité, de ses dates et de son lieu.',
+  PV: 'Procès-verbal de l’activité avec les informations connues à ce jour.',
+  ATTESTATION: 'Attestation nominative liée à une activité pour un bénéficiaire.',
+};
 
 export function Documents() {
   const { token, user } = useAuth();
@@ -152,24 +159,29 @@ export function Documents() {
       </div>
 
       {generation && (
-        <Modale
-          titre="Générer un document PDF"
-          onFermer={() => setGeneration(false)}
-          actions={
-            <>
-              <button type="button" className="secondaire" onClick={() => setGeneration(false)} disabled={generationCours}>
-                Annuler
-              </button>
-              <button type="submit" form="generer-document" disabled={generationCours} aria-busy={generationCours}>
-                Générer
-              </button>
-            </>
-          }
-        >
-          <form id="generer-document" onSubmit={generer} className="formulaire">
+        <section className="carte generateur-document">
+          <div className="generateur-document-entete">
+            <div>
+              <span className="badge">PDF</span>
+              <h3>Préparer un document</h3>
+              <p className="sous-titre">Choisissez le format puis les informations à inclure.</p>
+            </div>
+            <button type="button" className="secondaire" onClick={() => setGeneration(false)} disabled={generationCours}>
+              Fermer
+            </button>
+          </div>
+          <form id="generer-document" onSubmit={generer} className="formulaire generateur-document-formulaire">
             <label>
-              Type
-              <select value={typeNouveau} onChange={(e) => setTypeNouveau(e.target.value)}>
+              Modèle
+              <select
+                value={typeNouveau}
+                onChange={(e) => {
+                  setTypeNouveau(e.target.value);
+                  setClub(null);
+                  setActivite(null);
+                  setBeneficiaire(null);
+                }}
+              >
                 {TYPES_GENERABLES.map((t) => (
                   <option key={t} value={t}>
                     {libelleStatut(t)}
@@ -194,8 +206,31 @@ export function Documents() {
                 <SelectUtilisateur choix={beneficiaire} onChoisir={setBeneficiaire} />
               </label>
             )}
+            <aside className="apercu-generateur" aria-live="polite">
+              <span className="apercu-generateur-icone">PDF</span>
+              <div>
+                <strong>{libelleStatut(typeNouveau)}</strong>
+                <p>{DESCRIPTIONS_DOCUMENTS[typeNouveau]}</p>
+                <small>
+                  {cibleClub ? club?.nom ?? 'Aucun club sélectionné' : activite?.titre ?? 'Aucune activité sélectionnée'}
+                </small>
+              </div>
+            </aside>
+            <div className="actions">
+              <button
+                type="button"
+                className="secondaire"
+                onClick={() => setGeneration(false)}
+                disabled={generationCours}
+              >
+                Annuler
+              </button>
+              <button type="submit" disabled={generationCours} aria-busy={generationCours}>
+                {generationCours ? 'Génération…' : 'Générer le PDF'}
+              </button>
+            </div>
           </form>
-        </Modale>
+        </section>
       )}
 
       <table className="liste">

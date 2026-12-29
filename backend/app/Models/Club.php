@@ -28,6 +28,13 @@ class Club extends Model
         return $this->hasMany(ClubMembre::class, 'club_id');
     }
 
+    /** @return HasMany<ClubMembre, $this> */
+    public function membresPourPhoto(): HasMany
+    {
+        return $this->hasMany(ClubMembre::class, 'club_id')
+            ->select(['id', 'club_id', 'user_id', 'photo_path']);
+    }
+
     /** @return HasMany<Bureau, $this> */
     public function bureaux(): HasMany
     {

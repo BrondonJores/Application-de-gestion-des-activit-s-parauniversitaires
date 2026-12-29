@@ -44,7 +44,7 @@ export function supprimerClub(token: string | null, id: number): Promise<void> {
 export function envoyerImageClub(token: string | null, id: number, image: File): Promise<Club> {
   const donnees = new FormData();
   donnees.append('image', image);
-  return apiFetch(`/clubs/${id}/image`, { method: 'POST', body: donnees, token });
+  return apiFetch(`/clubs/${id}/cover-image`, { method: 'POST', body: donnees, token });
 }
 
 export function retirerImageClub(token: string | null, id: number): Promise<Club> {
@@ -65,8 +65,41 @@ export function listeMembres(token: string | null, clubId: string): Promise<Club
   return apiFetch(`/clubs/${clubId}/membres`, { token });
 }
 
-export function ajouterMembre(token: string | null, clubId: string, data: NouveauMembre): Promise<ClubMembre> {
-  return apiFetch(`/clubs/${clubId}/membres`, { method: 'POST', body: data, token });
+export function ajouterMembre(
+  token: string | null,
+  clubId: string,
+  data: NouveauMembre,
+  photo?: File | null,
+): Promise<ClubMembre> {
+  const donnees = new FormData();
+  for (const [cle, valeur] of Object.entries(data)) {
+    if (valeur !== undefined && valeur !== null) {
+      donnees.append(cle, String(valeur));
+    }
+  }
+  if (photo) {
+    donnees.append('photo', photo);
+  }
+  return apiFetch(`/clubs/${clubId}/membres`, { method: 'POST', body: donnees, token });
+}
+
+export function modifierPhotoMembre(
+  token: string | null,
+  clubId: string,
+  membreId: number,
+  photo: File | null,
+): Promise<ClubMembre> {
+  const donnees = new FormData();
+  if (photo) {
+    donnees.append('photo', photo);
+  } else {
+    donnees.append('supprimer', '1');
+  }
+  return apiFetch(`/clubs/${clubId}/membres/${membreId}/photo`, {
+    method: 'PATCH',
+    body: donnees,
+    token,
+  });
 }
 
 export function modifierMembre(

@@ -34,6 +34,7 @@ export type MembreUser = {
   nom: string;
   prenom: string;
   email: string;
+  photo_url?: string | null;
 };
 
 export type Club = {
