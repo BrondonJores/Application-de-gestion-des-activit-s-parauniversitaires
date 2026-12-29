@@ -169,17 +169,17 @@ class ClubMembreTest extends TestCase
         $url = "/api/clubs/{$club->id}/members/{$membre->id}/photo";
         $base = $this->actingAs($ade, 'sanctum');
 
-        $base->patch($url, ['photo' => $this->photo()])
+        $base->post($url, ['_method' => 'PATCH', 'photo' => $this->photo()])
             ->assertOk()
             ->assertJsonPath('user.photo_url', fn ($photoUrl) => is_string($photoUrl));
         $anciennePhoto = $membre->refresh()->photo_path;
         Storage::disk('local')->assertExists($anciennePhoto);
 
-        $base->patch($url, ['photo' => $this->photo('nouveau.jpg')])->assertOk();
+        $base->post($url, ['_method' => 'PATCH', 'photo' => $this->photo('nouveau.jpg')])->assertOk();
         Storage::disk('local')->assertMissing($anciennePhoto);
         $photoActuelle = $membre->refresh()->photo_path;
 
-        $base->patch($url, ['supprimer' => '1'])
+        $base->post($url, ['_method' => 'PATCH', 'supprimer' => '1'])
             ->assertOk()
             ->assertJsonPath('user.photo_url', null);
         Storage::disk('local')->assertMissing($photoActuelle);
