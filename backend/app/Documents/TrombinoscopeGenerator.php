@@ -38,6 +38,7 @@ class TrombinoscopeGenerator implements GenerateurDocument
             'titre' => "Trombinoscope — {$club->nom}",
             'html' => view('documents.trombinoscope', [
                 'club' => $club,
+                'bureau' => $bureau,
                 'auteur' => $options['auteur'] ?? null,
                 'photosMembres' => $photosMembres,
                 'photosBureau' => $photosBureau,

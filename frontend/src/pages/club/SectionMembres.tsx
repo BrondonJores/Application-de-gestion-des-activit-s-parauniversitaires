@@ -308,7 +308,7 @@ export function SectionMembres({ clubId, ecriture, compact = false }: Props) {
                   </button>
                 )}
               </div>
-              <small>JPEG, PNG ou WebP; 2 Mo maximum. Recadrage carré à l’affichage.</small>
+              <small>JPEG, PNG ou WebP; 2 Mo maximum. Les PNG et WebP sont optimisés pour l’impression PDF.</small>
             </div>
           </form>
         </Modale>

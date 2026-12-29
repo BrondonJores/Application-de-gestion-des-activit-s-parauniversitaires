@@ -18,6 +18,35 @@ export type NouveauClub = {
   statut?: string;
 };
 
+async function photoCompatiblePdf(photo: File): Promise<File> {
+  // Dompdf needs GD for PNG/WebP, so normalize uploads to JPEG for reliable printing.
+  const image = await createImageBitmap(photo);
+  try {
+    const echelle = Math.min(1, 1600 / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * echelle));
+    canvas.height = Math.max(1, Math.round(image.height * echelle));
+    const contexte = canvas.getContext('2d');
+    if (!contexte) {
+      throw new Error('Préparation de la photo impossible.');
+    }
+
+    contexte.fillStyle = '#fff';
+    contexte.fillRect(0, 0, canvas.width, canvas.height);
+    contexte.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    const jpeg = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+    if (!jpeg) {
+      throw new Error('Conversion de la photo impossible.');
+    }
+
+    const nom = photo.name.replace(/\.[^.]+$/, '') || 'photo';
+    return new File([jpeg], `${nom}.jpg`, { type: 'image/jpeg', lastModified: photo.lastModified });
+  } finally {
+    image.close();
+  }
+}
+
 export function listeClubs(
   token: string | null,
   filtres: { search?: string; statut?: string; page?: number },
@@ -65,7 +94,7 @@ export function listeMembres(token: string | null, clubId: string): Promise<Club
   return apiFetch(`/clubs/${clubId}/membres`, { token });
 }
 
-export function ajouterMembre(
+export async function ajouterMembre(
   token: string | null,
   clubId: string,
   data: NouveauMembre,
@@ -78,12 +107,12 @@ export function ajouterMembre(
     }
   }
   if (photo) {
-    donnees.append('photo', photo);
+    donnees.append('photo', await photoCompatiblePdf(photo));
   }
   return apiFetch(`/clubs/${clubId}/membres`, { method: 'POST', body: donnees, token });
 }
 
-export function modifierPhotoMembre(
+export async function modifierPhotoMembre(
   token: string | null,
   clubId: string,
   membreId: number,
@@ -91,7 +120,7 @@ export function modifierPhotoMembre(
 ): Promise<ClubMembre> {
   const donnees = new FormData();
   if (photo) {
-    donnees.append('photo', photo);
+    donnees.append('photo', await photoCompatiblePdf(photo));
   } else {
     donnees.append('supprimer', '1');
   }
