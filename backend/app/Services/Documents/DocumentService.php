@@ -12,6 +12,7 @@ use App\Repositories\Contracts\DocumentRepository;
 use App\Services\Pilotage\HistoriqueService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -53,7 +54,7 @@ class DocumentService
         $options['auteur'] = trim($auteur->prenom.' '.$auteur->nom);
         ['titre' => $titre, 'html' => $html] = $generateur->rendre($cible, $options);
 
-        $chemin = 'documents/'.date('Y').'/'.strtolower($type->value).'-'.uniqid().'.pdf';
+        $chemin = 'documents/'.date('Y').'/'.strtolower($type->value).'-'.Str::uuid().'.pdf';
         Storage::put($chemin, $this->pdf->htmlVersPdf($html));
 
         try {

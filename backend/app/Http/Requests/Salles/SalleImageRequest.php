@@ -10,7 +10,7 @@ class SalleImageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'image' => ['required', 'image', 'max:2048'],
+            'image' => ['required', 'file', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'dimensions:max_width=4000,max_height=4000', 'max:2048'],
         ];
     }
 }

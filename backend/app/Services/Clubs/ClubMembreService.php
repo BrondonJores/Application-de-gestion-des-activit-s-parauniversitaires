@@ -123,15 +123,23 @@ class ClubMembreService
             return;
         }
 
+        $anciennePhoto = $membre->photo_path;
         $dateFin = max(now()->toDateString(), $membre->date_adhesion->format('Y-m-d'));
         DB::transaction(function () use ($club, $membre, $dateFin): void {
-            $this->membres->update($membre, ['statut' => 'INACTIF', 'date_fin' => $dateFin]);
+            $this->membres->update($membre, [
+                'statut' => 'INACTIF',
+                'date_fin' => $dateFin,
+                'photo_path' => null,
+            ]);
             $this->journal->log('membre', $membre->id, 'retiré', [
                 'club_id' => $club->id,
                 'user_id' => $membre->user_id,
                 'date_fin' => $dateFin,
             ]);
         });
+        if ($anciennePhoto !== null) {
+            Storage::disk('local')->delete($anciennePhoto);
+        }
     }
 
     public function updatePhoto(Club $club, ClubMembre $membre, ?UploadedFile $photo, bool $supprimer): ClubMembre

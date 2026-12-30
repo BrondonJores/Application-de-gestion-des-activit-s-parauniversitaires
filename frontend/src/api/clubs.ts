@@ -73,7 +73,7 @@ export function supprimerClub(token: string | null, id: number): Promise<void> {
 export function envoyerImageClub(token: string | null, id: number, image: File): Promise<Club> {
   const donnees = new FormData();
   donnees.append('image', image);
-  return apiFetch(`/clubs/${id}/cover-image`, { method: 'POST', body: donnees, token });
+  return apiFetch(`/clubs/${id}/image`, { method: 'POST', body: donnees, token });
 }
 
 export function retirerImageClub(token: string | null, id: number): Promise<Club> {
