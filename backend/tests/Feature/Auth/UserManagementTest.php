@@ -33,15 +33,15 @@ class UserManagementTest extends TestCase
                 'role_code' => 'MEMBRE',
             ])
             ->assertCreated()
-            ->assertJsonPath('data.email', 'salma.elamrani@enset.test')
-            ->assertJsonPath('data.statut', 'ACTIF');
+            ->assertJsonPath('email', 'salma.elamrani@enset.test')
+            ->assertJsonPath('statut', 'ACTIF');
 
-        $id = $res->json('data.id');
+        $id = $res->json('id');
 
         $this->actingAs($admin, 'sanctum')
             ->patchJson("/api/users/{$id}", ['role_code' => 'PRESIDENT_CLUB'])
             ->assertOk()
-            ->assertJsonPath('data.role.code', 'PRESIDENT_CLUB');
+            ->assertJsonPath('role.code', 'PRESIDENT_CLUB');
     }
 
     public function test_suspension_revoque_tokens_et_reactivation_ok(): void
@@ -55,14 +55,14 @@ class UserManagementTest extends TestCase
         $this->actingAs($admin, 'sanctum')
             ->postJson("/api/users/{$cible->id}/suspendre")
             ->assertOk()
-            ->assertJsonPath('data.statut', 'SUSPENDU');
+            ->assertJsonPath('statut', 'SUSPENDU');
 
         $this->assertSame(0, $cible->tokens()->count());
 
         $this->actingAs($admin, 'sanctum')
             ->postJson("/api/users/{$cible->id}/reactiver")
             ->assertOk()
-            ->assertJsonPath('data.statut', 'ACTIF');
+            ->assertJsonPath('statut', 'ACTIF');
     }
 
     public function test_auto_suspension_refusee(): void
@@ -101,7 +101,7 @@ class UserManagementTest extends TestCase
         $this->actingAs($user, 'sanctum')
             ->patchJson('/api/me', ['prenom' => 'Nouveau'])
             ->assertOk()
-            ->assertJsonPath('data.prenom', 'Nouveau');
+            ->assertJsonPath('prenom', 'Nouveau');
 
         $this->actingAs($user, 'sanctum')
             ->patchJson('/api/me/password', [
