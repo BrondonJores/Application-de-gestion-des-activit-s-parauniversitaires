@@ -98,10 +98,15 @@ class DocumentTest extends TestCase
         ClubMembre::query()->where('club_id', $club->id)->update(['photo_path' => $photoPath]);
 
         $html = app(TrombinoscopeGenerator::class)->rendre($club, [])['html'];
-        if (function_exists('imagecreatetruecolor') && function_exists('imagejpeg')) {
+        $gdSupportePng = function_exists('imagecreatefrompng')
+            && function_exists('imagecreatetruecolor')
+            && function_exists('imagejpeg')
+            && @imagecreatefromstring($png) !== false;
+
+        if ($gdSupportePng) {
             $this->assertStringContainsString('data:image/jpeg;base64,', $html);
         } else {
-            // Sans ext-gd, Dompdf lève une erreur sur les PNG alpha : on omet la photo.
+            // Sans support PNG dans GD, Dompdf lève une erreur sur les PNG alpha : on omet la photo.
             $this->assertStringNotContainsString('data:image/png;base64,', $html);
         }
 
