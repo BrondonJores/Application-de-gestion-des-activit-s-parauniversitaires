@@ -55,7 +55,7 @@ class ClubImageTest extends TestCase
         $club = Club::create(['nom' => 'A']);
 
         $this->actingAs($this->user('ADE'), 'sanctum')
-            ->post("/api/clubs/{$club->id}/cover-image", ['image' => $this->fausseImage('visuel.jpg')])
+            ->post("/api/clubs/{$club->id}/image", ['image' => $this->fausseImage('visuel.jpg')])
             ->assertOk();
 
         $chemin = $club->refresh()->image_couverture;

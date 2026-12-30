@@ -118,7 +118,7 @@ class ClubMembreTest extends TestCase
         $ade = $this->user('ADE');
 
         $reponse = $this->actingAs($ade, 'sanctum')
-            ->post("/api/clubs/{$club->id}/members", [
+            ->post("/api/clubs/{$club->id}/membres", [
                 'user_id' => $this->user()->id,
                 'fonction' => 'Secrétaire',
                 'date_adhesion' => '2026-01-15',
@@ -149,7 +149,7 @@ class ClubMembreTest extends TestCase
         $club = Club::create(['nom' => 'C']);
 
         $this->actingAs($this->user('ADE'), 'sanctum')
-            ->post("/api/clubs/{$club->id}/members", [
+            ->post("/api/clubs/{$club->id}/membres", [
                 'user_id' => $this->user()->id,
                 'date_adhesion' => '2026-01-15',
                 'photo' => UploadedFile::fake()->create('document.pdf', 100, 'application/pdf'),
@@ -166,7 +166,7 @@ class ClubMembreTest extends TestCase
         $club = Club::create(['nom' => 'C']);
         $membre = $this->adherer($club, $this->user());
         $ade = $this->user('ADE');
-        $url = "/api/clubs/{$club->id}/members/{$membre->id}/photo";
+        $url = "/api/clubs/{$club->id}/membres/{$membre->id}/photo";
         $base = $this->actingAs($ade, 'sanctum');
 
         $base->post($url, ['_method' => 'PATCH', 'photo' => $this->photo()])
