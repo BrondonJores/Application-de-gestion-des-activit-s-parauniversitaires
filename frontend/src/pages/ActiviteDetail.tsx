@@ -24,6 +24,7 @@ import { Confirmer } from '../components/Confirmer';
 import { Icone } from '../components/Icone';
 import { LigneVide } from '../components/LigneVide';
 import { BadgeStatut } from '../components/BadgeStatut';
+import { SectionGalerie } from '../components/SectionGalerie';
 import { libelleStatut } from '../components/statuts';
 import { formaterDate } from '../components/dates';
 import { Modale } from '../components/Modale';
@@ -529,6 +530,8 @@ export function ActiviteDetail() {
         </table>
         {(activite.validations?.length ?? 0) > 10 && validationsPaginees.navigation}
       </section>
+
+      <SectionGalerie cibleType="activite" cibleId={activite.id} peutGerer={peutEcrireClubs(user) || peutPiloterActivite(user)} titre="Album photo de l'événement" />
     </>
   );
 }

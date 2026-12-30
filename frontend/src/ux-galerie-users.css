@@ -1,0 +1,244 @@
+/* ===== Liens discrets et modernes (remplace le bleu souligné par défaut) ===== */
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+td a,
+.lien-discret {
+  color: var(--texte);
+  font-weight: 500;
+  border-bottom: 1px solid color-mix(in srgb, var(--bordure) 95%, transparent);
+  padding-bottom: 1px;
+}
+
+td a:hover,
+.lien-discret:hover {
+  color: var(--accent);
+  border-bottom-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+header a,
+.utilisateur-lien,
+.profil-lien {
+  color: var(--texte);
+  text-decoration: none;
+  border-bottom: none;
+}
+
+header a:hover,
+.utilisateur-lien:hover,
+.profil-lien:hover {
+  color: var(--accent);
+}
+
+/* ===== Galerie photo & lightbox ===== */
+.galerie-carte {
+  margin-top: 1.25rem;
+}
+
+.galerie-entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.galerie-entete h2 {
+  margin: 0;
+}
+
+.galerie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.galerie-input-legende {
+  min-width: 180px;
+}
+
+.galerie-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  margin: 0;
+}
+
+.galerie-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.85rem;
+}
+
+.galerie-tuile {
+  margin: 0;
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.galerie-image-btn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.galerie-image-btn:hover {
+  background: transparent;
+}
+
+.galerie-image-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 220ms var(--ease-out);
+}
+
+.galerie-image-btn:hover img {
+  transform: scale(1.04);
+}
+
+.galerie-legende {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.8rem;
+  color: var(--texte-secondaire);
+}
+
+.galerie-suppr {
+  background: transparent;
+  color: #dc2626;
+  padding: 0.15rem 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.galerie-suppr:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.galerie-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 1200;
+}
+
+.galerie-lightbox-contenu {
+  background: var(--surface);
+  border-radius: 12px;
+  max-width: min(92vw, 900px);
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.galerie-lightbox-contenu img {
+  max-height: 76vh;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+  background: #0f172a;
+}
+
+.galerie-lightbox-pied {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+}
+
+/* ===== Page Utilisateurs & Modales ===== */
+.page-entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.page-entete h1 {
+  margin: 0;
+}
+
+.filtres-barre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.filtres-barre label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 170px;
+}
+
+.modale-formulaire {
+  width: min(92vw, 460px);
+  padding: 1.5rem;
+}
+
+.formulaire-colonne {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.formulaire-colonne label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.actions-formulaire {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.badge-succes {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-alerte {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-discret {
+  background: #e2e8f0;
+  color: #334155;
+  margin-left: 0.35rem;
+}
