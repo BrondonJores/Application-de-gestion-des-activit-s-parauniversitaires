@@ -73,6 +73,7 @@ const TITRES: [RegExp, string][] = [
   [/^\/dashboard$/, 'Tableau de bord'],
   [/^\/historique$/, 'Journal'],
   [/^\/notifications$/, 'Notifications'],
+  [/^\/utilisateurs$/, 'Utilisateurs'],
   [/^\/parametres$/, 'Paramètres'],
 ];
 
@@ -101,7 +102,6 @@ export function Layout() {
     return () => window.removeEventListener('scroll', lire);
   }, []);
 
-  // Rafraîchit les compteurs de la barre latérale selon le rôle.
   useEffect(() => {
     if (!token || !peutVal) {
       return;
@@ -277,6 +277,7 @@ export function Layout() {
             <Section titre="Pilotage">
               <Lien to="/dashboard" icone="dashboard" label="Dashboard" />
               <Lien to="/historique" icone="journal" label="Journal" />
+              {estAde(user) && <Lien to="/utilisateurs" icone="parrains" label="Utilisateurs" />}
             </Section>
           )}
           <Section titre="Compte">

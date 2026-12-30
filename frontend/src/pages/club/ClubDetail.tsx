@@ -18,6 +18,7 @@ import { SectionBureaux } from './SectionBureaux';
 import { SectionMembres } from './SectionMembres';
 import { SectionParrainages } from './SectionParrainages';
 import { SectionPrix } from './SectionPrix';
+import { SectionGalerie } from '../../components/SectionGalerie';
 import { SectionTrombinoscope } from './SectionTrombinoscope';
 
 const STATUTS = ['ACTIF', 'EN_SOMMEIL', 'DISSOUS'];
@@ -326,10 +327,11 @@ export function ClubDetail() {
       )}
 
       <SectionTrombinoscope clubId={id} />
+      <SectionGalerie cibleType="club" cibleId={Number(id)} peutGerer={gestionMembres} titre="Catalogue photo du club" />
       <SectionMembres clubId={id} ecriture={gestionMembres} compact />
       <SectionBureaux clubId={id} ecriture={ecriture} />
       <SectionParrainages clubId={id} ecriture={ecriture} />
       <SectionPrix clubId={id} ecriture={gestionMembres} />
     </>
   );
-}
+}

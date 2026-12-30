@@ -19,12 +19,13 @@
   tbody tr:nth-child(even) td { background: #f8fafc; }
   .bandeau-haut { border-bottom: 2px solid #1d4ed8; margin: 0 0 8px; }
   .bandeau-haut td { border: none; color: #334155; padding: 4px 3px 8px; vertical-align: middle; background: #ffffff; }
-  .bandeau-haut td:first-child { padding-left: 0; width: 42px; }
+  .bandeau-haut td:first-child { padding-left: 0; width: 38px; }
   .bandeau-haut td:last-child { padding-right: 0; }
-  .bandeau-haut .tuile {
-    width: 30px; height: 30px; border-radius: 6px;
+  .tuile-table { width: 30px; height: 30px; margin: 0; border-collapse: collapse; }
+  .tuile-table td {
+    width: 30px; height: 30px; padding: 0; border: none; border-radius: 6px;
     background: #1d4ed8; color: #ffffff;
-    font-size: 18px; font-weight: bold; text-align: center; line-height: 30px;
+    font-size: 16px; font-weight: bold; text-align: center; vertical-align: middle;
   }
   .bandeau-haut .marque { font-size: 15px; font-weight: bold; letter-spacing: 0.12em; color: #1d4ed8; }
   .bandeau-haut .slogan { font-size: 8px; letter-spacing: 0.06em; text-transform: uppercase; color: #64748b; }
@@ -39,10 +40,11 @@
   .tableau-bureau .cellule-poste { width: 30%; }
   .tableau-bureau .cellule-nom { width: 58%; }
   .photo-pdf { display: inline-block; width: 40px; height: 40px; border: 1px solid #dbe3ee; border-radius: 4px; vertical-align: middle; }
-  .initiales {
-    display: block; width: 40px; height: 40px; margin: 0 auto; border-radius: 4px;
+  .initiales-table { width: 40px; height: 40px; margin: 0 auto; border-collapse: collapse; }
+  .initiales-table td {
+    width: 40px; height: 40px; padding: 0; border: 1px solid #dbe3ee; border-radius: 6px;
     background: #e8effb; color: #1d4ed8; font-size: 13px; font-weight: bold;
-    text-align: center; line-height: 40px;
+    text-align: center; vertical-align: middle;
   }
   .nom-membre { font-weight: bold; color: #0f172a; }
   .fonction-membre { color: #334155; }
@@ -60,7 +62,7 @@
 <body>
   <table class="bandeau-haut">
     <tr>
-      <td><div class="tuile">A</div></td>
+      <td><table class="tuile-table"><tr><td>A</td></tr></table></td>
       <td>
         <div class="marque">AGORA</div>
         <div class="slogan">Vie estudiantine</div>

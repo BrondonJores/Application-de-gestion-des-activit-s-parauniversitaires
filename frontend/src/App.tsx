@@ -33,6 +33,7 @@ import { ReservationDetail } from './pages/ReservationDetail';
 import { Reservations } from './pages/Reservations';
 import { SalleDetail } from './pages/SalleDetail';
 import { Salles } from './pages/Salles';
+import { Utilisateurs } from './pages/Utilisateurs';
 import { Validations } from './pages/Validations';
 
 function VeilleurReseau() {
@@ -90,6 +91,14 @@ const routeur = createBrowserRouter([
               { path: 'reservations/:id', element: <ReservationDetail /> },
               { path: 'documents', element: <Documents /> },
               { path: 'parametres', element: <Parametres /> },
+              {
+                path: 'utilisateurs',
+                element: (
+                  <RequireRole roles={['ADE']}>
+                    <Utilisateurs />
+                  </RequireRole>
+                ),
+              },
               { path: 'notifications', element: <Notifications /> },
               {
                 path: 'dashboard',

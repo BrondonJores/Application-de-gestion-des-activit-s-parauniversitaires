@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Convertit une image stockée sur un disque Laravel en URI data: base64
  * compatible Dompdf (avec redimensionnement optionnel et conversion JPEG
- * pour éviter les écrans blancs sur PNG/WebP ou les dépassements mémoire).
+ * lorsque GD est disponible, ou fallback natif JPEG/PNG sans GD).
  */
 class PdfImageHelper
 {
@@ -19,13 +19,13 @@ class PdfImageHelper
             return null;
         }
 
-        $mime = Storage::disk($disk)->mimeType($path);
-        if (! in_array($mime, self::ALLOWED_MIMES, true)) {
+        $raw = Storage::disk($disk)->get($path);
+        if ($raw === null || $raw === '') {
             return null;
         }
 
-        $raw = Storage::disk($disk)->get($path);
-        if ($raw === null || $raw === '') {
+        $mime = self::detectMime($disk, $path, $raw);
+        if ($mime === null || ! in_array($mime, self::ALLOWED_MIMES, true)) {
             return null;
         }
 
@@ -38,24 +38,64 @@ class PdfImageHelper
             }
         }
 
-        // Sans GD : JPEG fonctionne nativement dans Dompdf.
-        if ($mime === 'image/jpeg') {
-            return 'data:image/jpeg;base64,'.base64_encode($raw);
+        // Sans GD : JPEG et PNG sont supportés directement par Dompdf en data URI.
+        if ($mime === 'image/jpeg' || $mime === 'image/png') {
+            return 'data:'.$mime.';base64,'.base64_encode($raw);
         }
 
-        // PNG/WebP sans GD ne sont pas rendus de façon fiable par Dompdf.
+        // WebP sans GD n'est pas supporté nativement par Dompdf.
         return null;
+    }
+
+    /**
+     * Essaie successivement plusieurs disques Laravel (utile si une ancienne photo
+     * a été enregistrée sur `public` plutôt que `local`).
+     *
+     * @param  list<string>  $disks
+     */
+    public static function toDataUriFromDisks(array $disks, ?string $path, int $maxDimension = 600): ?string
+    {
+        if ($path === null || $path === '') {
+            return null;
+        }
+
+        foreach ($disks as $disk) {
+            $uri = self::toDataUri($disk, $path, $maxDimension);
+            if ($uri !== null) {
+                return $uri;
+            }
+        }
+
+        return null;
+    }
+
+    private static function detectMime(string $disk, string $path, string $raw): ?string
+    {
+        // En priorité : détection sur les octets réels (fiable même sous Windows).
+        if (function_exists('finfo_open')) {
+            $finfo = @finfo_open(FILEINFO_MIME_TYPE);
+            if ($finfo !== false) {
+                $detected = @finfo_buffer($finfo, $raw);
+                finfo_close($finfo);
+                if (is_string($detected) && in_array($detected, self::ALLOWED_MIMES, true)) {
+                    return $detected;
+                }
+            }
+        }
+
+        $info = @getimagesizefromstring($raw);
+        if (is_array($info) && isset($info['mime']) && is_string($info['mime'])) {
+            return $info['mime'];
+        }
+
+        $mime = Storage::disk($disk)->mimeType($path);
+
+        return is_string($mime) ? $mime : null;
     }
 
     private static function transcodeToJpeg(string $raw, string $mime, int $maxDimension): ?string
     {
-        $source = match ($mime) {
-            'image/jpeg' => function_exists('imagecreatefromstring') ? @imagecreatefromstring($raw) : false,
-            'image/png' => function_exists('imagecreatefrompng') ? @imagecreatefromstring($raw) : false,
-            'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromstring($raw) : false,
-            default => false,
-        };
-
+        $source = @imagecreatefromstring($raw);
         if ($source === false) {
             return null;
         }
