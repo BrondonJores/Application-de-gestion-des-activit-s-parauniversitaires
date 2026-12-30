@@ -36,7 +36,8 @@ class ActiviteImageTest extends TestCase
 
     private function fausseImage(string $nom = 'cover.jpg'): UploadedFile
     {
-        return UploadedFile::fake()->create($nom, 100, 'image/jpeg');
+        // JPEG 1x1 valide (compatible sans ext-gd) pour passer les regles mimetypes et dimensions.
+        return UploadedFile::fake()->createWithContent($nom, base64_decode('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAH/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAEFAqf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEDAQE/AV//xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAECAQE/AV//2Q=='));
     }
 
     public function test_image_exige_une_authentification(): void
