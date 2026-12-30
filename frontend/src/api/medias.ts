@@ -1,4 +1,4 @@
-import { apiRequest } from './client';
+import { apiFetch } from './client';
 
 export type MediaItem = {
   id: number;
@@ -18,7 +18,7 @@ export async function listerMedias(
   cibleId: number,
 ): Promise<MediaItem[]> {
   const segment = cibleType === 'club' ? 'clubs' : 'activites';
-  const res = await apiRequest<{ data: MediaItem[] }>(`/${segment}/${cibleId}/medias`, { token });
+  const res = await apiFetch<{ data: MediaItem[] }>(`/${segment}/${cibleId}/medias`, { token });
   return res.data;
 }
 
@@ -38,7 +38,7 @@ export async function televerserMedias(
     form.append('legende', legende.trim());
   }
 
-  const res = await apiRequest<{ data: MediaItem[] }>(`/${segment}/${cibleId}/medias`, {
+  const res = await apiFetch<{ data: MediaItem[] }>(`/${segment}/${cibleId}/medias`, {
     method: 'POST',
     token,
     body: form,
@@ -51,16 +51,16 @@ export async function modifierMedia(
   id: number,
   payload: { legende?: string | null; ordre?: number; est_public?: boolean },
 ): Promise<MediaItem> {
-  const res = await apiRequest<{ data: MediaItem }>(`/medias/${id}`, {
+  const res = await apiFetch<{ data: MediaItem }>(`/medias/${id}`, {
     method: 'PATCH',
     token,
-    body: JSON.stringify(payload),
+    body: payload,
   });
   return res.data;
 }
 
 export async function supprimerMedia(token: string, id: number): Promise<void> {
-  await apiRequest<void>(`/medias/${id}`, {
+  await apiFetch<void>(`/medias/${id}`, {
     method: 'DELETE',
     token,
   });
