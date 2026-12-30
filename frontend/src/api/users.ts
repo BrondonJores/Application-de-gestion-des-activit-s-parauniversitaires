@@ -40,12 +40,11 @@ export async function creerUtilisateur(
   token: string,
   payload: NouveauUtilisateurPayload,
 ): Promise<User> {
-  const res = await apiRequest<{ data: User }>('/users', {
+  return apiRequest<User>('/users', {
     method: 'POST',
     token,
     body: JSON.stringify(payload),
   });
-  return res.data;
 }
 
 export async function modifierUtilisateur(
@@ -53,40 +52,36 @@ export async function modifierUtilisateur(
   id: number,
   payload: ModifierUtilisateurPayload,
 ): Promise<User> {
-  const res = await apiRequest<{ data: User }>(`/users/${id}`, {
+  return apiRequest<User>(`/users/${id}`, {
     method: 'PATCH',
     token,
     body: JSON.stringify(payload),
   });
-  return res.data;
 }
 
 export async function suspendreUtilisateur(token: string, id: number): Promise<User> {
-  const res = await apiRequest<{ data: User }>(`/users/${id}/suspendre`, {
+  return apiRequest<User>(`/users/${id}/suspendre`, {
     method: 'POST',
     token,
   });
-  return res.data;
 }
 
 export async function reactiverUtilisateur(token: string, id: number): Promise<User> {
-  const res = await apiRequest<{ data: User }>(`/users/${id}/reactiver`, {
+  return apiRequest<User>(`/users/${id}/reactiver`, {
     method: 'POST',
     token,
   });
-  return res.data;
 }
 
 export async function modifierProfil(
   token: string,
   payload: { nom?: string; prenom?: string },
 ): Promise<User> {
-  const res = await apiRequest<{ data: User }>('/me', {
+  return apiRequest<User>('/me', {
     method: 'PATCH',
     token,
     body: JSON.stringify(payload),
   });
-  return res.data;
 }
 
 export async function modifierMotDePasse(
