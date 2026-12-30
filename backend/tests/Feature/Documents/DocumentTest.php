@@ -186,8 +186,18 @@ class DocumentTest extends TestCase
             ->postJson('/api/documents/generer', ['type' => 'LISTE_MEMBRES', 'club_id' => $club->id])
             ->assertCreated()->json('id');
 
-        // Tout authentifié peut télécharger.
+        // Un tiers hors club est refusé.
         $this->actingAs($this->user(), 'sanctum')
+            ->get("/api/documents/{$id}/telecharger")
+            ->assertForbidden();
+
+        // Le membre du club et le pilotage peuvent télécharger.
+        $this->actingAs($membre, 'sanctum')
+            ->get("/api/documents/{$id}/telecharger")
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $this->actingAs($this->user('ADE'), 'sanctum')
             ->get("/api/documents/{$id}/telecharger")
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
@@ -229,6 +239,10 @@ class DocumentTest extends TestCase
             ->assertOk()->assertJsonPath('meta.total', 1);
 
         $this->actingAs($this->user(), 'sanctum')
+            ->getJson("/api/documents/{$id}")
+            ->assertForbidden();
+
+        $this->actingAs($membre, 'sanctum')
             ->getJson("/api/documents/{$id}")
             ->assertOk()->assertJsonPath('club.nom', 'A');
 

@@ -2,14 +2,21 @@
 
 namespace App\Policies;
 
+use App\Enums\RoleCode;
 use App\Models\User;
 
-// Annuaire visible à tout compte authentifié (cohérent avec le
-// trombinoscope, qui expose déjà les identités des membres).
+// Annuaire réservé aux comptes internes (ADMIN, ADE, RESP_VE, présidents, membres).
+// Les comptes externes (PARRAIN) ne voient pas la liste globale des utilisateurs.
 class UserPolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->hasAnyRole(
+            RoleCode::ADMIN,
+            RoleCode::ADE,
+            RoleCode::RESP_VE,
+            RoleCode::PRESIDENT_CLUB,
+            RoleCode::MEMBRE,
+        );
     }
 }

@@ -13,9 +13,15 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RoleSeeder::class,
-            UserSeeder::class,
             SalleSeeder::class,
-            DemoSeeder::class,
         ]);
+
+        // Les comptes de démonstration ne sont seedés qu'en local / test.
+        if (app()->environment(['local', 'testing'])) {
+            $this->call([
+                UserSeeder::class,
+                DemoSeeder::class,
+            ]);
+        }
     }
 }

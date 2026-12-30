@@ -1,4 +1,4 @@
-@extends('documents.layout', ['titre' => "Liste des membres — {$club->nom}"])
+@extends('documents.layout', ['titre' => "Liste des membres : {$club->nom}"])
 
 @section('contenu')
   <h2>{{ $club->membres->count() }} {{ \Illuminate\Support\Str::plural('adhésion', $club->membres->count()) }}</h2>

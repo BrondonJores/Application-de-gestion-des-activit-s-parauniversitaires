@@ -34,7 +34,7 @@ class AttestationGenerator implements GenerateurDocument
         $activite = $cible->load(['club', 'salle']);
 
         return [
-            'titre' => "Attestation — {$user->prenom} {$user->nom} — {$activite->titre}",
+            'titre' => "Attestation : {$user->prenom} {$user->nom} - {$activite->titre}",
             'html' => view('documents.attestation', ['activite' => $activite, 'user' => $user, 'auteur' => $options['auteur'] ?? null])->render(),
         ];
     }

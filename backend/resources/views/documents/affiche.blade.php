@@ -1,6 +1,11 @@
 @extends('documents.layout', ['titre' => $activite->titre])
 
 @section('contenu')
+  @if (!empty($imageDataUri))
+    <div style="text-align: center; margin: 12px 0 16px;">
+      <img src="{{ $imageDataUri }}" alt="" style="max-width: 100%; max-height: 260px; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+  @endif
   <h2 style="text-align: center; font-size: 22px;">{{ $activite->titre }}</h2>
   <p style="text-align: center;">Organisé par <strong>{{ $activite->club->nom }}</strong></p>
   <table>

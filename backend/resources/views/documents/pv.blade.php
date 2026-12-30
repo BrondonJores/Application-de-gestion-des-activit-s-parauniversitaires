@@ -1,4 +1,4 @@
-@extends('documents.layout', ['titre' => "Procès-verbal — {$activite->titre}"])
+@extends('documents.layout', ['titre' => "Procès-verbal : {$activite->titre}"])
 
 @section('contenu')
   <table>

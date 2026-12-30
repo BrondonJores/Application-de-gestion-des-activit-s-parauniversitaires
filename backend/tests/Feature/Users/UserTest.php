@@ -21,6 +21,7 @@ class UserTest extends TestCase
     public function test_index_exige_une_authentification(): void
     {
         $this->getJson('/api/users')->assertUnauthorized();
+        $this->actingAs($this->user('PARRAIN'), 'sanctum')->getJson('/api/users')->assertForbidden();
     }
 
     public function test_index_sans_hash_mot_de_passe(): void

@@ -1,4 +1,4 @@
-@extends('documents.layout', ['titre' => "Trombinoscope — {$club->nom}"])
+@extends('documents.layout', ['titre' => "Trombinoscope : {$club->nom}"])
 
 @section('contenu')
   <table class="tableau-infos">
@@ -15,7 +15,7 @@
         <th>Bureau en cours</th>
         <td>
           @if ($bureau)
-            {{ $bureau->date_debut?->format('d/m/Y') ?? '—' }} — {{ $bureau->date_fin?->format('d/m/Y') ?? 'En cours' }}
+            {{ $bureau->date_debut?->format('d/m/Y') ?? '-' }} au {{ $bureau->date_fin?->format('d/m/Y') ?? 'En cours' }}
           @else
             Aucun
           @endif
@@ -42,7 +42,7 @@
         <tr>
           <td class="cellule-photo">
             @if (!empty($photosMembres[$membre->id]))
-              <img class="photo-pdf" src="{{ $photosMembres[$membre->id] }}" alt="">
+              <img class="photo-pdf" src="{{ $photosMembres[$membre->id] }}" width="40" height="40" alt="">
             @else
               <span class="initiales">
                 {{ mb_strtoupper(mb_substr($membre->user->prenom, 0, 1).mb_substr($membre->user->nom, 0, 1)) }}
@@ -51,7 +51,7 @@
           </td>
           <td class="nom-membre">{{ $membre->user->prenom }} {{ $membre->user->nom }}</td>
           <td class="fonction-membre">{{ $membre->fonction }}</td>
-          <td>{{ $membre->date_adhesion?->format('d/m/Y') ?? '—' }}</td>
+          <td>{{ $membre->date_adhesion?->format('d/m/Y') ?? '-' }}</td>
         </tr>
       @endforeach
       </tbody>
@@ -61,7 +61,7 @@
   @if ($bureau)
     <h2>Bureau en cours</h2>
     <p class="date-bureau">
-      Mandat du {{ $bureau->date_debut?->format('d/m/Y') ?? '—' }} au {{ $bureau->date_fin?->format('d/m/Y') ?? 'aujourd’hui' }}
+      Mandat du {{ $bureau->date_debut?->format('d/m/Y') ?? '-' }} au {{ $bureau->date_fin?->format('d/m/Y') ?? 'aujourd’hui' }}
     </p>
     <table class="tableau-bureau">
       <thead>
@@ -77,7 +77,7 @@
           <td class="cellule-poste">{{ $membre->poste }}</td>
           <td class="cellule-photo">
             @if (!empty($photosBureau[$membre->user_id]))
-              <img class="photo-pdf" src="{{ $photosBureau[$membre->user_id] }}" alt="">
+              <img class="photo-pdf" src="{{ $photosBureau[$membre->user_id] }}" width="40" height="40" alt="">
             @else
               <span class="initiales">
                 {{ mb_strtoupper(mb_substr($membre->user->prenom, 0, 1).mb_substr($membre->user->nom, 0, 1)) }}

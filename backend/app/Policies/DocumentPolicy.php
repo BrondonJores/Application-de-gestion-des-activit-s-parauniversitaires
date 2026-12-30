@@ -7,8 +7,10 @@ use App\Models\Club;
 use App\Models\Document;
 use App\Models\User;
 
-// Lecture : tout compte authentifié. Génération : ADMIN, ADE, ou
-// membre actif du club concerné. Suppression : ADMIN, ADE, ou auteur.
+// Liste : tout compte authentifié. Consultation/téléchargement : ADMIN, ADE,
+// RESP_VE, auteur, ou membre actif du club concerné.
+// Génération : ADMIN, ADE, ou membre actif du club concerné.
+// Suppression : ADMIN, ADE, ou auteur.
 class DocumentPolicy
 {
     public function viewAny(User $user): bool
@@ -18,7 +20,14 @@ class DocumentPolicy
 
     public function view(User $user, Document $document): bool
     {
-        return true;
+        if ($user->hasAnyRole(RoleCode::ADMIN, RoleCode::ADE, RoleCode::RESP_VE)
+            || $document->genere_par === $user->id) {
+            return true;
+        }
+
+        $club = $document->club ?? $document->activite?->club;
+
+        return $club !== null && $user->estMembreActifDe($club);
     }
 
     public function create(User $user, Club $club): bool
