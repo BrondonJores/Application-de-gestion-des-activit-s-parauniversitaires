@@ -6,7 +6,7 @@ use App\Enums\RoleCode;
 use App\Models\User;
 
 // Annuaire réservé aux comptes internes (ADMIN, ADE, RESP_VE, présidents, membres).
-// Les comptes externes (PARRAIN) ne voient pas la liste globale des utilisateurs.
+// La gestion des comptes (création, rôle, suspension) est réservée à ADMIN et ADE.
 class UserPolicy
 {
     public function viewAny(User $user): bool
@@ -18,5 +18,10 @@ class UserPolicy
             RoleCode::PRESIDENT_CLUB,
             RoleCode::MEMBRE,
         );
+    }
+
+    public function manage(User $user): bool
+    {
+        return $user->hasAnyRole(RoleCode::ADMIN, RoleCode::ADE);
     }
 }

@@ -27,12 +27,12 @@ class TrombinoscopeGenerator implements GenerateurDocument
         $club = $this->trombinoscope->for($cible);
         $bureau = $club->bureaux->first();
         $photosMembres = $club->membres->mapWithKeys(fn ($membre) => [
-            $membre->id => PdfImageHelper::toDataUri('local', $membre->photo_path, 400),
+            $membre->id => PdfImageHelper::toDataUriFromDisks(['local', 'public'], $membre->photo_path, 400),
         ]);
         $photosParUtilisateur = $club->membresPourPhoto->keyBy('user_id');
         $photosBureau = $bureau?->membres->mapWithKeys(fn ($membre) => [
-            $membre->user_id => PdfImageHelper::toDataUri(
-                'local',
+            $membre->user_id => PdfImageHelper::toDataUriFromDisks(
+                ['local', 'public'],
                 $photosParUtilisateur->get($membre->user_id)?->photo_path,
                 400,
             ),

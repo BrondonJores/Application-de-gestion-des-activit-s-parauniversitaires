@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\Clubs\PrixController;
 use App\Http\Controllers\Api\Clubs\TrombinoscopeController;
 use App\Http\Controllers\Api\Documents\DocumentController;
 use App\Http\Controllers\Api\Ia\AssistantController;
+use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\Notifications\NotificationController;
 use App\Http\Controllers\Api\Pilotage\DashboardController;
 use App\Http\Controllers\Api\Pilotage\HistoriqueController;
@@ -26,12 +27,22 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/me', [AuthController::class, 'me']);
+    Route::patch('/me', [AuthController::class, 'updateMe']);
+    Route::patch('/me/password', [AuthController::class, 'updatePassword']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::get('/roles', [UserController::class, 'roles']);
     Route::get('/users', [UserController::class, 'index']);
+    Route::post('/users', [UserController::class, 'store']);
+    Route::patch('/users/{user}', [UserController::class, 'update']);
+    Route::post('/users/{user}/suspendre', [UserController::class, 'suspendre']);
+    Route::post('/users/{user}/reactiver', [UserController::class, 'reactiver']);
 
     Route::apiResource('clubs', ClubController::class);
     Route::post('clubs/{club}/image', [ClubController::class, 'image']);
     Route::delete('clubs/{club}/image', [ClubController::class, 'supprimerImage']);
+    Route::get('clubs/{club}/medias', [MediaController::class, 'indexClub']);
+    Route::post('clubs/{club}/medias', [MediaController::class, 'storeClub']);
     Route::apiResource('clubs.membres', ClubMembreController::class)->except(['show']);
     Route::patch('clubs/{club}/membres/{membre}/photo', [ClubMembreController::class, 'photo']);
     Route::get('clubs/{club}/membres/{membre}/photo', [ClubMembreController::class, 'showPhoto'])->name('clubs.membres.photo');
@@ -55,6 +66,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('tags', [TagController::class, 'index']);
     Route::post('activites/{activite}/image', [ActiviteController::class, 'image']);
     Route::delete('activites/{activite}/image', [ActiviteController::class, 'supprimerImage']);
+    Route::get('activites/{activite}/medias', [MediaController::class, 'indexActivite']);
+    Route::post('activites/{activite}/medias', [MediaController::class, 'storeActivite']);
+
+    Route::patch('medias/{media}', [MediaController::class, 'update']);
+    Route::delete('medias/{media}', [MediaController::class, 'destroy']);
+    Route::get('medias/{media}/fichier', [MediaController::class, 'fichier']);
+
     Route::apiResource('salles', SalleController::class)->parameters(['salles' => 'salle']);
     Route::get('salles/{salle}/disponibilites', [SalleController::class, 'disponibilites']);
     Route::post('salles/{salle}/image', [SalleController::class, 'image']);
