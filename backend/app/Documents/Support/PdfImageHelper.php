@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Convertit une image stockée sur un disque Laravel en URI data: base64
  * compatible Dompdf (avec redimensionnement optionnel et conversion JPEG
- * lorsque GD est disponible, ou fallback natif JPEG/PNG sans GD).
+ * lorsque GD est disponible).
  */
 class PdfImageHelper
 {
@@ -38,12 +38,12 @@ class PdfImageHelper
             }
         }
 
-        // Sans GD : JPEG et PNG sont supportés directement par Dompdf en data URI.
-        if ($mime === 'image/jpeg' || $mime === 'image/png') {
-            return 'data:'.$mime.';base64,'.base64_encode($raw);
+        // Sans GD : seul JPEG est rendu sans erreur par Dompdf (Dompdf exige
+        // ext-gd pour traiter les PNG avec canal alpha / palette et les WebP).
+        if ($mime === 'image/jpeg') {
+            return 'data:image/jpeg;base64,'.base64_encode($raw);
         }
 
-        // WebP sans GD n'est pas supporté nativement par Dompdf.
         return null;
     }
 

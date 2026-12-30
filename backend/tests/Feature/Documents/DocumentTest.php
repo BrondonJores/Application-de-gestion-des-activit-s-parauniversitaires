@@ -98,8 +98,12 @@ class DocumentTest extends TestCase
         ClubMembre::query()->where('club_id', $club->id)->update(['photo_path' => $photoPath]);
 
         $html = app(TrombinoscopeGenerator::class)->rendre($club, [])['html'];
-        // Le helper embarque désormais aussi les PNG en data URI (même sans ext-gd).
-        $this->assertStringContainsString('data:image/', $html);
+        if (function_exists('imagecreatetruecolor') && function_exists('imagejpeg')) {
+            $this->assertStringContainsString('data:image/jpeg;base64,', $html);
+        } else {
+            // Sans ext-gd, Dompdf lève une erreur sur les PNG alpha : on omet la photo.
+            $this->assertStringNotContainsString('data:image/png;base64,', $html);
+        }
 
         $this->actingAs($membre, 'sanctum')
             ->postJson('/api/documents/generer', [
