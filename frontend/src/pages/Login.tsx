@@ -1,12 +1,22 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/useAuth';
+import { usePreferences } from '../preferences/usePreferences';
+
+function destinationSure(cible: string | null): string | null {
+  if (!cible || !cible.startsWith('/') || cible.startsWith('//') || cible.startsWith('/login')) {
+    return null;
+  }
+  return cible;
+}
 
 export function Login() {
   const { login } = useAuth();
+  const { pageAccueil } = usePreferences();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
@@ -14,7 +24,7 @@ export function Login() {
   const [voirMotDePasse, setVoirMotDePasse] = useState(false);
 
   useEffect(() => {
-    document.title = 'Connexion · Agora';
+    document.title = 'Connexion - Agora';
   }, []);
 
   const soumettre = async (event: FormEvent) => {
@@ -23,7 +33,7 @@ export function Login() {
     setEnvoi(true);
     try {
       await login(email, password);
-      navigate('/');
+      navigate(destinationSure(params.get('next')) ?? pageAccueil ?? '/');
     } catch (e) {
       setErreur(e instanceof ApiError ? e.message : 'Connexion impossible.');
     } finally {

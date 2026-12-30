@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { trombinoscope } from '../../api/clubs';
+import { ApiError } from '../../api/client';
+import { genererDocument, telechargerDocument } from '../../api/documents';
 import type { Trombinoscope } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
 import { Avatar } from '../../components/Avatar';
@@ -13,6 +15,7 @@ export function SectionTrombinoscope({ clubId }: { clubId: string }) {
   const { notifier } = useNotifications();
   const [trombi, setTrombi] = useState<Trombinoscope | null>(null);
   const [echec, setEchec] = useState(false);
+  const [impression, setImpression] = useState(false);
   const membres = usePaginationLocale(trombi?.membres ?? [], 12);
   const bureauMembres = usePaginationLocale(trombi?.bureau?.membres ?? [], 8);
 
@@ -25,9 +28,38 @@ export function SectionTrombinoscope({ clubId }: { clubId: string }) {
       });
   }, [token, clubId, notifier]);
 
+  const imprimerPdf = async () => {
+    setImpression(true);
+    try {
+      const doc = await genererDocument(token, { type: 'TROMBINOSCOPE', club_id: Number(clubId) });
+      await telechargerDocument(token, doc);
+      notifier({ ton: 'succes', titre: 'Trombinoscope PDF téléchargé.' });
+    } catch (e) {
+      notifier({
+        ton: 'erreur',
+        titre: e instanceof ApiError ? e.message : 'Génération du PDF impossible.',
+      });
+    } finally {
+      setImpression(false);
+    }
+  };
+
   return (
     <section>
-      <h3>Trombinoscope</h3>
+      <div className="tete-section-action">
+        <h3>Trombinoscope</h3>
+        {trombi && (
+          <button
+            type="button"
+            className="secondaire"
+            onClick={imprimerPdf}
+            disabled={impression}
+            aria-busy={impression}
+          >
+            {impression ? 'Génération PDF…' : 'Imprimer en PDF'}
+          </button>
+        )}
+      </div>
       {!trombi && !echec && (
         <div className="squelette" aria-label="Chargement">
           <i />

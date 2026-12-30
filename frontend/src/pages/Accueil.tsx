@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listeActivites } from '../api/activites';
 import { apercuDashboard } from '../api/pilotage';
-import type { Dashboard } from '../api/types';
-import { estPilotage, peutPiloterActivite, peutValider } from '../auth/droits';
+import { listeReservations } from '../api/reservations';
+import type { Activite, Dashboard, Reservation } from '../api/types';
+import { estAde, estParrain, estPilotage, peutProposerActivite, peutValider } from '../auth/droits';
 import { useAuth } from '../auth/useAuth';
-import { Icone } from '../components/Icone';
 import { BadgeStatut } from '../components/BadgeStatut';
+import { Icone } from '../components/Icone';
 import { libelleStatut } from '../components/statuts';
 
 type Raccourci = {
@@ -33,7 +34,7 @@ const ORDRE_STATUTS = ['PROPOSEE', 'EN_VERIFICATION', 'VALIDEE', 'REJETEE', 'EN_
 
 function formaterDateCourt(iso: string | null): string {
   if (!iso) {
-    return '—';
+    return '-';
   }
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {
@@ -50,6 +51,9 @@ export function Accueil() {
   const { user, token } = useAuth();
   const [apercu, setApercu] = useState<Dashboard | null>(null);
   const [enAttente, setEnAttente] = useState<number | null>(null);
+  const [demandesSalle, setDemandesSalle] = useState<number | null>(null);
+  const [mesReservations, setMesReservations] = useState<Reservation[] | null>(null);
+  const [activitesCampus, setActivitesCampus] = useState<Activite[] | null>(null);
   const [maintenant] = useState(() => new Date());
   const heure = maintenant.getHours();
   const salutation = heure >= 6 && heure < 18 ? 'Bonjour' : 'Bonsoir';
@@ -58,8 +62,12 @@ export function Accueil() {
     day: 'numeric',
     month: 'long',
   }).format(maintenant);
+
   const pilotage = estPilotage(user);
   const validation = peutValider(user);
+  const gestionnaireAde = estAde(user);
+  const parrain = estParrain(user);
+  const peutProposer = peutProposerActivite(user);
 
   useEffect(() => {
     if (!pilotage) {
@@ -82,13 +90,62 @@ export function Accueil() {
       .catch(() => setEnAttente(null));
   }, [token, validation]);
 
-  const raccourci: Raccourci = validation
-    ? { to: '/validations', titre: 'Validations', icone: 'validations' }
-    : peutPiloterActivite(user)
-      ? { to: '/activites', titre: 'Activités', icone: 'activites' }
-      : pilotage
-        ? { to: '/dashboard', titre: 'Tableau de bord', icone: 'dashboard' }
-        : { to: '/calendrier', titre: 'Calendrier', icone: 'calendrier' };
+  useEffect(() => {
+    if (!gestionnaireAde) {
+      return;
+    }
+    listeReservations(token, { statut: 'DEMANDEE', page: 1 })
+      .then((res) => setDemandesSalle(res.meta.total))
+      .catch(() => setDemandesSalle(null));
+  }, [token, gestionnaireAde]);
+
+  // Vue personnalisée pour membres, présidents et parrains (hors pilotage).
+  useEffect(() => {
+    if (pilotage) {
+      return;
+    }
+    listeActivites(token, { page: 1 })
+      .then((res) => setActivitesCampus(res.data.slice(0, 5)))
+      .catch(() => setActivitesCampus([]));
+
+    if (!parrain) {
+      listeReservations(token, { page: 1 })
+        .then((res) => setMesReservations(res.data.slice(0, 4)))
+        .catch(() => setMesReservations([]));
+    }
+  }, [token, pilotage, parrain]);
+
+  let messageAction = 'Ouvrez votre espace de travail.';
+  let raccourci: Raccourci = { to: '/calendrier', titre: 'Calendrier', icone: 'calendrier' };
+  let labelBoutonAction = 'Ouvrir : Calendrier';
+
+  if (validation) {
+    raccourci = { to: '/validations', titre: 'Validations', icone: 'validations' };
+    labelBoutonAction = 'Ouvrir les validations';
+    messageAction =
+      enAttente === null
+        ? 'Consultez les activités à examiner.'
+        : enAttente === 0
+          ? 'Rien en attente, toutes les activités sont traitées.'
+          : `${pluriel(enAttente, 'activité')} en attente de décision.`;
+  } else if (gestionnaireAde) {
+    raccourci = { to: '/reservations', titre: 'Réservations', icone: 'reservations' };
+    labelBoutonAction = 'Traiter les réservations';
+    messageAction =
+      demandesSalle === null
+        ? 'Suivez les demandes de salles et les clubs.'
+        : demandesSalle === 0
+          ? 'Aucune demande de salle en attente.'
+          : `${pluriel(demandesSalle, 'demande')} de salle à confirmer ou refuser.`;
+  } else if (peutProposer) {
+    raccourci = { to: '/activites/nouvelle', titre: 'Proposer une activité', icone: 'activites' };
+    labelBoutonAction = 'Proposer une activité';
+    messageAction = 'Soumettez une nouvelle activité ou gérez vos clubs et réservations.';
+  } else if (parrain) {
+    raccourci = { to: '/calendrier', titre: 'Calendrier', icone: 'calendrier' };
+    labelBoutonAction = 'Voir le calendrier';
+    messageAction = 'Consultez les prochaines activités et les clubs suivis en lecture seule.';
+  }
 
   const raccourcis: Raccourci[] = [
     { to: '/clubs', titre: 'Clubs', icone: 'clubs' },
@@ -125,8 +182,8 @@ export function Accueil() {
 
   const faits: FaitRecent[] = (apercu?.dernier_historique ?? []).slice(0, 6).map((h) => ({
     id: h.id,
-    titre: `${h.action} · ${h.entite} #${h.entite_id}`,
-    meta: `${h.user?.email ?? 'système'} · ${formaterDateCourt(h.created_at)}`,
+    titre: `${h.action} - ${h.entite} #${h.entite_id}`,
+    meta: `${h.user?.email ?? 'système'} - ${formaterDateCourt(h.created_at)}`,
   }));
 
   return (
@@ -135,7 +192,9 @@ export function Accueil() {
         <h2>
           {salutation}, {user?.prenom}
         </h2>
-        <p className="date-jour">{dateJour}</p>
+        <p className="date-jour">
+          {dateJour} - {user?.role.libelle}
+        </p>
       </section>
 
       <section aria-label="Action prioritaire">
@@ -143,14 +202,8 @@ export function Accueil() {
           <span className="pastille ciel" aria-hidden="true">
             <Icone nom={raccourci.icone} />
           </span>
-          {validation && enAttente !== null ? (
-            <p>
-              {enAttente === 0 ? 'Rien en attente, tout est à jour.' : pluriel(enAttente, 'activité') + ' en attente de décision.'}
-            </p>
-          ) : (
-            <p>Ouvrez votre espace de travail.</p>
-          )}
-          <Link to={raccourci.to}>{validation ? 'Valider' : `Ouvrir : ${raccourci.titre}`}</Link>
+          <p>{messageAction}</p>
+          <Link to={raccourci.to}>{labelBoutonAction}</Link>
         </div>
       </section>
 
@@ -287,6 +340,88 @@ export function Accueil() {
                 </ul>
               )}
             </div>
+          </div>
+        </section>
+      )}
+
+      {!pilotage && (
+        <section aria-label="Votre activité">
+          <div className={parrain ? '' : 'grille-2'}>
+            <div className="carte">
+              <h3>Activités récentes sur le campus</h3>
+              {!activitesCampus ? (
+                <div className="squelette" aria-label="Chargement">
+                  <i />
+                  <i />
+                </div>
+              ) : activitesCampus.length === 0 ? (
+                <p className="vide">Aucune activité publiée pour le moment.</p>
+              ) : (
+                <table className="liste">
+                  <thead>
+                    <tr>
+                      <th>Activité</th>
+                      <th>Date</th>
+                      <th>Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {activitesCampus.map((a) => (
+                      <tr key={a.id}>
+                        <td>
+                          <Link to={`/activites/${a.id}`}>{a.titre}</Link>
+                          <br />
+                          <span className="sous-compte">{a.club.nom}</span>
+                        </td>
+                        <td>{formaterDateCourt(a.date_debut)}</td>
+                        <td>
+                          <BadgeStatut code={a.statut} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+
+            {!parrain && (
+              <div className="carte">
+                <h3>Mes réservations de salles</h3>
+                {!mesReservations ? (
+                  <div className="squelette" aria-label="Chargement">
+                    <i />
+                    <i />
+                  </div>
+                ) : mesReservations.length === 0 ? (
+                  <p className="vide">
+                    Aucune réservation en cours. <Link to="/reservations">Faire une demande</Link>.
+                  </p>
+                ) : (
+                  <table className="liste">
+                    <thead>
+                      <tr>
+                        <th>Salle</th>
+                        <th>Date</th>
+                        <th>Statut</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {mesReservations.map((r) => (
+                        <tr key={r.id}>
+                          <td>
+                            <Link to={`/reservations/${r.id}`}>{r.salle.nom}</Link>
+                          </td>
+                          <td>{formaterDateCourt(r.date_debut)}</td>
+                          <td>
+                            <BadgeStatut code={r.statut} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            )}
           </div>
         </section>
       )}

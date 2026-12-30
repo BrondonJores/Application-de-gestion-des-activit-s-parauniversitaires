@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { PreferencesContext } from './preferencesState';
-import type { Densite, Preferences, Theme } from './preferencesState';
+import type { Densite, PageAccueil, Preferences, Theme } from './preferencesState';
+
+const PAGES_ACCUEIL: PageAccueil[] = ['/', '/calendrier', '/activites', '/reservations', '/validations', '/dashboard'];
 
 function lire(cle: string): string | null {
   try {
@@ -30,6 +32,11 @@ function themeInitial(): Theme {
   return 'clair';
 }
 
+function pageAccueilInitiale(): PageAccueil {
+  const v = lire('prefs-accueil');
+  return PAGES_ACCUEIL.includes(v as PageAccueil) ? (v as PageAccueil) : '/';
+}
+
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeEtat] = useState<Theme>(themeInitial);
   const [menuReduit, setMenuReduitEtat] = useState(
@@ -38,6 +45,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [densite, setDensiteEtat] = useState<Densite>(() =>
     lire('prefs-densite') === 'compact' ? 'compact' : 'confort',
   );
+  const [pageAccueil, setPageAccueilEtat] = useState<PageAccueil>(pageAccueilInitiale);
+  const [afficherAideIA, setAfficherAideIAEtat] = useState(() => lire('prefs-aide-ia') !== '0');
+  const [reduireAnimations, setReduireAnimationsEtat] = useState(() => lire('prefs-no-anim') === '1');
   const [systemeSombre, setSystemeSombre] = useState(
     () => window.matchMedia('(prefers-color-scheme: dark)').matches,
   );
@@ -54,6 +64,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.toggle('sombre', sombreActif);
   }, [sombreActif]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('reduire-animations', reduireAnimations);
+  }, [reduireAnimations]);
 
   const valeur = useMemo<Preferences>(
     () => ({
@@ -73,8 +87,23 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         ecrire('prefs-densite', d);
         setDensiteEtat(d);
       },
+      pageAccueil,
+      setPageAccueil: (page: PageAccueil) => {
+        ecrire('prefs-accueil', page);
+        setPageAccueilEtat(page);
+      },
+      afficherAideIA,
+      setAfficherAideIA: (visible: boolean) => {
+        ecrire('prefs-aide-ia', visible ? '1' : '0');
+        setAfficherAideIAEtat(visible);
+      },
+      reduireAnimations,
+      setReduireAnimations: (reduire: boolean) => {
+        ecrire('prefs-no-anim', reduire ? '1' : '0');
+        setReduireAnimationsEtat(reduire);
+      },
     }),
-    [theme, sombreActif, menuReduit, densite],
+    [theme, sombreActif, menuReduit, densite, pageAccueil, afficherAideIA, reduireAnimations],
   );
 
   return <PreferencesContext.Provider value={valeur}>{children}</PreferencesContext.Provider>;

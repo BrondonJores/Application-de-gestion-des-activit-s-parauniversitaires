@@ -22,6 +22,7 @@ const ICONES: Record<string, string> = {
   fermer: 'M6 6l12 12M18 6 6 18',
   cloche: 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0',
   image: 'M4 4h16v16H4zM4 15.5l4.5-4.5 3.5 3.5 3-3 5 4.5M9 9h.01',
+  plus: 'M12 5v14M5 12h14',
 };
 
 export function Icone({ nom }: { nom: string }) {
