@@ -1,4 +1,4 @@
-import { apiRequest, query } from './client';
+import { apiFetch, query } from './client';
 import type { Pagine, Role, User } from './types';
 
 export type FiltresUtilisateurs = {
@@ -28,11 +28,11 @@ export async function listerUtilisateurs(
   token: string,
   filtres: FiltresUtilisateurs = {},
 ): Promise<Pagine<User>> {
-  return apiRequest<Pagine<User>>(`/users${query(filtres)}`, { token });
+  return apiFetch<Pagine<User>>(`/users${query(filtres)}`, { token });
 }
 
 export async function listerRoles(token: string): Promise<Role[]> {
-  const res = await apiRequest<{ data: Role[] }>('/roles', { token });
+  const res = await apiFetch<{ data: Role[] }>('/roles', { token });
   return res.data;
 }
 
@@ -40,10 +40,10 @@ export async function creerUtilisateur(
   token: string,
   payload: NouveauUtilisateurPayload,
 ): Promise<User> {
-  return apiRequest<User>('/users', {
+  return apiFetch<User>('/users', {
     method: 'POST',
     token,
-    body: JSON.stringify(payload),
+    body: payload,
   });
 }
 
@@ -52,22 +52,22 @@ export async function modifierUtilisateur(
   id: number,
   payload: ModifierUtilisateurPayload,
 ): Promise<User> {
-  return apiRequest<User>(`/users/${id}`, {
+  return apiFetch<User>(`/users/${id}`, {
     method: 'PATCH',
     token,
-    body: JSON.stringify(payload),
+    body: payload,
   });
 }
 
 export async function suspendreUtilisateur(token: string, id: number): Promise<User> {
-  return apiRequest<User>(`/users/${id}/suspendre`, {
+  return apiFetch<User>(`/users/${id}/suspendre`, {
     method: 'POST',
     token,
   });
 }
 
 export async function reactiverUtilisateur(token: string, id: number): Promise<User> {
-  return apiRequest<User>(`/users/${id}/reactiver`, {
+  return apiFetch<User>(`/users/${id}/reactiver`, {
     method: 'POST',
     token,
   });
@@ -77,10 +77,10 @@ export async function modifierProfil(
   token: string,
   payload: { nom?: string; prenom?: string },
 ): Promise<User> {
-  return apiRequest<User>('/me', {
+  return apiFetch<User>('/me', {
     method: 'PATCH',
     token,
-    body: JSON.stringify(payload),
+    body: payload,
   });
 }
 
@@ -92,9 +92,9 @@ export async function modifierMotDePasse(
     nouveau_mot_de_passe_confirmation: string;
   },
 ): Promise<{ message: string }> {
-  return apiRequest<{ message: string }>('/me/password', {
+  return apiFetch<{ message: string }>('/me/password', {
     method: 'PATCH',
     token,
-    body: JSON.stringify(payload),
+    body: payload,
   });
 }
