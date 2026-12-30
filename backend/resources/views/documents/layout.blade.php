@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>{{ $titre }} — Agora</title>
+<title>{{ $titre }} - Agora</title>
 <style>
   @page {
     size: A4 portrait;
@@ -32,13 +32,13 @@
   .tableau-infos th { width: 18%; }
   .tableau-infos td { width: 32%; }
   .tableau-membres, .tableau-bureau { table-layout: fixed; }
-  .tableau-membres .cellule-photo, .tableau-bureau .cellule-photo { width: 12%; text-align: center; }
+  .tableau-membres .cellule-photo, .tableau-bureau .cellule-photo { width: 12%; text-align: center; vertical-align: middle; }
   .tableau-membres .cellule-nom { width: 38%; }
   .tableau-membres .cellule-fonction { width: 25%; }
   .tableau-membres .cellule-date { width: 25%; white-space: nowrap; }
   .tableau-bureau .cellule-poste { width: 30%; }
   .tableau-bureau .cellule-nom { width: 58%; }
-  .photo-pdf { display: block; max-width: 42px; max-height: 42px; margin: 0 auto; border: 1px solid #dbe3ee; border-radius: 4px; }
+  .photo-pdf { display: inline-block; width: 40px; height: 40px; border: 1px solid #dbe3ee; border-radius: 4px; vertical-align: middle; }
   .initiales {
     display: block; width: 40px; height: 40px; margin: 0 auto; border-radius: 4px;
     background: #e8effb; color: #1d4ed8; font-size: 13px; font-weight: bold;
@@ -75,11 +75,11 @@
   </table>
   <h1>{{ $titre }}</h1>
   @yield('contenu')
-  <div class="pied-page">Agora · Vie estudiantine</div>
+  <div class="pied-page">Agora - Vie estudiantine</div>
   <script type="text/php">
     if (isset($pdf)) {
         $font = $fontMetrics->getFont('DejaVu Sans', 'normal');
-        $pdf->page_text(490, 815, 'Page {PAGE_NUM} / {PAGE_COUNT}', $font, 9, [0.39, 0.45, 0.55]);
+        $pdf->page_text(490, 815, 'Page {PAGE_NUM}', $font, 9, [0.39, 0.45, 0.55]);
     }
   </script>
 </body>

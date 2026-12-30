@@ -23,7 +23,7 @@ class PvGenerator implements GenerateurDocument
         $activite = $cible->load(['club', 'salle', 'validations.valideur']);
 
         return [
-            'titre' => "PV — {$activite->titre}",
+            'titre' => "PV : {$activite->titre}",
             'html' => view('documents.pv', ['activite' => $activite, 'auteur' => $options['auteur'] ?? null])->render(),
         ];
     }
