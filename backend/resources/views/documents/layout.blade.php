@@ -21,11 +21,19 @@
   .bandeau-haut td { border: none; color: #334155; padding: 4px 3px 8px; vertical-align: middle; background: #ffffff; }
   .bandeau-haut td:first-child { padding-left: 0; width: 38px; }
   .bandeau-haut td:last-child { padding-right: 0; }
-  .tuile-table { width: 30px; height: 30px; margin: 0; border-collapse: collapse; }
-  .tuile-table td {
-    width: 30px; height: 30px; padding: 0; border: none; border-radius: 6px;
-    background: #1d4ed8; color: #ffffff;
-    font-size: 16px; font-weight: bold; text-align: center; vertical-align: middle;
+  .tuile-logo {
+    display: block;
+    width: 30px;
+    height: 30px;
+    line-height: 26px;
+    margin: 0;
+    padding: 0;
+    border-radius: 6px;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
   }
   .bandeau-haut .marque { font-size: 15px; font-weight: bold; letter-spacing: 0.12em; color: #1d4ed8; }
   .bandeau-haut .slogan { font-size: 8px; letter-spacing: 0.06em; text-transform: uppercase; color: #64748b; }
@@ -40,11 +48,20 @@
   .tableau-bureau .cellule-poste { width: 30%; }
   .tableau-bureau .cellule-nom { width: 58%; }
   .photo-pdf { display: inline-block; width: 40px; height: 40px; border: 1px solid #dbe3ee; border-radius: 4px; vertical-align: middle; }
-  .initiales-table { width: 40px; height: 40px; margin: 0 auto; border-collapse: collapse; }
-  .initiales-table td {
-    width: 40px; height: 40px; padding: 0; border: 1px solid #dbe3ee; border-radius: 6px;
-    background: #e8effb; color: #1d4ed8; font-size: 13px; font-weight: bold;
-    text-align: center; vertical-align: middle;
+  .initiales-badge {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    line-height: 36px;
+    margin: 0 auto;
+    padding: 0;
+    border: 1px solid #dbe3ee;
+    border-radius: 6px;
+    background: #e8effb;
+    color: #1d4ed8;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
   }
   .nom-membre { font-weight: bold; color: #0f172a; }
   .fonction-membre { color: #334155; }
@@ -62,7 +79,7 @@
 <body>
   <table class="bandeau-haut">
     <tr>
-      <td><table class="tuile-table"><tr><td>A</td></tr></table></td>
+      <td><div class="tuile-logo">A</div></td>
       <td>
         <div class="marque">AGORA</div>
         <div class="slogan">Vie estudiantine</div>
