@@ -198,14 +198,14 @@ export function Utilisateurs() {
         ) : utilisateurs.length === 0 ? (
           <p className="texte-discret">Aucun compte ne correspond aux filtres.</p>
         ) : (
-          <table className="tableau">
+          <table className="liste">
             <thead>
               <tr>
                 <th>Utilisateur</th>
                 <th>Email</th>
                 <th>Rôle</th>
                 <th>Statut</th>
-                <th className="colonne-actions">Actions</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -218,7 +218,7 @@ export function Utilisateurs() {
                       <strong>
                         {u.prenom} {u.nom}
                       </strong>
-                      {soiMeme && <span className="badge badge-discret"> Vous</span>}
+                      {soiMeme && <span className="badge badge-discret">Vous</span>}
                     </td>
                     <td>{u.email}</td>
                     <td>

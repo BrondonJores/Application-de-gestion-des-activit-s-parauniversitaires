@@ -44,7 +44,7 @@
             @if (!empty($photosMembres[$membre->id]))
               <img class="photo-pdf" src="{{ $photosMembres[$membre->id] }}" width="40" height="40" alt="">
             @else
-              <table class="initiales-table"><tr><td>{{ mb_strtoupper(mb_substr($membre->user->prenom, 0, 1).mb_substr($membre->user->nom, 0, 1)) }}</td></tr></table>
+              <div class="initiales-badge">{{ mb_strtoupper(mb_substr($membre->user->prenom, 0, 1).mb_substr($membre->user->nom, 0, 1)) }}</div>
             @endif
           </td>
           <td class="nom-membre">{{ $membre->user->prenom }} {{ $membre->user->nom }}</td>
@@ -77,7 +77,7 @@
             @if (!empty($photosBureau[$membre->user_id]))
               <img class="photo-pdf" src="{{ $photosBureau[$membre->user_id] }}" width="40" height="40" alt="">
             @else
-              <table class="initiales-table"><tr><td>{{ mb_strtoupper(mb_substr($membre->user->prenom, 0, 1).mb_substr($membre->user->nom, 0, 1)) }}</td></tr></table>
+              <div class="initiales-badge">{{ mb_strtoupper(mb_substr($membre->user->prenom, 0, 1).mb_substr($membre->user->nom, 0, 1)) }}</div>
             @endif
           </td>
           <td class="nom-membre">{{ $membre->user->prenom }} {{ $membre->user->nom }}</td>
