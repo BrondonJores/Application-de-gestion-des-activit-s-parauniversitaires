@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\Notifications\NotificationController;
 use App\Http\Controllers\Api\Pilotage\DashboardController;
 use App\Http\Controllers\Api\Pilotage\HistoriqueController;
 use App\Http\Controllers\Api\Reservations\ReservationController;
+use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\Salles\SalleController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Middleware\MesureIA;
@@ -31,7 +32,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::patch('/me/password', [AuthController::class, 'updatePassword']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    Route::get('/roles', [UserController::class, 'roles']);
+    // RBAC : rôles & permissions (style Filament)
+    Route::get('/permissions', [RoleController::class, 'permissions']);
+    Route::get('/roles', [RoleController::class, 'index']);
+    Route::post('/roles', [RoleController::class, 'store']);
+    Route::put('/roles/{role}', [RoleController::class, 'update']);
+    Route::delete('/roles/{role}', [RoleController::class, 'destroy']);
+
     Route::get('/users', [UserController::class, 'index']);
     Route::post('/users', [UserController::class, 'store']);
     Route::patch('/users/{user}', [UserController::class, 'update']);
