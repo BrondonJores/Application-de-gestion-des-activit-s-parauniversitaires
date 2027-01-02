@@ -22,6 +22,7 @@ class UserResource extends JsonResource
                 'code' => $this->role->code,
                 'libelle' => $this->role->libelle,
             ],
+            'permissions' => $this->resource->permissionCodes(),
         ];
     }
 }

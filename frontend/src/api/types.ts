@@ -12,6 +12,7 @@ export type User = {
   email: string;
   statut: string;
   role: Role;
+  permissions?: string[];
 };
 
 export type LoginResponse = {

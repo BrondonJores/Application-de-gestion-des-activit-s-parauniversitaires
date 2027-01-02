@@ -40,6 +40,41 @@ class User extends Authenticatable
         return false;
     }
 
+    public function hasPermission(string $code): bool
+    {
+        if ($this->hasRole(RoleCode::ADMIN)) {
+            return true;
+        }
+
+        if ($this->role === null) {
+            return false;
+        }
+
+        if ($this->role->relationLoaded('permissions')) {
+            return $this->role->permissions->contains('code', $code);
+        }
+
+        return $this->role->permissions()->where('code', $code)->exists();
+    }
+
+    /** @return list<string> */
+    public function permissionCodes(): array
+    {
+        if ($this->hasRole(RoleCode::ADMIN)) {
+            return Permission::query()->orderBy('code')->pluck('code')->values()->all();
+        }
+
+        if ($this->role === null) {
+            return [];
+        }
+
+        $permissions = $this->role->relationLoaded('permissions')
+            ? $this->role->permissions
+            : $this->role->permissions()->get();
+
+        return $permissions->pluck('code')->sort()->values()->all();
+    }
+
     public function estMembreActifDe(Club $club): bool
     {
         return $club->membres()->where('user_id', $this->id)->where('statut', 'ACTIF')->exists();
